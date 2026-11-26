@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hot Flash Deals & Coupon Codes — NexaFinds Global</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body class="bg-slate-50 text-slate-900 antialiased">
+
+  <div id="nexa-header"></div>
+
+  <main>
+    <!-- Deals Hero Banner -->
+    <section class="bg-gradient-to-br from-slate-950 via-rose-950 to-slate-900 text-white py-12 sm:py-16">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col lg:flex-row items-center justify-between gap-8">
+        <div class="space-y-4 max-w-2xl">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-500/20 border border-rose-400/30 text-rose-300 text-xs font-bold uppercase tracking-wider">
+            <i class="fa-solid fa-bolt"></i> Limited-Time Worldwide Price Drops
+          </div>
+          <h1 class="font-display font-extrabold text-3xl sm:text-5xl leading-tight">
+            Today's Flash Deals & <span class="text-amber-400">Verified Coupons</span>
+          </h1>
+          <p class="text-slate-300 text-sm sm:text-base">
+            Updated daily with the steepest price drops across Amazon, AliExpress, and eBay. Copy any promo code below before checkout.
+          </p>
+        </div>
+
+        <!-- Live Countdown Box -->
+        <div class="bg-white/10 backdrop-blur-lg border border-white/20 rounded-2xl p-5 sm:p-6 text-center shrink-0">
+          <p class="text-xs uppercase tracking-widest text-amber-300 font-bold mb-3">Next Deal Refresh In</p>
+          <div class="flex items-center gap-3">
+            <div class="bg-slate-950/70 rounded-xl px-4 py-2.5 min-w-[68px]">
+              <span id="cd-hours" class="font-display font-extrabold text-2xl sm:text-3xl text-white">08</span>
+              <span class="block text-[10px] text-slate-400 uppercase mt-0.5">Hours</span>
+            </div>
+            <span class="text-xl font-bold text-amber-400">:</span>
+            <div class="bg-slate-950/70 rounded-xl px-4 py-2.5 min-w-[68px]">
+              <span id="cd-mins" class="font-display font-extrabold text-2xl sm:text-3xl text-white">42</span>
+              <span class="block text-[10px] text-slate-400 uppercase mt-0.5">Mins</span>
+            </div>
+            <span class="text-xl font-bold text-amber-400">:</span>
+            <div class="bg-slate-950/70 rounded-xl px-4 py-2.5 min-w-[68px]">
+              <span id="cd-secs" class="font-display font-extrabold text-2xl sm:text-3xl text-amber-400">19</span>
+              <span class="block text-[10px] text-slate-400 uppercase mt-0.5">Secs</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8 space-y-12">
+      <!-- Top Ad -->
+      <div data-ad-slot="leaderboard_top"></div>
+
+      <!-- Active Coupon Codes Strip -->
+      <section>
+        <h2 class="font-display font-extrabold text-xl sm:text-2xl text-slate-900 mb-4">Quick-Copy Promo Codes</h2>
+        <div id="coupon-strip" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+      </section>
+
+      <!-- Flash Deals Grid -->
+      <section>
+        <div class="flex items-center justify-between mb-6">
+          <h2 class="font-display font-extrabold text-2xl text-slate-900">Biggest Discounts Live Now</h2>
+          <a href="products.html" class="text-sm font-bold text-orange-600 hover:underline">See All Products →</a>
+        </div>
+        <div id="deals-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+      </section>
+
+      <!-- Bottom Ad -->
+      <div data-ad-slot="footer_banner"></div>
+    </div>
+  </main>
+
+  <div id="nexa-footer"></div>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      NexaApp.renderShell('deals');
+
+      function startCountdown() {
+        function tick() {
+          const now = new Date();
+          const end = new Date(now);
+          end.setHours(23, 59, 59, 999);
+          const diff = Math.max(0, Math.floor((end - now) / 1000));
+          const h = String(Math.floor(diff / 3600)).padStart(2, '0');
+          const m = String(Math.floor((diff % 3600) / 60)).padStart(2, '0');
+          const s = String(diff % 60).padStart(2, '0');
+          document.getElementById('cd-hours').textContent = h;
+          document.getElementById('cd-mins').textContent = m;
+          document.getElementById('cd-secs').textContent = s;
+        }
+        tick();
+        setInterval(tick, 1000);
+      }
+
+      function renderDeals() {
+        const products = NexaApp.getProducts()
+          .slice()
+          .sort((a, b) => NexaApp.getDiscountPercent(b.priceUSD, b.originalPriceUSD) - NexaApp.getDiscountPercent(a.priceUSD, a.originalPriceUSD));
+
+        const flashList = products.filter((p) => p.flashDeal || NexaApp.getDiscountPercent(p.priceUSD, p.originalPriceUSD) >= 20);
+        document.getElementById('deals-grid').innerHTML = flashList.map((p) => NexaApp.renderProductCard(p)).join('');
+
+        const coupons = products.filter((p) => p.couponCode).slice(0, 4);
+        document.getElementById('coupon-strip').innerHTML = coupons
+          .map((p) => `
+            <div class="bg-white rounded-2xl border-2 border-dashed border-amber-300 p-4 flex flex-col justify-between gap-3">
+              <div>
+                <div class="flex items-center justify-between text-xs mb-1">
+                  <span class="font-bold text-orange-600">${NexaApp.escapeHtml(p.store)}</span>
+                  <span class="font-bold text-rose-600">-${NexaApp.getDiscountPercent(p.priceUSD, p.originalPriceUSD)}% OFF</span>
+                </div>
+                <p class="font-display font-bold text-sm text-slate-900 line-clamp-1">${NexaApp.escapeHtml(p.title)}</p>
+              </div>
+              <div class="flex items-center justify-between gap-2 bg-amber-50 rounded-xl p-2">
+                <code class="font-mono font-extrabold text-sm text-amber-900 px-1">${NexaApp.escapeHtml(p.couponCode)}</code>
+                <button type="button" onclick="NexaApp.copyText('${NexaApp.escapeHtml(p.couponCode)}', 'Code ${NexaApp.escapeHtml(p.couponCode)} copied!')" class="px-3 py-1 rounded-lg bg-slate-900 text-white text-xs font-bold hover:bg-orange-500 transition">Copy</button>
+              </div>
+            </div>
+          `)
+          .join('');
+      }
+
+      startCountdown();
+      renderDeals();
+      window.addEventListener('nexa:currencyChanged', renderDeals);
+      window.addEventListener('nexa:wishlistUpdated', renderDeals);
+    });
+  </script>
+</body>
+</html>

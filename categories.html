@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shop by Category — NexaFinds Global</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body class="bg-slate-50 text-slate-900 antialiased">
+
+  <div id="nexa-header"></div>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-12">
+    <div class="text-center max-w-2xl mx-auto">
+      <span class="text-xs font-bold uppercase tracking-widest text-orange-600">Organized Global Catalog</span>
+      <h1 class="font-display font-extrabold text-3xl sm:text-4xl text-slate-900 mt-1">Browse All Categories</h1>
+      <p class="text-slate-600 text-sm sm:text-base mt-2">
+        Select any category below to filter verified Amazon, AliExpress, eBay, and Walmart products ready for global delivery.
+      </p>
+    </div>
+
+    <div data-ad-slot="leaderboard_top"></div>
+
+    <section id="categories-cards-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6"></section>
+
+    <!-- Buying Guides Section (Great for SEO & AdSense revenue!) -->
+    <section class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-10">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-widest text-emerald-600">AdSense & SEO Content Hub</span>
+          <h2 class="font-display font-extrabold text-2xl text-slate-900 mt-1">Global Buyer's Guides</h2>
+        </div>
+        <p class="text-xs text-slate-500 max-w-md">Editorial buying guides help attract organic Google search traffic worldwide — maximizing both your affiliate sales and AdSense page RPM.</p>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-6">
+        <article class="rounded-2xl border border-slate-200 p-5 hover:shadow-md transition">
+          <span class="text-xs font-bold text-orange-600 uppercase">Tech Guide</span>
+          <h3 class="font-display font-bold text-lg text-slate-900 mt-1 mb-2">How to Spot Genuine Noise-Canceling Headphones on Amazon</h3>
+          <p class="text-xs text-slate-600 leading-relaxed mb-4">Look for hybrid multi-mic ANC, multipoint Bluetooth 5.2+, and verified flagship warranties before clicking buy.</p>
+          <a href="products.html?cat=electronics" class="text-xs font-bold text-slate-900 hover:text-orange-600">Shop Electronics & Audio →</a>
+        </article>
+
+        <article class="rounded-2xl border border-slate-200 p-5 hover:shadow-md transition">
+          <span class="text-xs font-bold text-emerald-600 uppercase">Smart Home</span>
+          <h3 class="font-display font-bold text-lg text-slate-900 mt-1 mb-2">Best Compact Espresso Machines & Projectors Under $350</h3>
+          <p class="text-xs text-slate-600 leading-relaxed mb-4">Check voltage compatibility (110V vs 220-240V) for international orders and compare Prime vs global sellers.</p>
+          <a href="products.html?cat=home" class="text-xs font-bold text-slate-900 hover:text-orange-600">Shop Smart Home →</a>
+        </article>
+
+        <article class="rounded-2xl border border-slate-200 p-5 hover:shadow-md transition">
+          <span class="text-xs font-bold text-indigo-600 uppercase">Travel Gear</span>
+          <h3 class="font-display font-bold text-lg text-slate-900 mt-1 mb-2">Airline-Approved Power Banks & Carry-On Backpacks</h3>
+          <p class="text-xs text-slate-600 leading-relaxed mb-4">Keep battery capacities under 100Wh (27,000mAh) so your GaN laptop charger clears TSA & international security.</p>
+          <a href="products.html?cat=travel" class="text-xs font-bold text-slate-900 hover:text-orange-600">Shop Travel Gear →</a>
+        </article>
+      </div>
+    </section>
+
+    <div data-ad-slot="in_feed_native"></div>
+  </main>
+
+  <div id="nexa-footer"></div>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      NexaApp.renderShell('categories');
+
+      const products = NexaApp.getProducts();
+      const cats = NexaApp.getCategories();
+
+      document.getElementById('categories-cards-grid').innerHTML = cats
+        .map((c) => {
+          const count = products.filter((p) => p.category === c.id).length;
+          const fallback = c.fallbackImage || 'assets/images/hero-banner.jpg';
+          return `
+            <a href="products.html?cat=${encodeURIComponent(c.id)}" class="group bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-xs hover:shadow-xl transition flex flex-col">
+              <div class="relative h-56 bg-slate-100 overflow-hidden">
+                <img src="${NexaApp.escapeHtml(c.image)}" onerror="this.onerror=null;this.src='${NexaApp.escapeHtml(fallback)}';" alt="${NexaApp.escapeHtml(c.name)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
+                <div class="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-transparent to-transparent"></div>
+                <div class="absolute bottom-4 left-4 right-4 flex items-center justify-between text-white">
+                  <span class="inline-flex items-center gap-2 font-display font-bold text-lg">
+                    <i class="fa-solid ${NexaApp.escapeHtml(c.icon)} text-amber-400"></i>
+                    ${NexaApp.escapeHtml(c.name)}
+                  </span>
+                  <span class="px-2.5 py-1 rounded-full bg-white/20 backdrop-blur text-xs font-bold">${count} Items</span>
+                </div>
+              </div>
+              <div class="p-5 flex items-center justify-between">
+                <span class="text-sm text-slate-600">${NexaApp.escapeHtml(c.countLabel)}</span>
+                <span class="text-sm font-bold text-orange-600 group-hover:translate-x-1 transition">Explore →</span>
+              </div>
+            </a>
+          `;
+        })
+        .join('');
+    });
+  </script>
+</body>
+</html>

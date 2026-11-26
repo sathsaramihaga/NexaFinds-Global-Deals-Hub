@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Product Details & Store Comparison — NexaFinds Global</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body class="bg-slate-50 text-slate-900 antialiased">
+
+  <div id="nexa-header"></div>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div id="product-detail-root"></div>
+
+    <!-- Native Ad Below Product -->
+    <div class="mt-12" data-ad-slot="in_feed_native"></div>
+
+    <!-- Related Products -->
+    <section class="mt-14">
+      <h2 class="font-display font-extrabold text-2xl text-slate-900 mb-6">Similar Global Deals You May Like</h2>
+      <div id="related-products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+    </section>
+  </main>
+
+  <div id="nexa-footer"></div>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      NexaApp.renderShell('products');
+
+      const params = new URLSearchParams(window.location.search);
+      const id = params.get('id');
+      const allProducts = NexaApp.getProducts();
+      const product = allProducts.find((p) => p.id === id) || allProducts[0];
+
+      function renderDetail() {
+        if (!product) return;
+        document.title = `${product.title} — NexaFinds Global`;
+        const discount = NexaApp.getDiscountPercent(product.priceUSD, product.originalPriceUSD);
+        const saved = NexaApp.isWishlisted(product.id);
+        const fallback = product.fallbackImage || 'assets/images/hero-banner.jpg';
+        const offers = (product.extraOffers && product.extraOffers.length)
+          ? product.extraOffers
+          : [{ store: product.store, priceUSD: product.priceUSD, url: product.affiliateUrl, note: 'Verified Direct Store Link' }];
+
+        document.getElementById('product-detail-root').innerHTML = `
+          <nav class="text-xs text-slate-500 mb-6 flex items-center gap-2">
+            <a href="index.html" class="hover:text-orange-600">Home</a>
+            <i class="fa-solid fa-chevron-right text-[9px]"></i>
+            <a href="products.html" class="hover:text-orange-600">Products</a>
+            <i class="fa-solid fa-chevron-right text-[9px]"></i>
+            <span class="text-slate-800 font-semibold truncate max-w-xs">${NexaApp.escapeHtml(product.title)}</span>
+          </nav>
+
+          <div class="grid lg:grid-cols-12 gap-8 items-start">
+            <!-- Left Gallery -->
+            <div class="lg:col-span-5 bg-white rounded-3xl border border-slate-200 p-4 sm:p-6 shadow-xs">
+              <div class="relative aspect-square rounded-2xl bg-slate-100 overflow-hidden">
+                <img src="${NexaApp.escapeHtml(product.image)}" onerror="this.onerror=null;this.src='${NexaApp.escapeHtml(fallback)}';" alt="${NexaApp.escapeHtml(product.title)}" class="w-full h-full object-cover" />
+                ${discount > 0 ? `<span class="absolute top-4 left-4 px-3 py-1.5 rounded-full bg-rose-600 text-white text-xs font-extrabold shadow">SAVE ${discount}%</span>` : ''}
+              </div>
+              <div class="mt-4 flex items-center justify-between text-xs text-slate-500 px-1">
+                <span><i class="fa-solid fa-shield-check text-emerald-600 mr-1"></i>Verified Store Redirect</span>
+                <span><i class="fa-solid fa-arrow-pointer text-amber-500 mr-1"></i>${Number(product.clicks || 0).toLocaleString()} Shoppers Viewed</span>
+              </div>
+            </div>
+
+            <!-- Middle Info & Buy -->
+            <div class="lg:col-span-4 space-y-5">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-3 py-1 rounded-lg border text-xs font-bold ${NexaApp.getStoreBadge(product.store)}">Primary Store: ${NexaApp.escapeHtml(product.store)}</span>
+                ${product.badge ? `<span class="px-3 py-1 rounded-lg bg-slate-900 text-white text-xs font-bold">${NexaApp.escapeHtml(product.badge)}</span>` : ''}
+              </div>
+
+              <h1 class="font-display font-extrabold text-2xl sm:text-3xl text-slate-900 leading-tight">${NexaApp.escapeHtml(product.title)}</h1>
+
+              <div class="flex items-center gap-3 text-sm">
+                <div class="flex items-center gap-1 text-amber-400">
+                  <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star-half-stroke"></i>
+                </div>
+                <span class="font-bold text-slate-900">${product.rating}</span>
+                <span class="text-slate-500">(${Number(product.reviewsCount || 150).toLocaleString()} Global Reviews)</span>
+              </div>
+
+              <div class="bg-white rounded-2xl border border-slate-200 p-5">
+                <div class="flex items-baseline gap-3">
+                  <span class="text-3xl font-extrabold text-slate-900">${NexaApp.formatPrice(product.priceUSD)}</span>
+                  ${product.originalPriceUSD > product.priceUSD ? `<span class="text-base text-slate-400 line-through">${NexaApp.formatPrice(product.originalPriceUSD)}</span>` : ''}
+                </div>
+                ${product.couponCode ? `
+                  <div class="mt-3 flex items-center justify-between gap-2 p-2.5 rounded-xl bg-amber-50 border border-amber-200">
+                    <span class="text-xs font-semibold text-amber-900">Extra Coupon Code: <strong class="font-mono">${NexaApp.escapeHtml(product.couponCode)}</strong></span>
+                    <button type="button" onclick="NexaApp.copyText('${NexaApp.escapeHtml(product.couponCode)}', 'Coupon copied!')" class="px-2.5 py-1 rounded-lg bg-amber-500 text-slate-950 text-xs font-bold hover:bg-amber-400">Copy</button>
+                  </div>
+                ` : ''}
+
+                <div class="mt-4 flex flex-col gap-2.5">
+                  <a href="${NexaApp.escapeHtml(product.affiliateUrl)}" target="_blank" rel="noopener noreferrer sponsored" onclick="NexaApp.trackAffiliateClick('${NexaApp.escapeHtml(product.id)}', '${NexaApp.escapeHtml(product.store)}')" class="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-extrabold text-base shadow-md transition">
+                    <span>Buy Now on ${NexaApp.escapeHtml(product.store)}</span>
+                    <i class="fa-solid fa-arrow-up-right-from-square text-sm"></i>
+                  </a>
+                  <button type="button" onclick="NexaApp.toggleWishlist('${NexaApp.escapeHtml(product.id)}')" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-800 font-bold text-sm transition">
+                    <i class="fa-${saved ? 'solid text-rose-500' : 'regular'} fa-heart"></i>
+                    <span>${saved ? 'Saved in Wishlist' : 'Save Deal for Later'}</span>
+                  </button>
+                </div>
+              </div>
+
+              <div>
+                <h3 class="font-display font-bold text-base text-slate-900 mb-2">Why Shoppers Love It</h3>
+                <p class="text-sm text-slate-600 leading-relaxed mb-4">${NexaApp.escapeHtml(product.description || product.shortDesc)}</p>
+                <ul class="space-y-2 text-sm text-slate-700">
+                  ${(product.features || []).map((f) => `<li class="flex items-start gap-2.5"><i class="fa-solid fa-circle-check text-emerald-500 mt-1"></i><span>${NexaApp.escapeHtml(f)}</span></li>`).join('')}
+                </ul>
+              </div>
+            </div>
+
+            <!-- Right Column: Multi-Store Comparison + Sidebar Ad -->
+            <div class="lg:col-span-3 space-y-6">
+              <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
+                <h3 class="font-display font-bold text-base text-slate-900 mb-1">Compare Global Stores</h3>
+                <p class="text-xs text-slate-500 mb-4">Choose the best shipping option for your country.</p>
+                <div class="space-y-3">
+                  ${offers.map((o) => `
+                    <a href="${NexaApp.escapeHtml(o.url)}" target="_blank" rel="noopener sponsored" onclick="NexaApp.trackAffiliateClick('${NexaApp.escapeHtml(product.id)}', '${NexaApp.escapeHtml(o.store)}')" class="block p-3 rounded-xl border border-slate-200 hover:border-orange-400 hover:bg-orange-50/40 transition">
+                      <div class="flex items-center justify-between mb-1">
+                        <span class="font-bold text-sm text-slate-900">${NexaApp.escapeHtml(o.store)}</span>
+                        <span class="font-extrabold text-sm text-orange-600">${NexaApp.formatPrice(o.priceUSD)}</span>
+                      </div>
+                      <div class="flex items-center justify-between text-[11px] text-slate-500">
+                        <span>${NexaApp.escapeHtml(o.note || 'Global Shipping')}</span>
+                        <span class="font-bold text-slate-800">Go ↗</span>
+                      </div>
+                    </a>
+                  `).join('')}
+                </div>
+              </div>
+
+              <!-- Sidebar Ad Slot -->
+              <div data-ad-slot="sidebar_rect"></div>
+            </div>
+          </div>
+        `;
+
+        // Render related
+        const related = allProducts.filter((p) => p.id !== product.id).slice(0, 4);
+        document.getElementById('related-products-grid').innerHTML = related.map((p) => NexaApp.renderProductCard(p)).join('');
+        NexaApp.renderAdSlots();
+      }
+
+      renderDetail();
+      window.addEventListener('nexa:currencyChanged', renderDetail);
+      window.addEventListener('nexa:wishlistUpdated', renderDetail);
+    });
+  </script>
+</body>
+</html>

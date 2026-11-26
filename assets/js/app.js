@@ -1,0 +1,807 @@
+/**
+ * NexaFinds Global — Core Application Engine
+ * Handles Store State, Multi-Currency, Affiliate Click Tracking, AdSense/Sponsor Ad Slots,
+ * Wishlist Drawer, Quick-View Modal, Global Header & Footer across all pages.
+ */
+
+(function () {
+  const STORAGE_KEYS = {
+    PRODUCTS: 'nexafinds_products_v1',
+    ADS: 'nexafinds_ads_v1',
+    WISHLIST: 'nexafinds_wishlist_v1',
+    CURRENCY: 'nexafinds_currency_v1',
+    CLICKS: 'nexafinds_clicks_v1',
+    AD_STATS: 'nexafinds_ad_stats_v1'
+  };
+
+  const NexaApp = {
+    // --- Data Accessors ---
+    getProducts() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEYS.PRODUCTS);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch (e) {
+        console.warn('Could not read products from storage:', e);
+      }
+      return [...window.NEXA_DEFAULT_PRODUCTS];
+    },
+
+    saveProducts(products) {
+      localStorage.setItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(products));
+    },
+
+    resetProducts() {
+      localStorage.removeItem(STORAGE_KEYS.PRODUCTS);
+    },
+
+    getCategories() {
+      return window.NEXA_DEFAULT_CATEGORIES;
+    },
+
+    getAdsConfig() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEYS.ADS);
+        if (saved) {
+          return JSON.parse(saved);
+        }
+      } catch (e) {
+        console.warn('Could not read ads config:', e);
+      }
+      return JSON.parse(JSON.stringify(window.NEXA_DEFAULT_ADS));
+    },
+
+    saveAdsConfig(config) {
+      localStorage.setItem(STORAGE_KEYS.ADS, JSON.stringify(config));
+    },
+
+    resetAdsConfig() {
+      localStorage.removeItem(STORAGE_KEYS.ADS);
+    },
+
+    // --- Currency ---
+    getCurrency() {
+      return localStorage.getItem(STORAGE_KEYS.CURRENCY) || 'USD';
+    },
+
+    setCurrency(code) {
+      if (window.NEXA_CURRENCIES[code]) {
+        localStorage.setItem(STORAGE_KEYS.CURRENCY, code);
+        window.dispatchEvent(new CustomEvent('nexa:currencyChanged', { detail: code }));
+        this.showToast(`Currency updated to ${window.NEXA_CURRENCIES[code].label}`);
+      }
+    },
+
+    formatPrice(usdAmount) {
+      const code = this.getCurrency();
+      const cur = window.NEXA_CURRENCIES[code] || window.NEXA_CURRENCIES.USD;
+      const converted = Number(usdAmount) * cur.rate;
+      if (code === 'LKR') {
+        return `${cur.symbol}${Math.round(converted).toLocaleString()}`;
+      }
+      return `${cur.symbol}${converted.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    },
+
+    getDiscountPercent(price, originalPrice) {
+      if (!originalPrice || originalPrice <= price) return 0;
+      return Math.round(((originalPrice - price) / originalPrice) * 100);
+    },
+
+    // --- Wishlist ---
+    getWishlist() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEYS.WISHLIST) || '[]');
+      } catch {
+        return [];
+      }
+    },
+
+    isWishlisted(productId) {
+      return this.getWishlist().includes(productId);
+    },
+
+    toggleWishlist(productId) {
+      let list = this.getWishlist();
+      if (list.includes(productId)) {
+        list = list.filter((id) => id !== productId);
+        this.showToast('Removed from Saved Deals');
+      } else {
+        list.push(productId);
+        this.showToast('Saved to your Wishlist!');
+      }
+      localStorage.setItem(STORAGE_KEYS.WISHLIST, JSON.stringify(list));
+      this.updateWishlistBadges();
+      this.renderWishlistDrawer();
+      window.dispatchEvent(new CustomEvent('nexa:wishlistUpdated', { detail: list }));
+    },
+
+    updateWishlistBadges() {
+      const count = this.getWishlist().length;
+      document.querySelectorAll('[data-wishlist-count]').forEach((el) => {
+        el.textContent = count;
+        el.classList.toggle('hidden', count === 0);
+      });
+    },
+
+    // --- Affiliate Click & Ad Analytics ---
+    trackAffiliateClick(productId, storeName) {
+      const products = this.getProducts();
+      const idx = products.findIndex((p) => p.id === productId);
+      if (idx !== -1) {
+        products[idx].clicks = (products[idx].clicks || 0) + 1;
+        this.saveProducts(products);
+      }
+
+      try {
+        const clicks = JSON.parse(localStorage.getItem(STORAGE_KEYS.CLICKS) || '{}');
+        clicks[productId] = (clicks[productId] || 0) + 1;
+        localStorage.setItem(STORAGE_KEYS.CLICKS, JSON.stringify(clicks));
+      } catch {}
+
+      this.showToast(`Opening verified ${storeName || 'Partner'} deal in new tab...`);
+    },
+
+    trackAdClick(slotId) {
+      try {
+        const stats = JSON.parse(localStorage.getItem(STORAGE_KEYS.AD_STATS) || '{"impressions":0,"clicks":0,"bySlot":{}}');
+        stats.clicks = (stats.clicks || 0) + 1;
+        stats.bySlot[slotId] = stats.bySlot[slotId] || { impressions: 0, clicks: 0 };
+        stats.bySlot[slotId].clicks += 1;
+        localStorage.setItem(STORAGE_KEYS.AD_STATS, JSON.stringify(stats));
+      } catch {}
+    },
+
+    trackAdImpression(slotId) {
+      try {
+        const stats = JSON.parse(localStorage.getItem(STORAGE_KEYS.AD_STATS) || '{"impressions":0,"clicks":0,"bySlot":{}}');
+        stats.impressions = (stats.impressions || 0) + 1;
+        stats.bySlot[slotId] = stats.bySlot[slotId] || { impressions: 0, clicks: 0 };
+        stats.bySlot[slotId].impressions += 1;
+        localStorage.setItem(STORAGE_KEYS.AD_STATS, JSON.stringify(stats));
+      } catch {}
+    },
+
+    getAdStats() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEYS.AD_STATS) || '{"impressions":0,"clicks":0,"bySlot":{}}');
+      } catch {
+        return { impressions: 0, clicks: 0, bySlot: {} };
+      }
+    },
+
+    // --- Toast Notification ---
+    showToast(message, type = 'dark') {
+      let container = document.getElementById('nexa-toast-container');
+      if (!container) {
+        container = document.createElement('div');
+        container.id = 'nexa-toast-container';
+        container.className = 'fixed bottom-5 right-5 z-[100] flex flex-col gap-2 max-w-sm pointer-events-none';
+        document.body.appendChild(container);
+      }
+
+      const bgClass =
+        type === 'success'
+          ? 'bg-emerald-600 text-white'
+          : type === 'error'
+          ? 'bg-rose-600 text-white'
+          : 'bg-slate-900 text-white';
+
+      const toast = document.createElement('div');
+      toast.className = `toast-enter pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl shadow-2xl border border-white/10 text-sm font-medium ${bgClass}`;
+      toast.innerHTML = `
+        <i class="fa-solid ${type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-check text-amber-400'}"></i>
+        <span>${this.escapeHtml(message)}</span>
+      `;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        toast.style.transition = 'all 0.25s ease';
+        setTimeout(() => toast.remove(), 250);
+      }, 2800);
+    },
+
+    escapeHtml(str) {
+      if (str === undefined || str === null) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    },
+
+    copyText(text, label = 'Copied to clipboard!') {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => this.showToast(label, 'success'));
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+        this.showToast(label, 'success');
+      }
+    },
+
+    // --- Store Badge Styling ---
+    getStoreBadge(store) {
+      const map = {
+        Amazon: 'bg-amber-100 text-amber-900 border-amber-200',
+        AliExpress: 'bg-rose-100 text-rose-800 border-rose-200',
+        eBay: 'bg-blue-100 text-blue-800 border-blue-200',
+        Walmart: 'bg-sky-100 text-sky-900 border-sky-200',
+        'Best Buy': 'bg-yellow-100 text-yellow-900 border-yellow-300'
+      };
+      return map[store] || 'bg-slate-100 text-slate-800 border-slate-200';
+    },
+
+    // --- Product Card Component ---
+    renderProductCard(product) {
+      const discount = this.getDiscountPercent(product.priceUSD, product.originalPriceUSD);
+      const saved = this.isWishlisted(product.id);
+      const fallback = product.fallbackImage || 'assets/images/hero-banner.jpg';
+      const storeClasses = this.getStoreBadge(product.store);
+
+      return `
+        <article class="product-card group bg-white rounded-2xl border border-slate-200/80 overflow-hidden flex flex-col h-full">
+          <div class="relative aspect-square bg-slate-100 overflow-hidden">
+            <a href="product-detail.html?id=${encodeURIComponent(product.id)}" class="block w-full h-full">
+              <img
+                src="${this.escapeHtml(product.image)}"
+                alt="${this.escapeHtml(product.title)}"
+                loading="lazy"
+                onerror="this.onerror=null;this.src='${this.escapeHtml(fallback)}';"
+                class="product-img w-full h-full object-cover"
+              />
+            </a>
+            <!-- Top Badges -->
+            <div class="absolute top-3 left-3 flex flex-wrap gap-1.5">
+              ${discount > 0 ? `<span class="px-2.5 py-1 rounded-full bg-rose-600 text-white text-xs font-bold shadow-sm">-${discount}%</span>` : ''}
+              ${product.badge ? `<span class="px-2.5 py-1 rounded-full bg-slate-900/85 backdrop-blur text-white text-xs font-semibold">${this.escapeHtml(product.badge)}</span>` : ''}
+            </div>
+            <!-- Wishlist & Quick View Buttons -->
+            <div class="absolute top-3 right-3 flex flex-col gap-2">
+              <button
+                type="button"
+                onclick="NexaApp.toggleWishlist('${this.escapeHtml(product.id)}')"
+                aria-label="Save product"
+                class="w-9 h-9 rounded-full bg-white/95 backdrop-blur shadow-md flex items-center justify-center transition hover:scale-110 ${saved ? 'text-rose-500' : 'text-slate-500 hover:text-rose-500'}"
+              >
+                <i class="fa-${saved ? 'solid' : 'regular'} fa-heart"></i>
+              </button>
+              <button
+                type="button"
+                onclick="NexaApp.openQuickView('${this.escapeHtml(product.id)}')"
+                aria-label="Quick view"
+                class="w-9 h-9 rounded-full bg-white/95 backdrop-blur shadow-md flex items-center justify-center text-slate-600 hover:text-slate-950 transition hover:scale-110"
+              >
+                <i class="fa-regular fa-eye"></i>
+              </button>
+            </div>
+            <!-- Store Tag -->
+            <div class="absolute bottom-3 left-3">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-xs font-bold shadow-sm ${storeClasses}">
+                <i class="fa-solid fa-store text-[10px]"></i> ${this.escapeHtml(product.store)}
+              </span>
+            </div>
+          </div>
+
+          <div class="p-4 sm:p-5 flex flex-col flex-1">
+            <!-- Rating -->
+            <div class="flex items-center justify-between gap-2 text-xs text-slate-500 mb-2">
+              <div class="flex items-center gap-1">
+                <i class="fa-solid fa-star text-amber-400"></i>
+                <span class="font-bold text-slate-800">${Number(product.rating || 4.8).toFixed(1)}</span>
+                <span>(${Number(product.reviewsCount || 120).toLocaleString()})</span>
+              </div>
+              <span class="text-[11px] font-medium text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">
+                <i class="fa-solid fa-earth-americas mr-1"></i>Global Ship
+              </span>
+            </div>
+
+            <!-- Title -->
+            <a href="product-detail.html?id=${encodeURIComponent(product.id)}" class="font-display font-bold text-slate-900 text-base leading-snug line-clamp-2 hover:text-orange-600 transition mb-2">
+              ${this.escapeHtml(product.title)}
+            </a>
+
+            <p class="text-xs text-slate-500 line-clamp-2 mb-4">${this.escapeHtml(product.shortDesc || product.description || '')}</p>
+
+            <!-- Price & Coupon -->
+            <div class="mt-auto pt-3 border-t border-slate-100">
+              <div class="flex items-baseline justify-between gap-2 mb-3">
+                <div class="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                  <span class="text-xl font-extrabold text-slate-900 whitespace-nowrap">${this.formatPrice(product.priceUSD)}</span>
+                  ${product.originalPriceUSD > product.priceUSD ? `<span class="text-xs text-slate-400 line-through whitespace-nowrap">${this.formatPrice(product.originalPriceUSD)}</span>` : ''}
+                </div>
+                ${product.couponCode ? `
+                  <button type="button" onclick="NexaApp.copyText('${this.escapeHtml(product.couponCode)}', 'Coupon ${this.escapeHtml(product.couponCode)} copied!')" class="text-[11px] font-mono font-bold px-2 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100 transition" title="Copy coupon code">
+                    <i class="fa-solid fa-tag mr-1"></i>${this.escapeHtml(product.couponCode)}
+                  </button>
+                ` : ''}
+              </div>
+
+              <div class="grid grid-cols-5 gap-2">
+                <a
+                  href="${this.escapeHtml(product.affiliateUrl)}"
+                  target="_blank"
+                  rel="noopener noreferrer sponsored"
+                  onclick="NexaApp.trackAffiliateClick('${this.escapeHtml(product.id)}', '${this.escapeHtml(product.store)}')"
+                  class="col-span-4 inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-bold text-sm shadow-sm hover:shadow transition"
+                >
+                  <span>Buy on ${this.escapeHtml(product.store)}</span>
+                  <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+                </a>
+                <a
+                  href="product-detail.html?id=${encodeURIComponent(product.id)}"
+                  class="col-span-1 inline-flex items-center justify-center rounded-xl border border-slate-200 hover:border-slate-400 text-slate-700 hover:bg-slate-50 transition"
+                  title="Full Details & Store Comparison"
+                >
+                  <i class="fa-solid fa-circle-info"></i>
+                </a>
+              </div>
+            </div>
+          </div>
+        </article>
+      `;
+    },
+
+    // --- Ad Slot Renderer ---
+    renderAdSlots() {
+      const config = this.getAdsConfig();
+      const containers = document.querySelectorAll('[data-ad-slot]');
+
+      containers.forEach((el) => {
+        const slotId = el.getAttribute('data-ad-slot');
+        if (!config.adsEnabled) {
+          el.innerHTML = '';
+          el.classList.add('hidden');
+          return;
+        }
+        el.classList.remove('hidden');
+
+        const slot = config.slots[slotId] || window.NEXA_DEFAULT_ADS.slots[slotId];
+        if (!slot) return;
+
+        this.trackAdImpression(slotId);
+
+        // If user pasted custom AdSense / HTML code in manage.html
+        if (slot.customHtml && slot.customHtml.trim().length > 0) {
+          el.innerHTML = `
+            <div class="ad-slot-wrapper p-3 text-center">
+              <div class="text-[10px] font-semibold text-slate-400 uppercase tracking-widest mb-1.5">Advertisement</div>
+              <div class="ad-custom-container">${slot.customHtml}</div>
+            </div>
+          `;
+          return;
+        }
+
+        const isSidebar = slotId === 'sidebar_rect';
+        if (isSidebar) {
+          el.innerHTML = `
+            <div class="rounded-2xl overflow-hidden shadow-sm border border-slate-200 bg-gradient-to-br ${this.escapeHtml(slot.bgGradient)} text-white p-5 relative">
+              <div class="flex items-center justify-between mb-3">
+                <span class="ad-badge px-2 py-0.5 rounded bg-white/15 text-white/90 font-semibold">${this.escapeHtml(slot.badge)}</span>
+                <a href="manage.html#ads" class="text-[11px] text-white/60 hover:text-white underline">Edit Ad</a>
+              </div>
+              <h4 class="font-display font-bold text-lg leading-snug mb-2">${this.escapeHtml(slot.title)}</h4>
+              <p class="text-xs text-slate-200/90 leading-relaxed mb-4">${this.escapeHtml(slot.subtitle)}</p>
+              <a href="${this.escapeHtml(slot.targetUrl)}" target="${slot.targetUrl.startsWith('http') ? '_blank' : '_self'}" rel="noopener sponsored" onclick="NexaApp.trackAdClick('${slotId}')" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-bold text-sm transition ${this.escapeHtml(slot.accentColor)}">
+                ${this.escapeHtml(slot.ctaText)}
+              </a>
+            </div>
+          `;
+        } else {
+          el.innerHTML = `
+            <div class="rounded-2xl overflow-hidden shadow-sm border border-slate-200/80 bg-gradient-to-r ${this.escapeHtml(slot.bgGradient)} text-white p-4 sm:p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 relative">
+              <div class="flex-1">
+                <div class="flex items-center gap-2 mb-1.5">
+                  <span class="ad-badge px-2 py-0.5 rounded bg-white/15 text-white/90 font-semibold">${this.escapeHtml(slot.badge)}</span>
+                  <a href="manage.html#ads" class="text-[11px] text-white/60 hover:text-white underline">Configure AdSense / Sponsor</a>
+                </div>
+                <h4 class="font-display font-bold text-base sm:text-lg leading-snug">${this.escapeHtml(slot.title)}</h4>
+                <p class="text-xs sm:text-sm text-slate-200/90 mt-0.5">${this.escapeHtml(slot.subtitle)}</p>
+              </div>
+              <a href="${this.escapeHtml(slot.targetUrl)}" target="${slot.targetUrl.startsWith('http') ? '_blank' : '_self'}" rel="noopener sponsored" onclick="NexaApp.trackAdClick('${slotId}')" class="shrink-0 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold text-sm shadow transition ${this.escapeHtml(slot.accentColor)}">
+                ${this.escapeHtml(slot.ctaText)}
+              </a>
+            </div>
+          `;
+        }
+      });
+    },
+
+    // --- Quick View Modal ---
+    openQuickView(productId) {
+      const product = this.getProducts().find((p) => p.id === productId);
+      if (!product) return;
+
+      let modal = document.getElementById('nexa-quickview-modal');
+      if (!modal) {
+        modal = document.createElement('div');
+        modal.id = 'nexa-quickview-modal';
+        modal.className = 'fixed inset-0 z-[90] hidden items-center justify-center p-4 bg-slate-950/65 backdrop-blur-sm';
+        document.body.appendChild(modal);
+      }
+
+      const discount = this.getDiscountPercent(product.priceUSD, product.originalPriceUSD);
+      const fallback = product.fallbackImage || 'assets/images/hero-banner.jpg';
+
+      modal.innerHTML = `
+        <div class="bg-white rounded-3xl max-w-3xl w-full overflow-hidden shadow-2xl border border-slate-200 relative animate-[toastSlideUp_0.2s_ease-out]">
+          <button type="button" onclick="NexaApp.closeQuickView()" class="absolute top-4 right-4 z-10 w-10 h-10 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center transition">
+            <i class="fa-solid fa-xmark text-lg"></i>
+          </button>
+          <div class="grid md:grid-cols-2">
+            <div class="bg-slate-100 aspect-square md:aspect-auto flex items-center justify-center p-4">
+              <img src="${this.escapeHtml(product.image)}" onerror="this.onerror=null;this.src='${this.escapeHtml(fallback)}';" alt="${this.escapeHtml(product.title)}" class="w-full h-full object-cover rounded-2xl max-h-96" />
+            </div>
+            <div class="p-6 sm:p-8 flex flex-col">
+              <div class="flex items-center gap-2 mb-2">
+                <span class="px-2.5 py-1 rounded-lg border text-xs font-bold ${this.getStoreBadge(product.store)}">${this.escapeHtml(product.store)}</span>
+                ${discount > 0 ? `<span class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-700 text-xs font-bold">Save ${discount}%</span>` : ''}
+              </div>
+              <h3 class="font-display font-extrabold text-xl text-slate-900 leading-snug mb-2">${this.escapeHtml(product.title)}</h3>
+              <div class="flex items-center gap-2 text-sm text-slate-500 mb-4">
+                <span class="text-amber-400"><i class="fa-solid fa-star"></i></span>
+                <span class="font-bold text-slate-800">${product.rating}</span>
+                <span>• ${Number(product.reviewsCount || 100).toLocaleString()} Global Reviews</span>
+              </div>
+              <p class="text-sm text-slate-600 leading-relaxed mb-4">${this.escapeHtml(product.description || product.shortDesc)}</p>
+              <ul class="space-y-1.5 mb-6 text-xs text-slate-600">
+                ${(product.features || []).slice(0, 3).map((f) => `<li class="flex items-start gap-2"><i class="fa-solid fa-check text-emerald-500 mt-0.5"></i><span>${this.escapeHtml(f)}</span></li>`).join('')}
+              </ul>
+              <div class="mt-auto pt-4 border-t border-slate-100">
+                <div class="flex items-baseline gap-3 mb-4">
+                  <span class="text-2xl font-extrabold text-slate-900">${this.formatPrice(product.priceUSD)}</span>
+                  ${product.originalPriceUSD > product.priceUSD ? `<span class="text-sm text-slate-400 line-through">${this.formatPrice(product.originalPriceUSD)}</span>` : ''}
+                </div>
+                <div class="flex flex-col sm:flex-row gap-2.5">
+                  <a href="${this.escapeHtml(product.affiliateUrl)}" target="_blank" rel="noopener noreferrer sponsored" onclick="NexaApp.trackAffiliateClick('${this.escapeHtml(product.id)}', '${this.escapeHtml(product.store)}')" class="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-bold text-sm shadow transition">
+                    <span>Buy Now on ${this.escapeHtml(product.store)}</span>
+                    <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+                  </a>
+                  <a href="product-detail.html?id=${encodeURIComponent(product.id)}" class="inline-flex items-center justify-center px-4 py-3 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-800 font-semibold text-sm transition">
+                    Full Page
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      modal.onclick = (e) => {
+        if (e.target === modal) this.closeQuickView();
+      };
+    },
+
+    closeQuickView() {
+      const modal = document.getElementById('nexa-quickview-modal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    },
+
+    // --- Wishlist Drawer ---
+    openWishlistDrawer() {
+      let drawer = document.getElementById('nexa-wishlist-drawer');
+      if (!drawer) {
+        drawer = document.createElement('div');
+        drawer.id = 'nexa-wishlist-drawer';
+        drawer.className = 'fixed inset-0 z-[95] hidden justify-end bg-slate-950/50 backdrop-blur-xs';
+        drawer.innerHTML = `
+          <div class="w-full max-w-md bg-white h-full shadow-2xl flex flex-col">
+            <div class="p-5 border-b border-slate-200 flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <i class="fa-solid fa-heart text-rose-500"></i>
+                <h3 class="font-display font-bold text-lg text-slate-900">Saved Global Deals</h3>
+              </div>
+              <button type="button" onclick="NexaApp.closeWishlistDrawer()" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600">
+                <i class="fa-solid fa-xmark"></i>
+              </button>
+            </div>
+            <div id="nexa-wishlist-items" class="flex-1 overflow-y-auto p-5 space-y-3"></div>
+            <div class="p-5 border-t border-slate-200 bg-slate-50">
+              <a href="products.html" class="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-slate-900 text-white font-semibold text-sm hover:bg-slate-800 transition">
+                Explore More Products <i class="fa-solid fa-arrow-right"></i>
+              </a>
+            </div>
+          </div>
+        `;
+        drawer.onclick = (e) => {
+          if (e.target === drawer) this.closeWishlistDrawer();
+        };
+        document.body.appendChild(drawer);
+      }
+      this.renderWishlistDrawer();
+      drawer.classList.remove('hidden');
+      drawer.classList.add('flex');
+    },
+
+    closeWishlistDrawer() {
+      const drawer = document.getElementById('nexa-wishlist-drawer');
+      if (drawer) {
+        drawer.classList.add('hidden');
+        drawer.classList.remove('flex');
+      }
+    },
+
+    renderWishlistDrawer() {
+      const container = document.getElementById('nexa-wishlist-items');
+      if (!container) return;
+
+      const ids = this.getWishlist();
+      const products = this.getProducts().filter((p) => ids.includes(p.id));
+
+      if (products.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-12">
+            <div class="w-16 h-16 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-4 text-2xl">
+              <i class="fa-regular fa-heart"></i>
+            </div>
+            <p class="font-semibold text-slate-800 mb-1">No saved deals yet</p>
+            <p class="text-xs text-slate-500">Tap the heart icon on any product to bookmark it for later.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = products
+        .map((p) => {
+          const fallback = p.fallbackImage || 'assets/images/hero-banner.jpg';
+          return `
+            <div class="flex gap-3 p-3 rounded-xl border border-slate-200 bg-white">
+              <img src="${this.escapeHtml(p.image)}" onerror="this.onerror=null;this.src='${this.escapeHtml(fallback)}';" class="w-20 h-20 rounded-lg object-cover bg-slate-100 shrink-0" />
+              <div class="flex-1 min-w-0">
+                <a href="product-detail.html?id=${encodeURIComponent(p.id)}" class="font-semibold text-sm text-slate-900 line-clamp-2 hover:text-orange-600">${this.escapeHtml(p.title)}</a>
+                <div class="text-sm font-extrabold text-slate-900 mt-1">${this.formatPrice(p.priceUSD)}</div>
+                <div class="flex items-center gap-2 mt-2">
+                  <a href="${this.escapeHtml(p.affiliateUrl)}" target="_blank" rel="noopener sponsored" onclick="NexaApp.trackAffiliateClick('${this.escapeHtml(p.id)}', '${this.escapeHtml(p.store)}')" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-500 text-slate-950 hover:bg-amber-400">
+                    Buy on ${this.escapeHtml(p.store)} ↗
+                  </a>
+                  <button type="button" onclick="NexaApp.toggleWishlist('${this.escapeHtml(p.id)}')" class="text-xs text-rose-600 hover:underline ml-auto">Remove</button>
+                </div>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    },
+
+    // --- Shared Header & Footer Injection ---
+    renderShell(activePage) {
+      const headerHost = document.getElementById('nexa-header');
+      const footerHost = document.getElementById('nexa-footer');
+      const currentCurrency = this.getCurrency();
+
+      const navItems = [
+        { id: 'home', label: 'Home', href: 'index.html' },
+        { id: 'products', label: 'All Products', href: 'products.html' },
+        { id: 'deals', label: 'Hot Deals', href: 'deals.html', badge: 'LIVE' },
+        { id: 'categories', label: 'Categories', href: 'categories.html' },
+        { id: 'about', label: 'About & Ads', href: 'about.html' },
+        { id: 'contact', label: 'Contact', href: 'contact.html' },
+        { id: 'manage', label: 'Owner Studio', href: 'manage.html', icon: 'fa-sliders' }
+      ];
+
+      if (headerHost) {
+        headerHost.innerHTML = `
+          <!-- Top Global Bar -->
+          <div class="bg-slate-950 text-slate-200 text-xs py-2 px-4 border-b border-slate-800">
+            <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-soft-pulse"></span>
+                <span>Curated Global Deals from <strong>Amazon, AliExpress, eBay & Walmart</strong> • Worldwide Shipping</span>
+              </div>
+              <div class="flex items-center gap-4">
+                <a href="about.html#disclosure" class="hover:text-amber-400 transition hidden sm:inline">Affiliate Disclosure</a>
+                <a href="manage.html" class="text-amber-400 hover:text-amber-300 font-semibold transition">
+                  <i class="fa-solid fa-plus-circle mr-1"></i>Add Product / Ad Code
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Main Sticky Navbar -->
+          <header class="sticky top-0 z-50 glass-header border-b border-slate-200/80 shadow-xs">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+              <div class="flex items-center justify-between h-16 gap-3">
+                <!-- Brand Logo -->
+                <a href="index.html" class="flex items-center gap-2.5 shrink-0">
+                  <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-slate-900 to-slate-800 flex items-center justify-center text-amber-400 shadow-md">
+                    <i class="fa-solid fa-bag-shopping text-lg"></i>
+                  </div>
+                  <div>
+                    <span class="font-display font-extrabold text-xl tracking-tight text-slate-900">Nexa<span class="text-orange-500">Finds</span></span>
+                    <span class="block text-[10px] uppercase tracking-widest text-slate-500 font-semibold -mt-1">Global Deals Hub</span>
+                  </div>
+                </a>
+
+                <!-- Global Search -->
+                <form onsubmit="NexaApp.handleGlobalSearch(event)" class="hidden md:flex flex-1 max-w-md mx-4">
+                  <div class="relative w-full">
+                    <input
+                      type="search"
+                      id="global-search-input"
+                      placeholder="Search Amazon, eBay, AliExpress products..."
+                      class="w-full pl-4 pr-11 py-2 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 outline-none text-sm transition"
+                    />
+                    <button type="submit" aria-label="Search" class="absolute right-1.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg bg-slate-900 hover:bg-orange-500 text-white flex items-center justify-center transition">
+                      <i class="fa-solid fa-magnifying-glass text-xs"></i>
+                    </button>
+                  </div>
+                </form>
+
+                <!-- Right Controls -->
+                <div class="flex items-center gap-2 sm:gap-3">
+                  <!-- Currency Selector -->
+                  <select
+                    aria-label="Select Currency"
+                    onchange="NexaApp.setCurrency(this.value)"
+                    class="px-2.5 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-700 hover:border-slate-300 focus:outline-none cursor-pointer"
+                  >
+                    ${Object.entries(window.NEXA_CURRENCIES)
+                      .map(([code, info]) => `<option value="${code}" ${code === currentCurrency ? 'selected' : ''}>${info.label}</option>`)
+                      .join('')}
+                  </select>
+
+                  <!-- Wishlist Button -->
+                  <button
+                    type="button"
+                    onclick="NexaApp.openWishlistDrawer()"
+                    class="relative inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold transition"
+                  >
+                    <i class="fa-regular fa-heart text-rose-500"></i>
+                    <span class="hidden sm:inline">Saved</span>
+                    <span data-wishlist-count class="hidden px-1.5 py-0.5 rounded-full bg-rose-500 text-white text-[10px] font-bold leading-none">0</span>
+                  </button>
+
+                  <!-- Mobile Menu Toggle -->
+                  <button
+                    type="button"
+                    onclick="document.getElementById('mobile-nav-menu').classList.toggle('hidden')"
+                    aria-label="Toggle Menu"
+                    class="lg:hidden w-10 h-10 rounded-xl border border-slate-200 flex items-center justify-center text-slate-700 hover:bg-slate-100"
+                  >
+                    <i class="fa-solid fa-bars"></i>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Desktop Navigation Links -->
+              <nav class="hidden lg:flex items-center gap-1 pb-2.5 overflow-x-auto">
+                ${navItems
+                  .map((item) => {
+                    const isActive = activePage === item.id;
+                    return `
+                      <a href="${item.href}" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-sm font-semibold transition ${
+                      isActive ? 'bg-slate-900 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                    }">
+                        ${item.icon ? `<i class="fa-solid ${item.icon} text-xs ${isActive ? 'text-amber-400' : 'text-orange-500'}"></i>` : ''}
+                        <span>${item.label}</span>
+                        ${item.badge ? `<span class="px-1.5 py-0.5 rounded bg-rose-500 text-white text-[9px] font-extrabold leading-none">${item.badge}</span>` : ''}
+                      </a>
+                    `;
+                  })
+                  .join('')}
+              </nav>
+            </div>
+
+            <!-- Mobile Dropdown Menu -->
+            <div id="mobile-nav-menu" class="hidden lg:hidden border-t border-slate-200 bg-white px-4 py-4 space-y-3">
+              <form onsubmit="NexaApp.handleGlobalSearch(event)" class="flex gap-2">
+                <input
+                  type="search"
+                  id="mobile-search-input"
+                  placeholder="Search global deals..."
+                  class="flex-1 px-3.5 py-2 rounded-xl border border-slate-300 text-sm"
+                />
+                <button type="submit" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-sm font-bold">Go</button>
+              </form>
+              <div class="grid grid-cols-2 gap-2">
+                ${navItems
+                  .map((item) => {
+                    const isActive = activePage === item.id;
+                    return `<a href="${item.href}" class="px-3 py-2.5 rounded-xl text-sm font-semibold ${isActive ? 'bg-slate-900 text-white' : 'bg-slate-50 text-slate-700'}">${item.label}</a>`;
+                  })
+                  .join('')}
+              </div>
+            </div>
+          </header>
+        `;
+      }
+
+      if (footerHost) {
+        footerHost.innerHTML = `
+          <footer class="bg-slate-950 text-slate-300 pt-14 pb-8 mt-16 border-t border-slate-800">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+              <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 pb-12 border-b border-slate-800">
+                <div>
+                  <a href="index.html" class="flex items-center gap-2.5 mb-4">
+                    <div class="w-9 h-9 rounded-xl bg-amber-500 flex items-center justify-center text-slate-950">
+                      <i class="fa-solid fa-bag-shopping"></i>
+                    </div>
+                    <span class="font-display font-extrabold text-xl text-white">Nexa<span class="text-amber-400">Finds</span></span>
+                  </a>
+                  <p class="text-sm text-slate-400 leading-relaxed mb-4">
+                    Your trusted global product discovery & affiliate deal hub. We curate verified top-rated gear from Amazon, AliExpress, eBay & Walmart for shoppers worldwide.
+                  </p>
+                  <div class="flex gap-3">
+                    <a href="#" aria-label="YouTube" class="w-9 h-9 rounded-lg bg-slate-900 hover:bg-slate-800 flex items-center justify-center text-slate-300 hover:text-amber-400 transition"><i class="fa-brands fa-youtube"></i></a>
+                    <a href="#" aria-label="Instagram" class="w-9 h-9 rounded-lg bg-slate-900 hover:bg-slate-800 flex items-center justify-center text-slate-300 hover:text-amber-400 transition"><i class="fa-brands fa-instagram"></i></a>
+                    <a href="#" aria-label="TikTok" class="w-9 h-9 rounded-lg bg-slate-900 hover:bg-slate-800 flex items-center justify-center text-slate-300 hover:text-amber-400 transition"><i class="fa-brands fa-tiktok"></i></a>
+                    <a href="#" aria-label="Facebook" class="w-9 h-9 rounded-lg bg-slate-900 hover:bg-slate-800 flex items-center justify-center text-slate-300 hover:text-amber-400 transition"><i class="fa-brands fa-facebook"></i></a>
+                  </div>
+                </div>
+
+                <div>
+                  <h4 class="font-display font-bold text-white mb-4">Explore Marketplace</h4>
+                  <ul class="space-y-2.5 text-sm">
+                    <li><a href="products.html" class="hover:text-amber-400 transition">All Curated Products</a></li>
+                    <li><a href="deals.html" class="hover:text-amber-400 transition">Today's Flash Deals</a></li>
+                    <li><a href="categories.html" class="hover:text-amber-400 transition">Shop by Category</a></li>
+                    <li><a href="products.html?store=Amazon" class="hover:text-amber-400 transition">Amazon Top Picks</a></li>
+                    <li><a href="products.html?store=AliExpress" class="hover:text-amber-400 transition">AliExpress Global Bargains</a></li>
+                  </ul>
+                </div>
+
+                <div>
+                  <h4 class="font-display font-bold text-white mb-4">Monetization & Owner Tools</h4>
+                  <ul class="space-y-2.5 text-sm">
+                    <li><a href="manage.html" class="text-amber-400 hover:text-amber-300 font-semibold transition">Owner Studio (Add Links & Photos)</a></li>
+                    <li><a href="manage.html#ads" class="hover:text-amber-400 transition">Google AdSense & Banner Setup</a></li>
+                    <li><a href="contact.html#advertise" class="hover:text-amber-400 transition">Advertise With Us (Media Kit)</a></li>
+                    <li><a href="about.html#disclosure" class="hover:text-amber-400 transition">Affiliate Disclosure</a></li>
+                    <li><a href="contact.html" class="hover:text-amber-400 transition">Support & Partnerships</a></li>
+                  </ul>
+                </div>
+
+                <div>
+                  <h4 class="font-display font-bold text-white mb-4">Global Deal Alerts</h4>
+                  <p class="text-xs text-slate-400 mb-3">Get notified when flagship tech & lifestyle prices drop by 30%+.</p>
+                  <form onsubmit="event.preventDefault(); NexaApp.showToast('Subscribed to daily global deal alerts!', 'success'); this.reset();" class="flex gap-2">
+                    <input type="email" required placeholder="you@email.com" class="flex-1 min-w-0 px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white placeholder-slate-500 focus:border-amber-400 outline-none" />
+                    <button type="submit" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm transition shrink-0">Join</button>
+                  </form>
+                  <p class="text-[11px] text-slate-500 mt-3 leading-relaxed">
+                    As an Amazon Associate & multi-network affiliate partner, NexaFinds earns from qualifying purchases at zero extra cost to you.
+                  </p>
+                </div>
+              </div>
+
+              <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+                <p>© ${new Date().getFullYear()} NexaFinds Global. Built with HTML & Tailwind CSS (100% Static — No Node.js).</p>
+                <div class="flex items-center gap-4">
+                  <a href="about.html" class="hover:text-slate-300">Privacy & Cookies</a>
+                  <a href="about.html#disclosure" class="hover:text-slate-300">Terms</a>
+                  <a href="manage.html" class="hover:text-amber-400">Admin Panel</a>
+                </div>
+              </div>
+            </div>
+          </footer>
+        `;
+      }
+
+      this.updateWishlistBadges();
+      this.renderAdSlots();
+    },
+
+    handleGlobalSearch(event) {
+      event.preventDefault();
+      const desktopVal = document.getElementById('global-search-input')?.value?.trim();
+      const mobileVal = document.getElementById('mobile-search-input')?.value?.trim();
+      const q = desktopVal || mobileVal || '';
+      window.location.href = `products.html?q=${encodeURIComponent(q)}`;
+    }
+  };
+
+  window.NexaApp = NexaApp;
+})();
