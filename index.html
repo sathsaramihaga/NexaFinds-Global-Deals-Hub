@@ -41,7 +41,7 @@
             </h1>
 
             <p class="text-slate-300 text-base sm:text-lg max-w-xl leading-relaxed">
-              We hand-pick top-rated electronics, smart home gear, fashion, and travel essentials from Amazon, AliExpress, eBay & Walmart — compare prices and buy directly from trusted global stores.
+              Explore useful product categories and practical buying guides. Compare specifications, compatibility and seller terms before following curated links to retailer listings.
             </p>
 
             <div class="flex flex-wrap gap-3 pt-1">
@@ -57,7 +57,7 @@
 
             <!-- Partner Logos Strip -->
             <div class="pt-4 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-slate-400 font-semibold">
-              <span class="uppercase tracking-wider text-slate-500">Verified Stores:</span>
+              <span class="uppercase tracking-wider text-slate-500">Explore Retailers:</span>
               <span class="flex items-center gap-1.5 text-slate-200"><i class="fa-brands fa-amazon text-amber-400"></i> Amazon</span>
               <span class="flex items-center gap-1.5 text-slate-200"><i class="fa-solid fa-bag-shopping text-rose-400"></i> AliExpress</span>
               <span class="flex items-center gap-1.5 text-slate-200"><i class="fa-brands fa-ebay text-sky-400"></i> eBay</span>
@@ -101,8 +101,8 @@
     <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-14">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
         <div>
-          <span class="text-xs font-bold uppercase tracking-widest text-orange-600">Editor Curated</span>
-          <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-slate-900 mt-1">Trending Worldwide Deals</h2>
+          <span class="text-xs font-bold uppercase tracking-widest text-orange-600">Current Featured Pick</span>
+          <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-slate-900 mt-1">Featured Product</h2>
         </div>
 
         <!-- Quick Store Tabs -->
@@ -123,6 +123,20 @@
           <span>Explore Full Catalog</span>
           <i class="fa-solid fa-arrow-right"></i>
         </a>
+      </div>
+    </section>
+
+    <!-- Helpful content hub: original editorial content supports organic discovery -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-14">
+      <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-9">
+        <span class="text-xs font-bold uppercase tracking-widest text-emerald-700">Shopping smarter</span>
+        <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-slate-900 mt-1">Practical Buying Guides</h2>
+        <p class="text-sm text-slate-600 mt-2 max-w-2xl">Clear checklists to help compare features, compatibility, product details and seller terms before visiting a retailer.</p>
+        <div class="grid md:grid-cols-3 gap-4 mt-6">
+          <a class="rounded-2xl border border-slate-200 p-5 hover:border-orange-400 hover:shadow-md transition" href="guides/headphones-buying-guide.html"><span class="text-xs font-bold text-orange-700">TECHNOLOGY</span><h3 class="font-bold text-slate-900 mt-2">How to Choose Headphones</h3><p class="text-sm text-slate-600 mt-2">Understand fit, noise control, battery life and connection options.</p><span class="inline-block text-sm font-bold text-orange-700 mt-4">Read guide →</span></a>
+          <a class="rounded-2xl border border-slate-200 p-5 hover:border-orange-400 hover:shadow-md transition" href="guides/kitchen-appliance-buying-guide.html"><span class="text-xs font-bold text-emerald-700">HOME & KITCHEN</span><h3 class="font-bold text-slate-900 mt-2">Kitchen Appliance Checklist</h3><p class="text-sm text-slate-600 mt-2">Check capacity, power, cleaning, dimensions and warranty.</p><span class="inline-block text-sm font-bold text-orange-700 mt-4">Read guide →</span></a>
+          <a class="rounded-2xl border border-slate-200 p-5 hover:border-orange-400 hover:shadow-md transition" href="guides/travel-accessories-guide.html"><span class="text-xs font-bold text-indigo-700">TRAVEL</span><h3 class="font-bold text-slate-900 mt-2">Choosing Travel Accessories</h3><p class="text-sm text-slate-600 mt-2">Compare luggage sizes, organizers, weight and travel rules.</p><span class="inline-block text-sm font-bold text-orange-700 mt-4">Read guide →</span></a>
+        </div>
       </div>
     </section>
 
@@ -224,7 +238,7 @@
           .map((cat) => {
             const fallback = cat.fallbackImage || 'assets/images/hero-banner.jpg';
             return `
-              <a href="products.html?cat=${encodeURIComponent(cat.id)}" class="group bg-white rounded-2xl border border-slate-200/80 p-3.5 hover:border-orange-400 hover:shadow-lg transition flex flex-col items-center text-center">
+              <a href="${NexaApp.escapeHtml(cat.pageUrl || ('categories/' + cat.id + '.html'))}" class="group bg-white rounded-2xl border border-slate-200/80 p-3.5 hover:border-orange-400 hover:shadow-lg transition flex flex-col items-center text-center">
                 <div class="w-full aspect-square rounded-xl bg-slate-100 overflow-hidden mb-3">
                   <img src="${NexaApp.escapeHtml(cat.image)}" onerror="this.onerror=null;this.src='${NexaApp.escapeHtml(fallback)}';" alt="${NexaApp.escapeHtml(cat.name)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
                 </div>

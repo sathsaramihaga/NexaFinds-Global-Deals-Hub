@@ -64,7 +64,12 @@
         const saved = localStorage.getItem(STORAGE_KEYS.PRODUCTS);
         if (saved) {
           const parsed = JSON.parse(saved);
-          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            // Remove the original illustrative starter catalogue from older browser storage.
+            const cleaned = parsed.filter((p) => !/^nx-(10[1-9]|11[0-2])$/.test(String(p.id || '')));
+            if (cleaned.length !== parsed.length) this.saveProducts(cleaned);
+            if (cleaned.length > 0) return cleaned;
+          }
         }
       } catch (e) {
         console.warn('Could not read products from storage:', e);
@@ -177,6 +182,9 @@
     },
 
     formatPrice(usdAmount) {
+      if (usdAmount === null || usdAmount === undefined || usdAmount === '' || !Number.isFinite(Number(usdAmount)) || Number(usdAmount) <= 0) {
+        return 'Check price on Amazon';
+      }
       const code = this.getCurrency();
       const cur = window.NEXA_CURRENCIES[code] || window.NEXA_CURRENCIES.USD;
       const converted = Number(usdAmount) * cur.rate;

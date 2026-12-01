@@ -24,7 +24,7 @@
       <span class="text-xs font-bold uppercase tracking-widest text-orange-600">Organized Global Catalog</span>
       <h1 class="font-display font-extrabold text-3xl sm:text-4xl text-slate-900 mt-1">Browse All Categories</h1>
       <p class="text-slate-600 text-sm sm:text-base mt-2">
-        Select any category below to filter verified Amazon, AliExpress, eBay, and Walmart products ready for global delivery.
+        Explore our shopping categories, practical buying tips and curated links to relevant Amazon search results.
       </p>
     </div>
 
@@ -36,32 +36,32 @@
     <section class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-10">
       <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
         <div>
-          <span class="text-xs font-bold uppercase tracking-widest text-emerald-600">AdSense & SEO Content Hub</span>
+          <span class="text-xs font-bold uppercase tracking-widest text-emerald-600">Helpful Shopping Resources</span>
           <h2 class="font-display font-extrabold text-2xl text-slate-900 mt-1">Global Buyer's Guides</h2>
         </div>
-        <p class="text-xs text-slate-500 max-w-md">Editorial buying guides help attract organic Google search traffic worldwide — maximizing both your affiliate sales and AdSense page RPM.</p>
+        <p class="text-xs text-slate-500 max-w-md">Original buying guides help visitors compare important features and make better-informed shopping decisions.</p>
       </div>
 
       <div class="grid md:grid-cols-3 gap-6">
         <article class="rounded-2xl border border-slate-200 p-5 hover:shadow-md transition">
           <span class="text-xs font-bold text-orange-600 uppercase">Tech Guide</span>
-          <h3 class="font-display font-bold text-lg text-slate-900 mt-1 mb-2">How to Spot Genuine Noise-Canceling Headphones on Amazon</h3>
-          <p class="text-xs text-slate-600 leading-relaxed mb-4">Look for hybrid multi-mic ANC, multipoint Bluetooth 5.2+, and verified flagship warranties before clicking buy.</p>
-          <a href="products.html?cat=electronics" class="text-xs font-bold text-slate-900 hover:text-orange-600">Shop Electronics & Audio →</a>
+          <h3 class="font-display font-bold text-lg text-slate-900 mt-1 mb-2">How to Choose Headphones: Features, Fit & Compatibility</h3>
+          <p class="text-xs text-slate-600 leading-relaxed mb-4">Compare noise control, comfort, battery life, connection options and return terms. Our guide explains what to check before choosing headphones.</p>
+          <a href="guides/headphones-buying-guide.html" class="text-xs font-bold text-slate-900 hover:text-orange-600">Read the guide →</a>
         </article>
 
         <article class="rounded-2xl border border-slate-200 p-5 hover:shadow-md transition">
           <span class="text-xs font-bold text-emerald-600 uppercase">Smart Home</span>
-          <h3 class="font-display font-bold text-lg text-slate-900 mt-1 mb-2">Best Compact Espresso Machines & Projectors Under $350</h3>
-          <p class="text-xs text-slate-600 leading-relaxed mb-4">Check voltage compatibility (110V vs 220-240V) for international orders and compare Prime vs global sellers.</p>
-          <a href="products.html?cat=home" class="text-xs font-bold text-slate-900 hover:text-orange-600">Shop Smart Home →</a>
+          <h3 class="font-display font-bold text-lg text-slate-900 mt-1 mb-2">Kitchen Appliances: What to Check Before You Buy</h3>
+          <p class="text-xs text-slate-600 leading-relaxed mb-4">Compare capacity, cleaning, power requirements, dimensions and warranty information before ordering kitchen appliances.</p>
+          <a href="guides/kitchen-appliance-buying-guide.html" class="text-xs font-bold text-slate-900 hover:text-orange-600">Read the guide →</a>
         </article>
 
         <article class="rounded-2xl border border-slate-200 p-5 hover:shadow-md transition">
           <span class="text-xs font-bold text-indigo-600 uppercase">Travel Gear</span>
-          <h3 class="font-display font-bold text-lg text-slate-900 mt-1 mb-2">Airline-Approved Power Banks & Carry-On Backpacks</h3>
-          <p class="text-xs text-slate-600 leading-relaxed mb-4">Keep battery capacities under 100Wh (27,000mAh) so your GaN laptop charger clears TSA & international security.</p>
-          <a href="products.html?cat=travel" class="text-xs font-bold text-slate-900 hover:text-orange-600">Shop Travel Gear →</a>
+          <h3 class="font-display font-bold text-lg text-slate-900 mt-1 mb-2">Travel Accessories: A Practical Buying Checklist</h3>
+          <p class="text-xs text-slate-600 leading-relaxed mb-4">Check airline baggage rules, product dimensions, battery restrictions and destination requirements before travelling.</p>
+          <a href="guides/travel-accessories-guide.html" class="text-xs font-bold text-slate-900 hover:text-orange-600">Read the guide →</a>
         </article>
       </div>
     </section>
@@ -85,7 +85,7 @@
           const count = products.filter((p) => p.category === c.id).length;
           const fallback = c.fallbackImage || 'assets/images/hero-banner.jpg';
           return `
-            <a href="products.html?cat=${encodeURIComponent(c.id)}" class="group bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-xs hover:shadow-xl transition flex flex-col">
+            <a href="${NexaApp.escapeHtml(c.pageUrl || ('categories/' + c.id + '.html'))}" class="group bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-xs hover:shadow-xl transition flex flex-col">
               <div class="relative h-56 bg-slate-100 overflow-hidden">
                 <img src="${NexaApp.escapeHtml(c.image)}" onerror="this.onerror=null;this.src='${NexaApp.escapeHtml(fallback)}';" alt="${NexaApp.escapeHtml(c.name)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
                 <div class="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-transparent to-transparent"></div>
@@ -94,12 +94,12 @@
                     <i class="fa-solid ${NexaApp.escapeHtml(c.icon)} text-amber-400"></i>
                     ${NexaApp.escapeHtml(c.name)}
                   </span>
-                  <span class="px-2.5 py-1 rounded-full bg-white/20 backdrop-blur text-xs font-bold">${count} Items</span>
+                  <span class="px-2.5 py-1 rounded-full bg-white/20 backdrop-blur text-xs font-bold">Shopping Guide</span>
                 </div>
               </div>
               <div class="p-5 flex items-center justify-between">
                 <span class="text-sm text-slate-600">${NexaApp.escapeHtml(c.countLabel)}</span>
-                <span class="text-sm font-bold text-orange-600 group-hover:translate-x-1 transition">Explore →</span>
+                <span class="text-sm font-bold text-orange-600 group-hover:translate-x-1 transition">View Guide →</span>
               </div>
             </a>
           `;
