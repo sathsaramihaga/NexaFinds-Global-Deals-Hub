@@ -3,7 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Product Details & Store Comparison — NexaFinds Global</title>
+  <meta name="description" content="Review product information and continue to third-party retailers to confirm current prices and availability." />
+  <meta name="robots" content="index,follow" />
+  <link rel="canonical" href="https://sathsaramihaga.github.io/NexaFinds-Global-Deals-Hub/product-detail.html" />
+  <meta property="og:title" content="Product Details | NexaFindsGlobal Deals Hub" />
+  <meta property="og:description" content="Review product information and continue to third-party retailers to confirm current prices and availability." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://sathsaramihaga.github.io/NexaFinds-Global-Deals-Hub/product-detail.html" />
+  <title>Product Details | NexaFindsGlobal Deals Hub</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
   <link rel="stylesheet" href="assets/css/style.css" />
@@ -100,7 +107,7 @@
                 ` : ''}
 
                 <div class="mt-4 flex flex-col gap-2.5">
-                  <a href="${NexaApp.escapeHtml(product.affiliateUrl)}" target="_blank" rel="noopener noreferrer sponsored" onclick="NexaApp.trackAffiliateClick('${NexaApp.escapeHtml(product.id)}', '${NexaApp.escapeHtml(product.store)}')" class="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-extrabold text-base shadow-md transition">
+                  <a href="${NexaApp.escapeHtml(NexaApp.buildAffiliateUrl(product.affiliateUrl))}" target="_blank" rel="noopener noreferrer sponsored" onclick="NexaApp.trackAffiliateClick('${NexaApp.escapeHtml(product.id)}', '${NexaApp.escapeHtml(product.store)}')" class="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-extrabold text-base shadow-md transition">
                     <span>Buy Now on ${NexaApp.escapeHtml(product.store)}</span>
                     <i class="fa-solid fa-arrow-up-right-from-square text-sm"></i>
                   </a>
@@ -127,7 +134,7 @@
                 <p class="text-xs text-slate-500 mb-4">Choose the best shipping option for your country.</p>
                 <div class="space-y-3">
                   ${offers.map((o) => `
-                    <a href="${NexaApp.escapeHtml(o.url)}" target="_blank" rel="noopener sponsored" onclick="NexaApp.trackAffiliateClick('${NexaApp.escapeHtml(product.id)}', '${NexaApp.escapeHtml(o.store)}')" class="block p-3 rounded-xl border border-slate-200 hover:border-orange-400 hover:bg-orange-50/40 transition">
+                    <a href="${NexaApp.escapeHtml(NexaApp.buildAffiliateUrl(o.url))}" target="_blank" rel="noopener sponsored" onclick="NexaApp.trackAffiliateClick('${NexaApp.escapeHtml(product.id)}', '${NexaApp.escapeHtml(o.store)}')" class="block p-3 rounded-xl border border-slate-200 hover:border-orange-400 hover:bg-orange-50/40 transition">
                       <div class="flex items-center justify-between mb-1">
                         <span class="font-bold text-sm text-slate-900">${NexaApp.escapeHtml(o.store)}</span>
                         <span class="font-extrabold text-sm text-orange-600">${NexaApp.formatPrice(o.priceUSD)}</span>

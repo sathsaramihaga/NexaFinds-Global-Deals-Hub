@@ -3,7 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Owner Studio — Add Affiliate Links, Photos & AdSense Ads | NexaFinds</title>
+  <meta name="description" content="Manage product listings, affiliate URLs, currency and advertising settings for your static website." />
+  <meta name="robots" content="index,follow" />
+  <link rel="canonical" href="https://sathsaramihaga.github.io/NexaFinds-Global-Deals-Hub/manage.html" />
+  <meta property="og:title" content="Owner Studio | NexaFindsGlobal Deals Hub" />
+  <meta property="og:description" content="Manage product listings, affiliate URLs, currency and advertising settings for your static website." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://sathsaramihaga.github.io/NexaFinds-Global-Deals-Hub/manage.html" />
+  <title>Owner Studio | NexaFindsGlobal Deals Hub</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
   <link rel="stylesheet" href="assets/css/style.css" />
@@ -13,6 +20,10 @@
   <div id="nexa-header"></div>
 
   <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+    <div class="mb-6 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950">
+      <strong><i class="fa-solid fa-triangle-exclamation mr-1"></i> Owner Studio security notice:</strong>
+      This is a static, browser-side editor with no login or server-side access control. Anyone who can open this page can use its controls in their own browser. Do not store passwords, private keys or payment information here. Local edits affect only this browser until you export and publish the generated data file.
+    </div>
     <!-- Top Studio Header -->
     <div class="bg-gradient-to-r from-slate-950 via-slate-900 to-indigo-950 text-white rounded-3xl p-6 sm:p-8 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
       <div>
@@ -42,6 +53,34 @@
       </div>
     </div>
 
+    <!-- Global Affiliate Tag, AdSense ID & Live FX Bar -->
+    <div class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-xs grid md:grid-cols-3 gap-5 items-end">
+      <div>
+        <label for="setting-amazon-tag" class="block text-xs font-bold text-slate-700 mb-1.5">
+          <i class="fa-brands fa-amazon text-amber-500 mr-1"></i>Your Real Amazon Affiliate ID (Tag)
+        </label>
+        <input type="text" id="setting-amazon-tag" placeholder="e.g. yourname-20" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-mono focus:border-orange-500 outline-none" />
+        <p class="text-[11px] text-slate-500 mt-1">Automatically updates all Amazon links site-wide.</p>
+      </div>
+
+      <div>
+        <label for="setting-adsense-id" class="block text-xs font-bold text-slate-700 mb-1.5">
+          <i class="fa-solid fa-rectangle-ad text-emerald-600 mr-1"></i>Google AdSense Publisher ID
+        </label>
+        <input type="text" id="setting-adsense-id" placeholder="ca-pub-XXXXXXXXXXXXXXXX" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-mono focus:border-emerald-500 outline-none" />
+        <p class="text-[11px] text-slate-500 mt-1">Loads AdSense script automatically once verified.</p>
+      </div>
+
+      <div class="flex flex-wrap gap-2.5 md:justify-end">
+        <button type="button" id="save-global-settings-btn" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-orange-600 text-white font-bold text-sm transition">
+          <i class="fa-solid fa-floppy-disk mr-1.5"></i>Save Global IDs
+        </button>
+        <button type="button" id="refresh-fx-btn" class="px-4 py-2.5 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-800 font-bold text-sm transition" title="Fetch real-time USD exchange rates">
+          <i class="fa-solid fa-rotate mr-1.5 text-emerald-600"></i>Sync FX
+        </button>
+      </div>
+    </div>
+
     <!-- Studio Tabs -->
     <div class="flex flex-wrap gap-2 border-b border-slate-200 pb-3">
       <button type="button" data-tab="products" class="studio-tab px-5 py-2.5 rounded-xl font-bold text-sm bg-slate-900 text-white transition">
@@ -57,12 +96,16 @@
 
     <!-- TAB 1: PRODUCTS MANAGER -->
     <section id="tab-products" class="grid lg:grid-cols-12 gap-8 items-start">
-      <!-- Add Product Form -->
+      <!-- Add / Edit Product Form -->
       <div class="lg:col-span-5 bg-white rounded-3xl border border-slate-200 p-6 shadow-xs">
-        <h2 class="font-display font-bold text-xl text-slate-900 mb-1">Add New Affiliate Product</h2>
-        <p class="text-xs text-slate-500 mb-5">Paste your Amazon/eBay/AliExpress product link & photo — it appears on the store immediately!</p>
+        <div class="flex items-center justify-between gap-2 mb-1">
+          <h2 id="product-form-heading" class="font-display font-bold text-xl text-slate-900">Add New Affiliate Product</h2>
+          <button type="button" id="cancel-edit-btn" class="hidden text-xs font-bold text-slate-500 hover:text-slate-900 underline">Cancel Edit</button>
+        </div>
+        <p class="text-xs text-slate-500 mb-5">Paste your Amazon/eBay/AliExpress product link & photo — or click <strong>Edit</strong> on any product to replace demo prices & ratings with real data.</p>
 
         <form id="add-product-form" class="space-y-4">
+          <input type="hidden" id="p-edit-id" value="" />
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">Product Title *</label>
             <input type="text" id="p-title" required placeholder="e.g. Apple AirPods Pro (2nd Gen)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-orange-500 outline-none" />
@@ -70,7 +113,8 @@
 
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">Affiliate Product Link (Amazon / AliExpress / eBay) *</label>
-            <input type="url" id="p-url" required placeholder="https://www.amazon.com/dp/...?tag=yourtag-20" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-orange-500 outline-none" />
+            <input type="url" id="p-url" required placeholder="Paste your approved retailer / affiliate tracking URL" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-orange-500 outline-none" />
+            <p class="text-[11px] text-slate-500 mt-1.5">Amazon: add your approved Associates tracking ID in Global Settings. eBay and AliExpress: paste the complete tracking URL generated in your own approved partner dashboard; a normal store URL does not earn commission.</p>
           </div>
 
           <div class="grid grid-cols-2 gap-3">
@@ -103,6 +147,17 @@
 
           <div class="grid grid-cols-2 gap-3">
             <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Rating (1.0 - 5.0)</label>
+              <input type="number" step="0.1" min="1" max="5" id="p-rating" placeholder="4.8" value="4.8" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Reviews Count</label>
+              <input type="number" min="0" id="p-reviews" placeholder="1250" value="120" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
               <label class="block text-xs font-bold text-slate-700 mb-1">Badge (Optional)</label>
               <input type="text" id="p-badge" placeholder="Hot Deal / Best Seller" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm" />
             </div>
@@ -129,7 +184,7 @@
             <textarea id="p-desc" rows="2" placeholder="Highlight key features that convince global buyers..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm"></textarea>
           </div>
 
-          <button type="submit" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-extrabold text-sm shadow transition">
+          <button type="submit" id="p-submit-btn" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-extrabold text-sm shadow transition">
             <i class="fa-solid fa-plus mr-1.5"></i> Publish Product to Website
           </button>
         </form>
@@ -177,7 +232,7 @@
       <div>
         <h2 class="font-display font-bold text-xl text-slate-900">Export Updated <code class="text-orange-600">assets/js/data.js</code></h2>
         <p class="text-sm text-slate-600 mt-1">
-          Changes made in Owner Studio save automatically to your browser (<code class="text-xs bg-slate-100 px-1.5 py-0.5 rounded">localStorage</code>). When you are ready to upload your website to Netlify, GitHub Pages, Cloudflare Pages, or cPanel so <strong>all global visitors</strong> see your new products & ads, download the updated <code class="text-xs bg-slate-100 px-1.5 py-0.5 rounded">data.js</code> and replace <code class="text-xs bg-slate-100 px-1.5 py-0.5 rounded">assets/js/data.js</code>!
+          Owner Studio is a browser-side editor, not a secure admin login. Changes made here save only in this browser (<code class="text-xs bg-slate-100 px-1.5 py-0.5 rounded">localStorage</code>). To publish changes for <strong>all visitors</strong>, export the updated <code class="text-xs bg-slate-100 px-1.5 py-0.5 rounded">data.js</code> and replace <code class="text-xs bg-slate-100 px-1.5 py-0.5 rounded">assets/js/data.js</code>!
         </p>
       </div>
 
@@ -287,15 +342,56 @@
                   <a href="product-detail.html?id=${encodeURIComponent(p.id)}" class="font-bold text-sm text-slate-900 truncate block hover:text-orange-600">${NexaApp.escapeHtml(p.title)}</a>
                   <span class="text-xs font-extrabold text-slate-700">${NexaApp.formatPrice(p.priceUSD)}</span>
                 </div>
-                <button type="button" onclick="deleteProduct('${NexaApp.escapeHtml(p.id)}')" class="w-9 h-9 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 flex items-center justify-center shrink-0 transition" title="Delete Product">
-                  <i class="fa-solid fa-trash-can text-sm"></i>
-                </button>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button type="button" onclick="editProduct('${NexaApp.escapeHtml(p.id)}')" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-amber-100 text-slate-700 hover:text-amber-800 flex items-center justify-center transition" title="Edit Product">
+                    <i class="fa-solid fa-pen-to-square text-sm"></i>
+                  </button>
+                  <button type="button" onclick="deleteProduct('${NexaApp.escapeHtml(p.id)}')" class="w-9 h-9 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 flex items-center justify-center transition" title="Delete Product">
+                    <i class="fa-solid fa-trash-can text-sm"></i>
+                  </button>
+                </div>
               </div>
             `;
           })
           .join('');
         updateStats();
       }
+
+      window.editProduct = function (id) {
+        const p = NexaApp.getProducts().find((item) => item.id === id);
+        if (!p) return;
+        document.getElementById('p-edit-id').value = p.id;
+        document.getElementById('p-title').value = p.title || '';
+        document.getElementById('p-url').value = p.affiliateUrl || '';
+        document.getElementById('p-store').value = p.store || 'Amazon';
+        document.getElementById('p-category').value = p.category || 'electronics';
+        document.getElementById('p-price').value = p.priceUSD || '';
+        document.getElementById('p-orig-price').value = p.originalPriceUSD || '';
+        document.getElementById('p-rating').value = p.rating || 4.8;
+        document.getElementById('p-reviews').value = p.reviewsCount || 120;
+        document.getElementById('p-badge').value = p.badge || '';
+        document.getElementById('p-coupon').value = p.couponCode || '';
+        document.getElementById('p-image-url').value = (p.image && !p.image.startsWith('data:')) ? p.image : '';
+        document.getElementById('p-desc').value = p.shortDesc || p.description || '';
+        document.getElementById('product-form-heading').textContent = 'Edit Product Details';
+        document.getElementById('p-submit-btn').innerHTML = '<i class="fa-solid fa-check mr-1.5"></i> Update Product';
+        document.getElementById('cancel-edit-btn').classList.remove('hidden');
+        document.getElementById('add-product-form').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      };
+
+      function resetProductFormMode() {
+        document.getElementById('p-edit-id').value = '';
+        document.getElementById('add-product-form').reset();
+        document.getElementById('p-rating').value = '4.8';
+        document.getElementById('p-reviews').value = '120';
+        document.getElementById('p-file-status').textContent = 'No file selected';
+        document.getElementById('product-form-heading').textContent = 'Add New Affiliate Product';
+        document.getElementById('p-submit-btn').innerHTML = '<i class="fa-solid fa-plus mr-1.5"></i> Publish Product to Website';
+        document.getElementById('cancel-edit-btn').classList.add('hidden');
+        uploadedDataUrl = '';
+      }
+
+      document.getElementById('cancel-edit-btn').addEventListener('click', resetProductFormMode);
 
       window.deleteProduct = function (id) {
         const updated = NexaApp.getProducts().filter((p) => p.id !== id);
@@ -306,6 +402,7 @@
 
       document.getElementById('add-product-form').addEventListener('submit', (e) => {
         e.preventDefault();
+        const editId = document.getElementById('p-edit-id').value.trim();
         const title = document.getElementById('p-title').value.trim();
         const url = document.getElementById('p-url').value.trim();
         const store = document.getElementById('p-store').value;
@@ -313,10 +410,41 @@
         const priceUSD = parseFloat(document.getElementById('p-price').value) || 19.99;
         const origRaw = parseFloat(document.getElementById('p-orig-price').value);
         const originalPriceUSD = origRaw > priceUSD ? origRaw : Math.round(priceUSD * 1.25 * 100) / 100;
+        const rating = Math.min(5, Math.max(1, parseFloat(document.getElementById('p-rating').value) || 4.8));
+        const reviewsCount = Math.max(0, parseInt(document.getElementById('p-reviews').value, 10) || 120);
         const badge = document.getElementById('p-badge').value.trim() || 'Featured Deal';
         const couponCode = document.getElementById('p-coupon').value.trim().toUpperCase();
         const imageInput = document.getElementById('p-image-url').value.trim();
         const desc = document.getElementById('p-desc').value.trim() || `Curated global deal available on ${store} with fast worldwide delivery options.`;
+
+        const current = NexaApp.getProducts();
+        if (editId) {
+          const idx = current.findIndex((p) => p.id === editId);
+          if (idx !== -1) {
+            const existing = current[idx];
+            current[idx] = {
+              ...existing,
+              title,
+              category,
+              store,
+              priceUSD,
+              originalPriceUSD,
+              rating,
+              reviewsCount,
+              badge,
+              couponCode,
+              image: uploadedDataUrl || imageInput || existing.image,
+              affiliateUrl: url,
+              shortDesc: desc,
+              description: desc
+            };
+            NexaApp.saveProducts(current);
+            resetProductFormMode();
+            renderProductsList();
+            NexaApp.showToast('Product updated successfully!', 'success');
+            return;
+          }
+        }
 
         const newProduct = {
           id: 'nx-' + Date.now(),
@@ -325,8 +453,8 @@
           store,
           priceUSD,
           originalPriceUSD,
-          rating: 4.9,
-          reviewsCount: 120,
+          rating,
+          reviewsCount,
           badge,
           couponCode,
           image: uploadedDataUrl || imageInput || 'assets/images/prod-headphones.jpg',
@@ -345,13 +473,10 @@
           flashDeal: true
         };
 
-        const current = NexaApp.getProducts();
         current.unshift(newProduct);
         NexaApp.saveProducts(current);
 
-        uploadedDataUrl = '';
-        e.target.reset();
-        document.getElementById('p-file-status').textContent = 'No file selected';
+        resetProductFormMode();
         renderProductsList();
         NexaApp.showToast('New product published! Check Home or All Products.', 'success');
       });
@@ -391,7 +516,11 @@
                 <input type="text" data-field="targetUrl" value="${NexaApp.escapeHtml(slot.targetUrl)}" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs" />
               </div>
               <div>
-                <label class="block text-[11px] font-bold text-slate-600 mb-1">OR Paste Google AdSense / Custom Ad HTML (Optional)</label>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">Google AdSense Slot ID (Optional — e.g. 1234567890)</label>
+                <input type="text" data-field="adsenseSlotId" value="${NexaApp.escapeHtml(slot.adsenseSlotId || '')}" placeholder="1234567890" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs font-mono" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">OR Paste Custom Ad HTML (Optional)</label>
                 <textarea rows="2" data-field="customHtml" placeholder="<ins class='adsbygoogle' ...></ins>" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs font-mono">${NexaApp.escapeHtml(slot.customHtml || '')}</textarea>
               </div>
             </div>
@@ -402,10 +531,12 @@
       document.getElementById('save-ads-btn').addEventListener('click', () => {
         const config = NexaApp.getAdsConfig();
         config.adsEnabled = document.getElementById('ads-master-toggle').checked;
+        config.adsenseClientId = document.getElementById('setting-adsense-id').value.trim();
         document.querySelectorAll('[data-edit-slot]').forEach((card) => {
           const slotId = card.getAttribute('data-edit-slot');
           config.slots[slotId].title = card.querySelector('[data-field="title"]').value.trim();
           config.slots[slotId].targetUrl = card.querySelector('[data-field="targetUrl"]').value.trim();
+          config.slots[slotId].adsenseSlotId = card.querySelector('[data-field="adsenseSlotId"]').value.trim();
           config.slots[slotId].customHtml = card.querySelector('[data-field="customHtml"]').value.trim();
         });
         NexaApp.saveAdsConfig(config);
@@ -420,10 +551,43 @@
         NexaApp.showToast('Default Ad banners restored.');
       });
 
+      // Global Settings (Amazon Tag + AdSense Publisher ID + Live FX Sync)
+      function loadGlobalSettingsUI() {
+        const settings = NexaApp.getSettings();
+        const ads = NexaApp.getAdsConfig();
+        document.getElementById('setting-amazon-tag').value = settings.amazonTag || '';
+        document.getElementById('setting-adsense-id').value = ads.adsenseClientId || '';
+      }
+
+      document.getElementById('save-global-settings-btn').addEventListener('click', () => {
+        const amazonTag = document.getElementById('setting-amazon-tag').value.trim();
+        const adsenseId = document.getElementById('setting-adsense-id').value.trim();
+        const settings = NexaApp.getSettings();
+        settings.amazonTag = amazonTag;
+        NexaApp.saveSettings(settings);
+
+        const ads = NexaApp.getAdsConfig();
+        ads.adsenseClientId = adsenseId;
+        NexaApp.saveAdsConfig(ads);
+        NexaApp.renderAdSlots();
+        NexaApp.showToast(amazonTag ? 'Affiliate settings saved in this browser. Export and publish data.js to update the live site.' : 'Settings saved. Add your approved Amazon Associates tracking ID before publishing.', 'success');
+      });
+
+      document.getElementById('refresh-fx-btn').addEventListener('click', async () => {
+        const res = await NexaApp.syncExchangeRates(true);
+        if (res) {
+          renderProductsList();
+          NexaApp.showToast(`Live FX synced! 1 USD = Rs ${Math.round(window.NEXA_CURRENCIES.LKR.rate)}`, 'success');
+        } else {
+          NexaApp.showToast('Could not reach FX API; using built-in rates.', 'error');
+        }
+      });
+
       function generateDataJsSource() {
+        const settings = NexaApp.getSettings();
         const products = NexaApp.getProducts();
         const ads = NexaApp.getAdsConfig();
-        return `// Generated by NexaFinds Owner Studio\nwindow.NEXA_DEFAULT_CATEGORIES = ${JSON.stringify(window.NEXA_DEFAULT_CATEGORIES, null, 2)};\n\nwindow.NEXA_CURRENCIES = ${JSON.stringify(window.NEXA_CURRENCIES, null, 2)};\n\nwindow.NEXA_DEFAULT_PRODUCTS = ${JSON.stringify(products, null, 2)};\n\nwindow.NEXA_DEFAULT_ADS = ${JSON.stringify(ads, null, 2)};\n`;
+        return `// Generated by NexaFinds Owner Studio\nwindow.NEXA_SETTINGS = ${JSON.stringify(settings, null, 2)};\n\nwindow.NEXA_DEFAULT_CATEGORIES = ${JSON.stringify(window.NEXA_DEFAULT_CATEGORIES, null, 2)};\n\nwindow.NEXA_CURRENCIES = ${JSON.stringify(window.NEXA_CURRENCIES, null, 2)};\n\nwindow.NEXA_DEFAULT_PRODUCTS = ${JSON.stringify(products, null, 2)};\n\nwindow.NEXA_DEFAULT_ADS = ${JSON.stringify(ads, null, 2)};\n`;
       }
 
       function updateExportPreview() {
@@ -444,6 +608,7 @@
         NexaApp.showToast('Downloaded data.js! Replace assets/js/data.js before hosting.', 'success');
       });
 
+      loadGlobalSettingsUI();
       renderProductsList();
       renderAdsEditor();
     });

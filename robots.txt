@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://sathsaramihaga.github.io/NexaFinds-Global-Deals-Hub/sitemap.xml

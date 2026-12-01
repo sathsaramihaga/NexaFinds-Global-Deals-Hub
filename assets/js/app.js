@@ -8,13 +8,56 @@
   const STORAGE_KEYS = {
     PRODUCTS: 'nexafinds_products_v1',
     ADS: 'nexafinds_ads_v1',
+    SETTINGS: 'nexafinds_settings_v1',
+    RATES: 'nexafinds_rates_v1',
     WISHLIST: 'nexafinds_wishlist_v1',
     CURRENCY: 'nexafinds_currency_v1',
     CLICKS: 'nexafinds_clicks_v1',
     AD_STATS: 'nexafinds_ad_stats_v1'
   };
 
+  const RATES_CACHE_TTL_MS = 6 * 60 * 60 * 1000; // 6 hours
+
   const NexaApp = {
+    // --- Settings & Affiliate Tag Helper ---
+    getSettings() {
+      const defaults = window.NEXA_SETTINGS || { amazonTag: '', siteName: 'NexaFinds Global' };
+      try {
+        const saved = localStorage.getItem(STORAGE_KEYS.SETTINGS);
+        if (saved) {
+          return { ...defaults, ...JSON.parse(saved) };
+        }
+      } catch (e) {
+        console.warn('Could not read settings:', e);
+      }
+      return { ...defaults };
+    },
+
+    saveSettings(settings) {
+      localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(settings));
+    },
+
+    resetSettings() {
+      localStorage.removeItem(STORAGE_KEYS.SETTINGS);
+    },
+
+    buildAffiliateUrl(rawUrl) {
+      if (!rawUrl) return '#';
+      try {
+        const parsed = new URL(rawUrl, window.location.origin);
+        const host = parsed.hostname.toLowerCase();
+        if (host.includes('amazon.') || host.includes('amzn.')) {
+          const { amazonTag = '' } = this.getSettings();
+          const cleanTag = String(amazonTag).trim();
+          if (cleanTag) parsed.searchParams.set('tag', cleanTag);
+          else if (parsed.searchParams.get('tag') === 'yourtag-20') parsed.searchParams.delete('tag');
+        }
+        return parsed.toString();
+      } catch {
+        return rawUrl.replace(/([?&])tag=yourtag-20(&?)/g, (match, lead, tail) => tail ? lead : '');
+      }
+    },
+
     // --- Data Accessors ---
     getProducts() {
       try {
@@ -61,7 +104,66 @@
       localStorage.removeItem(STORAGE_KEYS.ADS);
     },
 
-    // --- Currency ---
+    // --- Currency & Live Exchange Rates ---
+    applyCachedRates() {
+      try {
+        const cached = JSON.parse(localStorage.getItem(STORAGE_KEYS.RATES) || 'null');
+        if (cached && cached.rates) {
+          Object.keys(window.NEXA_CURRENCIES).forEach((code) => {
+            if (typeof cached.rates[code] === 'number' && cached.rates[code] > 0) {
+              window.NEXA_CURRENCIES[code].rate = cached.rates[code];
+            }
+          });
+          return cached;
+        }
+      } catch {}
+      return null;
+    },
+
+    async syncExchangeRates(force = false) {
+      const cached = this.applyCachedRates();
+      const now = Date.now();
+      if (!force && cached && cached.updatedAt && now - cached.updatedAt < RATES_CACHE_TTL_MS) {
+        this.updateRatesStatusUI(cached.updatedAt, false);
+        return cached;
+      }
+
+      try {
+        const res = await fetch('https://open.er-api.com/v6/latest/USD');
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        if (data && data.rates) {
+          const filtered = {};
+          Object.keys(window.NEXA_CURRENCIES).forEach((code) => {
+            if (typeof data.rates[code] === 'number' && data.rates[code] > 0) {
+              window.NEXA_CURRENCIES[code].rate = data.rates[code];
+              filtered[code] = data.rates[code];
+            }
+          });
+          const payload = { updatedAt: now, rates: filtered };
+          localStorage.setItem(STORAGE_KEYS.RATES, JSON.stringify(payload));
+          this.updateRatesStatusUI(now, true);
+          window.dispatchEvent(new CustomEvent('nexa:currencyChanged', { detail: this.getCurrency() }));
+          return payload;
+        }
+      } catch (err) {
+        console.warn('Live FX sync unavailable, using fallback rates:', err);
+        this.updateRatesStatusUI(cached?.updatedAt || null, false);
+      }
+      return null;
+    },
+
+    updateRatesStatusUI(timestamp, isLive) {
+      document.querySelectorAll('[data-fx-status]').forEach((el) => {
+        if (isLive && timestamp) {
+          const timeStr = new Date(timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+          el.innerHTML = `<span class="inline-block w-1.5 h-1.5 rounded-full bg-emerald-400 mr-1.5"></span>Cached FX Rates (Updated ${timeStr})`;
+        } else {
+          el.innerHTML = `<span class="inline-block w-1.5 h-1.5 rounded-full bg-amber-400 mr-1.5"></span>Standard FX Rates`;
+        }
+      });
+    },
+
     getCurrency() {
       return localStorage.getItem(STORAGE_KEYS.CURRENCY) || 'USD';
     },
@@ -140,7 +242,7 @@
         localStorage.setItem(STORAGE_KEYS.CLICKS, JSON.stringify(clicks));
       } catch {}
 
-      this.showToast(`Opening verified ${storeName || 'Partner'} deal in new tab...`);
+      this.showToast(`Opening ${storeName || 'retailer'} website in a new tab.`);
     },
 
     trackAdClick(slotId) {
@@ -300,7 +402,7 @@
                 <span>(${Number(product.reviewsCount || 120).toLocaleString()})</span>
               </div>
               <span class="text-[11px] font-medium text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">
-                <i class="fa-solid fa-earth-americas mr-1"></i>Global Ship
+                <i class="fa-solid fa-earth-americas mr-1"></i>Check shipping
               </span>
             </div>
 
@@ -311,6 +413,7 @@
 
             <p class="text-xs text-slate-500 line-clamp-2 mb-4">${this.escapeHtml(product.shortDesc || product.description || '')}</p>
 
+            <p class="text-[10px] text-amber-800 bg-amber-50 border border-amber-100 rounded-lg px-2 py-1.5 mb-2">Sample listing: confirm current price, rating, coupon and availability with the retailer.</p>
             <!-- Price & Coupon -->
             <div class="mt-auto pt-3 border-t border-slate-100">
               <div class="flex items-baseline justify-between gap-2 mb-3">
@@ -327,7 +430,7 @@
 
               <div class="grid grid-cols-5 gap-2">
                 <a
-                  href="${this.escapeHtml(product.affiliateUrl)}"
+                  href="${this.escapeHtml(this.buildAffiliateUrl(product.affiliateUrl))}"
                   target="_blank"
                   rel="noopener noreferrer sponsored"
                   onclick="NexaApp.trackAffiliateClick('${this.escapeHtml(product.id)}', '${this.escapeHtml(product.store)}')"
@@ -350,9 +453,25 @@
       `;
     },
 
-    // --- Ad Slot Renderer ---
+    // --- AdSense Script Loader & Ad Slot Renderer ---
+    initAdSense(clientId) {
+      if (!clientId || !/^ca-pub-\d{10,}$/.test(clientId.trim())) return;
+      const cleanId = clientId.trim();
+      if (document.querySelector(`script[data-nexa-adsense="${cleanId}"]`)) return;
+      const s = document.createElement('script');
+      s.async = true;
+      s.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${encodeURIComponent(cleanId)}`;
+      s.crossOrigin = 'anonymous';
+      s.setAttribute('data-nexa-adsense', cleanId);
+      document.head.appendChild(s);
+    },
+
     renderAdSlots() {
       const config = this.getAdsConfig();
+      const clientId = (config.adsenseClientId || '').trim();
+      if (config.adsEnabled && clientId) {
+        this.initAdSense(clientId);
+      }
       const containers = document.querySelectorAll('[data-ad-slot]');
 
       containers.forEach((el) => {
@@ -369,7 +488,26 @@
 
         this.trackAdImpression(slotId);
 
-        // If user pasted custom AdSense / HTML code in manage.html
+        // Priority 1: Live Google AdSense Unit (when both Publisher ID & Slot ID are configured)
+        if (clientId && slot.adsenseSlotId && slot.adsenseSlotId.trim().length > 0) {
+          el.innerHTML = `
+            <div class="ad-slot-wrapper p-3 text-center">
+              <div class="text-[10px] font-semibold text-slate-400 uppercase tracking-widest mb-1.5">Advertisement</div>
+              <ins class="adsbygoogle"
+                   style="display:block"
+                   data-ad-client="${this.escapeHtml(clientId)}"
+                   data-ad-slot="${this.escapeHtml(slot.adsenseSlotId.trim())}"
+                   data-ad-format="auto"
+                   data-full-width-responsive="true"></ins>
+            </div>
+          `;
+          try {
+            (window.adsbygoogle = window.adsbygoogle || []).push({});
+          } catch {}
+          return;
+        }
+
+        // Priority 2: Custom AdSense / HTML code pasted in manage.html
         if (slot.customHtml && slot.customHtml.trim().length > 0) {
           el.innerHTML = `
             <div class="ad-slot-wrapper p-3 text-center">
@@ -461,7 +599,7 @@
                   ${product.originalPriceUSD > product.priceUSD ? `<span class="text-sm text-slate-400 line-through">${this.formatPrice(product.originalPriceUSD)}</span>` : ''}
                 </div>
                 <div class="flex flex-col sm:flex-row gap-2.5">
-                  <a href="${this.escapeHtml(product.affiliateUrl)}" target="_blank" rel="noopener noreferrer sponsored" onclick="NexaApp.trackAffiliateClick('${this.escapeHtml(product.id)}', '${this.escapeHtml(product.store)}')" class="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-bold text-sm shadow transition">
+                  <a href="${this.escapeHtml(this.buildAffiliateUrl(product.affiliateUrl))}" target="_blank" rel="noopener noreferrer sponsored" onclick="NexaApp.trackAffiliateClick('${this.escapeHtml(product.id)}', '${this.escapeHtml(product.store)}')" class="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-bold text-sm shadow transition">
                     <span>Buy Now on ${this.escapeHtml(product.store)}</span>
                     <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
                   </a>
@@ -564,7 +702,7 @@
                 <a href="product-detail.html?id=${encodeURIComponent(p.id)}" class="font-semibold text-sm text-slate-900 line-clamp-2 hover:text-orange-600">${this.escapeHtml(p.title)}</a>
                 <div class="text-sm font-extrabold text-slate-900 mt-1">${this.formatPrice(p.priceUSD)}</div>
                 <div class="flex items-center gap-2 mt-2">
-                  <a href="${this.escapeHtml(p.affiliateUrl)}" target="_blank" rel="noopener sponsored" onclick="NexaApp.trackAffiliateClick('${this.escapeHtml(p.id)}', '${this.escapeHtml(p.store)}')" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-500 text-slate-950 hover:bg-amber-400">
+                  <a href="${this.escapeHtml(this.buildAffiliateUrl(p.affiliateUrl))}" target="_blank" rel="noopener sponsored" onclick="NexaApp.trackAffiliateClick('${this.escapeHtml(p.id)}', '${this.escapeHtml(p.store)}')" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-500 text-slate-950 hover:bg-amber-400">
                     Buy on ${this.escapeHtml(p.store)} ↗
                   </a>
                   <button type="button" onclick="NexaApp.toggleWishlist('${this.escapeHtml(p.id)}')" class="text-xs text-rose-600 hover:underline ml-auto">Remove</button>
@@ -602,7 +740,7 @@
                 <span>Curated Global Deals from <strong>Amazon, AliExpress, eBay & Walmart</strong> • Worldwide Shipping</span>
               </div>
               <div class="flex items-center gap-4">
-                <a href="about.html#disclosure" class="hover:text-amber-400 transition hidden sm:inline">Affiliate Disclosure</a>
+                <a href="affiliate-disclosure.html" class="hover:text-amber-400 transition hidden sm:inline">Affiliate Disclosure</a>
                 <a href="manage.html" class="text-amber-400 hover:text-amber-300 font-semibold transition">
                   <i class="fa-solid fa-plus-circle mr-1"></i>Add Product / Ad Code
                 </a>
@@ -767,22 +905,23 @@
                 <div>
                   <h4 class="font-display font-bold text-white mb-4">Global Deal Alerts</h4>
                   <p class="text-xs text-slate-400 mb-3">Get notified when flagship tech & lifestyle prices drop by 30%+.</p>
-                  <form onsubmit="event.preventDefault(); NexaApp.showToast('Subscribed to daily global deal alerts!', 'success'); this.reset();" class="flex gap-2">
+                  <form onsubmit="event.preventDefault(); NexaApp.showToast('Newsletter sign-up is not connected yet.');" class="flex gap-2">
                     <input type="email" required placeholder="you@email.com" class="flex-1 min-w-0 px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white placeholder-slate-500 focus:border-amber-400 outline-none" />
                     <button type="submit" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm transition shrink-0">Join</button>
                   </form>
                   <p class="text-[11px] text-slate-500 mt-3 leading-relaxed">
-                    As an Amazon Associate & multi-network affiliate partner, NexaFinds earns from qualifying purchases at zero extra cost to you.
+                    Some links may be affiliate links. If you make a qualifying purchase through them, we may earn a commission at no additional cost to you.
                   </p>
                 </div>
               </div>
 
               <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
                 <p>© ${new Date().getFullYear()} NexaFinds Global. Built with HTML & Tailwind CSS (100% Static — No Node.js).</p>
-                <div class="flex items-center gap-4">
-                  <a href="about.html" class="hover:text-slate-300">Privacy & Cookies</a>
-                  <a href="about.html#disclosure" class="hover:text-slate-300">Terms</a>
-                  <a href="manage.html" class="hover:text-amber-400">Admin Panel</a>
+                <div class="flex flex-wrap items-center gap-4">
+                  <span data-fx-status class="inline-flex items-center text-[11px] text-slate-400"></span>
+                  <a href="privacy.html" class="hover:text-slate-300">Privacy Policy</a>
+                  <a href="terms.html" class="hover:text-slate-300">Terms</a>
+                  <a href="manage.html" class="text-amber-400">Admin Panel</a>
                 </div>
               </div>
             </div>
@@ -792,6 +931,7 @@
 
       this.updateWishlistBadges();
       this.renderAdSlots();
+      this.syncExchangeRates();
     },
 
     handleGlobalSearch(event) {

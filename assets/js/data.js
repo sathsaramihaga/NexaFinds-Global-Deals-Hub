@@ -57,12 +57,17 @@ window.NEXA_DEFAULT_CATEGORIES = [
   }
 ];
 
+window.NEXA_SETTINGS = {
+  amazonTag: '',
+  siteName: 'NexaFinds Global'
+};
+
 window.NEXA_CURRENCIES = {
   USD: { symbol: '$', rate: 1.0, label: 'USD ($)' },
-  EUR: { symbol: '€', rate: 0.92, label: 'EUR (€)' },
-  GBP: { symbol: '£', rate: 0.79, label: 'GBP (£)' },
-  LKR: { symbol: 'Rs ', rate: 295.0, label: 'LKR (Rs)' },
-  AUD: { symbol: 'A$', rate: 1.53, label: 'AUD (A$)' }
+  EUR: { symbol: '€', rate: 0.91, label: 'EUR (€)' },
+  GBP: { symbol: '£', rate: 0.76, label: 'GBP (£)' },
+  LKR: { symbol: 'Rs ', rate: 332.42, label: 'LKR (Rs)' },
+  AUD: { symbol: 'A$', rate: 1.51, label: 'AUD (A$)' }
 };
 
 window.NEXA_DEFAULT_PRODUCTS = [
@@ -78,9 +83,9 @@ window.NEXA_DEFAULT_PRODUCTS = [
     badge: 'Best Seller',
     couponCode: 'AUDIO25',
     image: 'assets/images/prod-headphones.jpg',
-    affiliateUrl: 'https://www.amazon.com/s?k=wireless+noise+canceling+headphones&tag=yourtag-20',
+    affiliateUrl: 'https://www.amazon.com/s?k=wireless+noise+canceling+headphones',
     extraOffers: [
-      { store: 'Amazon', priceUSD: 298.00, url: 'https://www.amazon.com/s?k=wireless+noise+canceling+headphones&tag=yourtag-20', note: 'Free Global Prime Shipping' },
+      { store: 'Amazon', priceUSD: 298.00, url: 'https://www.amazon.com/s?k=wireless+noise+canceling+headphones', note: 'Free Global Prime Shipping' },
       { store: 'Best Buy', priceUSD: 319.99, url: 'https://www.bestbuy.com', note: 'Official Warranty Included' },
       { store: 'eBay', priceUSD: 289.00, url: 'https://www.ebay.com', note: 'Top Rated Refurbished Option' }
     ],
@@ -109,9 +114,9 @@ window.NEXA_DEFAULT_PRODUCTS = [
     couponCode: 'FITPRO15',
     image: 'https://images.unsplash.com/photo-1546868871-7041f2a55e12?auto=format&fit=crop&w=800&q=80',
     fallbackImage: 'assets/images/hero-banner.jpg',
-    affiliateUrl: 'https://www.amazon.com/s?k=titanium+amoled+smartwatch&tag=yourtag-20',
+    affiliateUrl: 'https://www.amazon.com/s?k=titanium+amoled+smartwatch',
     extraOffers: [
-      { store: 'Amazon', priceUSD: 249.00, url: 'https://www.amazon.com/s?k=titanium+amoled+smartwatch&tag=yourtag-20', note: 'Ships Worldwide' },
+      { store: 'Amazon', priceUSD: 249.00, url: 'https://www.amazon.com/s?k=titanium+amoled+smartwatch', note: 'Ships Worldwide' },
       { store: 'AliExpress', priceUSD: 235.00, url: 'https://www.aliexpress.com', note: 'Global Official Store' }
     ],
     shortDesc: 'Aerospace titanium bezel, dual-band GPS, 14-day battery, and 100+ workout tracking modes with 5ATM waterproofing.',
@@ -138,9 +143,9 @@ window.NEXA_DEFAULT_PRODUCTS = [
     badge: "Editor's Pick",
     couponCode: 'TYPE10',
     image: 'assets/images/prod-keyboard.jpg',
-    affiliateUrl: 'https://www.amazon.com/s?k=75+aluminum+mechanical+keyboard&tag=yourtag-20',
+    affiliateUrl: 'https://www.amazon.com/s?k=75+aluminum+mechanical+keyboard',
     extraOffers: [
-      { store: 'Amazon', priceUSD: 169.00, url: 'https://www.amazon.com/s?k=75+aluminum+mechanical+keyboard&tag=yourtag-20', note: 'In Stock - Fast Dispatch' },
+      { store: 'Amazon', priceUSD: 169.00, url: 'https://www.amazon.com/s?k=75+aluminum+mechanical+keyboard', note: 'In Stock - Fast Dispatch' },
       { store: 'AliExpress', priceUSD: 158.00, url: 'https://www.aliexpress.com', note: 'Direct Factory Bundle' }
     ],
     shortDesc: 'Hot-swappable gasket-mounted CNC aluminum chassis with QMK/VIA programmability and tri-mode wireless connectivity.',
@@ -167,9 +172,9 @@ window.NEXA_DEFAULT_PRODUCTS = [
     badge: 'Flash Deal',
     couponCode: 'CREATOR50',
     image: 'assets/images/prod-camera.jpg',
-    affiliateUrl: 'https://www.amazon.com/s?k=4k+mirrorless+vlogging+camera&tag=yourtag-20',
+    affiliateUrl: 'https://www.amazon.com/s?k=4k+mirrorless+vlogging+camera',
     extraOffers: [
-      { store: 'Amazon', priceUSD: 699.00, url: 'https://www.amazon.com/s?k=4k+mirrorless+vlogging+camera&tag=yourtag-20', note: 'Includes 64GB SD + Tripod' },
+      { store: 'Amazon', priceUSD: 699.00, url: 'https://www.amazon.com/s?k=4k+mirrorless+vlogging+camera', note: 'Includes 64GB SD + Tripod' },
       { store: 'eBay', priceUSD: 675.00, url: 'https://www.ebay.com', note: 'Authorized Global Dealer' }
     ],
     shortDesc: 'Ultra-sharp 4K 60fps 10-bit video, AI eye-tracking autofocus, flip-out touchscreen, and 5-axis in-body stabilization.',
@@ -196,9 +201,9 @@ window.NEXA_DEFAULT_PRODUCTS = [
     badge: 'Best Seller',
     couponCode: 'CAFE30',
     image: 'assets/images/prod-espresso.jpg',
-    affiliateUrl: 'https://www.amazon.com/s?k=stainless+steel+espresso+machine&tag=yourtag-20',
+    affiliateUrl: 'https://www.amazon.com/s?k=stainless+steel+espresso+machine',
     extraOffers: [
-      { store: 'Amazon', priceUSD: 349.00, url: 'https://www.amazon.com/s?k=stainless+steel+espresso+machine&tag=yourtag-20', note: 'Prime Global Eligible' },
+      { store: 'Amazon', priceUSD: 349.00, url: 'https://www.amazon.com/s?k=stainless+steel+espresso+machine', note: 'Prime Global Eligible' },
       { store: 'Walmart', priceUSD: 365.00, url: 'https://www.walmart.com', note: '2-Year Protection Available' }
     ],
     shortDesc: '3-second ThermoJet heat-up, commercial 15-bar Italian pump, and micro-foam steam wand for cafe-quality lattes at home.',
@@ -226,9 +231,9 @@ window.NEXA_DEFAULT_PRODUCTS = [
     couponCode: 'RUN20',
     image: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=800&q=80',
     fallbackImage: 'assets/images/prod-backpack.jpg',
-    affiliateUrl: 'https://www.amazon.com/s?k=running+sneakers+mens+womens&tag=yourtag-20',
+    affiliateUrl: 'https://www.amazon.com/s?k=running+sneakers+mens+womens',
     extraOffers: [
-      { store: 'Amazon', priceUSD: 118.00, url: 'https://www.amazon.com/s?k=running+sneakers+mens+womens&tag=yourtag-20', note: 'All Sizes Worldwide' },
+      { store: 'Amazon', priceUSD: 118.00, url: 'https://www.amazon.com/s?k=running+sneakers+mens+womens', note: 'All Sizes Worldwide' },
       { store: 'eBay', priceUSD: 112.00, url: 'https://www.ebay.com', note: 'Authenticity Guaranteed' }
     ],
     shortDesc: 'Featherweight breathable knit upper with nitrogen-infused energy return foam and high-traction wet-grip outsole.',
@@ -255,10 +260,10 @@ window.NEXA_DEFAULT_PRODUCTS = [
     badge: 'Value Pick',
     couponCode: 'NOMAD15',
     image: 'assets/images/prod-backpack.jpg',
-    affiliateUrl: 'https://www.amazon.com/s?k=waterproof+travel+laptop+backpack&tag=yourtag-20',
+    affiliateUrl: 'https://www.amazon.com/s?k=waterproof+travel+laptop+backpack',
     extraOffers: [
       { store: 'AliExpress', priceUSD: 74.99, url: 'https://www.aliexpress.com', note: 'Free International Shipping' },
-      { store: 'Amazon', priceUSD: 84.99, url: 'https://www.amazon.com/s?k=waterproof+travel+laptop+backpack&tag=yourtag-20', note: 'Next-Day Prime Option' }
+      { store: 'Amazon', priceUSD: 84.99, url: 'https://www.amazon.com/s?k=waterproof+travel+laptop+backpack', note: 'Next-Day Prime Option' }
     ],
     shortDesc: 'Carry-on approved 17" laptop backpack with TSA-lock compartment, external USB-C fast-charge port, and ballistic nylon.',
     description: 'Built for digital nomads and international flyers. Features a 180-degree clamshell suitcase opening, hidden passport RFID pocket, luggage strap, and weather-sealed YKK zippers.',
@@ -285,9 +290,9 @@ window.NEXA_DEFAULT_PRODUCTS = [
     couponCode: 'FLY40',
     image: 'https://images.unsplash.com/photo-1507582020474-9a35b7d455d9?auto=format&fit=crop&w=800&q=80',
     fallbackImage: 'assets/images/prod-camera.jpg',
-    affiliateUrl: 'https://www.amazon.com/s?k=4k+mini+gps+camera+drone&tag=yourtag-20',
+    affiliateUrl: 'https://www.amazon.com/s?k=4k+mini+gps+camera+drone',
     extraOffers: [
-      { store: 'Amazon', priceUSD: 379.00, url: 'https://www.amazon.com/s?k=4k+mini+gps+camera+drone&tag=yourtag-20', note: 'Fly More Combo Discount' },
+      { store: 'Amazon', priceUSD: 379.00, url: 'https://www.amazon.com/s?k=4k+mini+gps+camera+drone', note: 'Fly More Combo Discount' },
       { store: 'AliExpress', priceUSD: 359.00, url: 'https://www.aliexpress.com', note: '3-Battery Global Kit' }
     ],
     shortDesc: 'Sub-249g travel drone with 3-axis mechanical gimbal, 4K HDR video, 10km transmission range, and 38-min flight time.',
@@ -315,10 +320,10 @@ window.NEXA_DEFAULT_PRODUCTS = [
     couponCode: 'CINE35',
     image: 'https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?auto=format&fit=crop&w=800&q=80',
     fallbackImage: 'assets/images/hero-banner.jpg',
-    affiliateUrl: 'https://www.amazon.com/s?k=portable+smart+mini+projector&tag=yourtag-20',
+    affiliateUrl: 'https://www.amazon.com/s?k=portable+smart+mini+projector',
     extraOffers: [
       { store: 'eBay', priceUSD: 289.00, url: 'https://www.ebay.com', note: 'Top Rated Global Seller' },
-      { store: 'Amazon', priceUSD: 299.00, url: 'https://www.amazon.com/s?k=portable+smart+mini+projector&tag=yourtag-20', note: 'Official Storefront' }
+      { store: 'Amazon', priceUSD: 299.00, url: 'https://www.amazon.com/s?k=portable+smart+mini+projector', note: 'Official Storefront' }
     ],
     shortDesc: 'Project up to a 150-inch crisp cinema screen on any wall with auto-keystone, Netflix built-in, and Dolby dual speakers.',
     description: 'Turn your bedroom ceiling, living room wall, or backyard camping trip into an instant IMAX theater. Built-in 3-hour battery, instant laser autofocus, and Wi-Fi 6 casting.',
@@ -344,9 +349,9 @@ window.NEXA_DEFAULT_PRODUCTS = [
     badge: 'Top Rated',
     couponCode: '',
     image: 'assets/images/prod-keyboard.jpg',
-    affiliateUrl: 'https://www.amazon.com/s?k=ergonomic+wireless+mouse&tag=yourtag-20',
+    affiliateUrl: 'https://www.amazon.com/s?k=ergonomic+wireless+mouse',
     extraOffers: [
-      { store: 'Amazon', priceUSD: 79.99, url: 'https://www.amazon.com/s?k=ergonomic+wireless+mouse&tag=yourtag-20', note: 'Ships Globally' },
+      { store: 'Amazon', priceUSD: 79.99, url: 'https://www.amazon.com/s?k=ergonomic+wireless+mouse', note: 'Ships Globally' },
       { store: 'Best Buy', priceUSD: 84.99, url: 'https://www.bestbuy.com', note: 'Pickup & Delivery' }
     ],
     shortDesc: '8K DPI glass-tracking sensor, ultra-quiet magnetic scroll wheel, and USB-C fast charging across 3 computers.',
@@ -373,9 +378,9 @@ window.NEXA_DEFAULT_PRODUCTS = [
     badge: 'Best Seller',
     couponCode: 'POWER20',
     image: 'assets/images/prod-backpack.jpg',
-    affiliateUrl: 'https://www.amazon.com/s?k=250w+laptop+power+bank&tag=yourtag-20',
+    affiliateUrl: 'https://www.amazon.com/s?k=250w+laptop+power+bank',
     extraOffers: [
-      { store: 'Amazon', priceUSD: 129.99, url: 'https://www.amazon.com/s?k=250w+laptop+power+bank&tag=yourtag-20', note: 'TSA Airline Approved 99.5Wh' },
+      { store: 'Amazon', priceUSD: 129.99, url: 'https://www.amazon.com/s?k=250w+laptop+power+bank', note: 'TSA Airline Approved 99.5Wh' },
       { store: 'AliExpress', priceUSD: 124.00, url: 'https://www.aliexpress.com', note: 'Official Anker Flagship' }
     ],
     shortDesc: 'Charge a MacBook Pro 16" and two phones at full speed simultaneously with smart digital wattage display.',
@@ -403,10 +408,10 @@ window.NEXA_DEFAULT_PRODUCTS = [
     couponCode: 'SLEEP25',
     image: 'https://images.unsplash.com/photo-1546868871-7041f2a55e12?auto=format&fit=crop&w=800&q=80',
     fallbackImage: 'assets/images/hero-banner.jpg',
-    affiliateUrl: 'https://www.amazon.com/s?k=smart+health+sleep+ring&tag=yourtag-20',
+    affiliateUrl: 'https://www.amazon.com/s?k=smart+health+sleep+ring',
     extraOffers: [
       { store: 'Walmart', priceUSD: 199.00, url: 'https://www.walmart.com', note: 'Free Sizing Kit Included' },
-      { store: 'Amazon', priceUSD: 209.00, url: 'https://www.amazon.com/s?k=smart+health+sleep+ring&tag=yourtag-20', note: 'No Monthly Subscription!' }
+      { store: 'Amazon', priceUSD: 209.00, url: 'https://www.amazon.com/s?k=smart+health+sleep+ring', note: 'No Monthly Subscription!' }
     ],
     shortDesc: 'Zero-subscription titanium smart ring tracking REM/Deep sleep, HRV, recovery readiness, and blood oxygen 24/7.',
     description: 'Prefer wearing a classic luxury analog watch? Slip on this ultra-thin 2.9g titanium ring to capture clinical-grade sleep stages, stress recovery, and daily step metrics without any screen distraction.',
@@ -428,46 +433,50 @@ window.NEXA_DEFAULT_PRODUCTS = [
  */
 window.NEXA_DEFAULT_ADS = {
   adsenseClientId: '', // e.g. 'ca-pub-1234567890123456'
-  adsEnabled: true,
+  adsEnabled: false,
   slots: {
     leaderboard_top: {
-      title: 'Global Cloud & Creator Hosting — Launch Your Store in 60 Seconds (Up to 75% Off)',
-      subtitle: 'Sponsored Partner Deal • Instant SSL, Global CDN & 24/7 Support',
-      ctaText: 'Claim Sponsor Offer ↗',
-      targetUrl: 'https://www.amazon.com/gp/bestsellers',
-      badge: 'AD • GOOGLE ADSENSE / SPONSORED 728×90',
+      title: 'Your Sponsored Placement Here',
+      subtitle: 'Add an approved sponsor campaign in Owner Studio',
+      ctaText: 'Advertise With Us ↗',
+      targetUrl: 'contact.html#advertise',
+      badge: 'SPONSORED PLACEMENT',
       bgGradient: 'from-slate-900 via-indigo-950 to-slate-900',
       accentColor: 'bg-amber-500 text-slate-950 hover:bg-amber-400',
+      adsenseSlotId: '',
       customHtml: ''
     },
     in_feed_native: {
-      title: 'Amazon Prime Global Week: Extra 30% Off Electronics, Home & Travel Essentials',
-      subtitle: 'Advertiser Spotlight • Free Express International Delivery on Eligible Orders Over $49',
-      ctaText: 'Shop Prime Deals ↗',
-      targetUrl: 'https://www.amazon.com/deals',
-      badge: 'SPONSORED AD • NATIVE IN-FEED',
+      title: 'Discover featured products and partner offers',
+      subtitle: 'Retailer prices, shipping and availability are confirmed on the retailer website',
+      ctaText: 'Explore Products ↗',
+      targetUrl: 'products.html',
+      badge: 'FEATURED PLACEMENT',
       bgGradient: 'from-orange-600 via-amber-600 to-orange-700',
       accentColor: 'bg-slate-950 text-white hover:bg-slate-800',
+      adsenseSlotId: '',
       customHtml: ''
     },
     sidebar_rect: {
-      title: 'Get $50 Travel & Gear Credit on Global Electronics',
-      subtitle: 'Sponsored Banner (300×250 AdSense Ready). Replace with your AdSense unit or direct sponsor!',
+      title: 'Advertise your brand on NexaFinds',
+      subtitle: 'Contact us to discuss a sponsored placement',
       ctaText: 'Learn More ↗',
-      targetUrl: 'https://www.amazon.com',
-      badge: 'ADVERTISEMENT • 300×250',
+      targetUrl: 'contact.html#advertise',
+      badge: 'SPONSORED PLACEMENT',
       bgGradient: 'from-emerald-900 via-teal-900 to-slate-900',
       accentColor: 'bg-emerald-400 text-slate-950 hover:bg-emerald-300',
+      adsenseSlotId: '',
       customHtml: ''
     },
     footer_banner: {
-      title: 'Reach 100,000+ Global Online Shoppers Every Month — Advertise on NexaFinds',
-      subtitle: 'High-intent buyer traffic from USA, UK, Europe, Asia & Australia. Book banner or product spotlight slots.',
+      title: 'Reach shoppers through NexaFinds Global Deals Hub',
+      subtitle: 'Ask about available banner and product spotlight opportunities',
       ctaText: 'Partner With Us →',
       targetUrl: 'contact.html#advertise',
       badge: 'AD NETWORK / DIRECT SPONSOR SLOT',
       bgGradient: 'from-slate-800 via-slate-900 to-zinc-900',
       accentColor: 'bg-amber-400 text-slate-950 hover:bg-amber-300',
+      adsenseSlotId: '',
       customHtml: ''
     }
   }
