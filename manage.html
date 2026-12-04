@@ -1,687 +1,432 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Owner Studio | NexaFindsGlobal</title>
-<script src="https://cdn.tailwindcss.com"></script>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-<link rel="stylesheet" href="assets/css/style.css">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<style>
-#nexa-auth-gate {
-  position:fixed; inset:0; z-index:99999;
-  display:flex; align-items:center; justify-content:center;
-  padding:20px; background:#0f172a;
-}
-#nexa-auth-gate.hidden {display:none}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Securely manage NexaFinds Global affiliate products with Supabase Owner Studio.">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Owner Studio | NexaFinds Global Deals Hub</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <style>
+    [hidden] { display:none !important; }
+    .field { width:100%; border:1px solid #cbd5e1; border-radius:12px; padding:10px 12px; font-size:14px; background:white; }
+    .field:focus { outline:2px solid #fdba74; border-color:#f97316; }
+    .btn { border-radius:12px; padding:10px 16px; font-weight:700; font-size:13px; }
+    .tab-active { background:#0f172a!important; color:white!important; border-color:#0f172a!important; }
+  </style>
 </head>
-
 <body class="bg-slate-50 text-slate-900 antialiased">
+  <div id="nexa-header"></div>
 
-<!-- LOGIN GATE -->
-<div id="nexa-auth-gate">
-  <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl p-8">
-    <div class="text-center mb-7">
-      <div class="w-16 h-16 rounded-2xl bg-slate-900 text-white flex items-center justify-center mx-auto mb-4 text-2xl">
-        <i class="fa-solid fa-shield-halved"></i>
-      </div>
-      <h1 class="text-2xl font-extrabold">NexaFindsGlobal</h1>
-      <p class="text-sm text-slate-500 mt-1">Secure Owner Studio Login</p>
-    </div>
-
-    <form id="nexa-login-form" class="space-y-4">
-      <div>
-        <label class="block text-sm font-bold mb-1">Email Address</label>
-        <input id="nexa-login-email" type="email" required autocomplete="username"
-          class="w-full border border-slate-300 rounded-xl p-3 outline-none focus:border-orange-500"
-          placeholder="Enter your email">
-      </div>
-
-      <div>
-        <label class="block text-sm font-bold mb-1">Password</label>
-        <input id="nexa-login-password" type="password" required autocomplete="current-password"
-          class="w-full border border-slate-300 rounded-xl p-3 outline-none focus:border-orange-500"
-          placeholder="Enter your password">
-      </div>
-
-      <button id="nexa-login-button" type="submit"
-        class="w-full bg-slate-900 hover:bg-orange-600 text-white font-bold rounded-xl p-3 transition">
-        <i class="fa-solid fa-lock mr-2"></i>Sign In
-      </button>
-    </form>
-
-    <p id="nexa-login-message" role="status" aria-live="polite"
-      class="text-sm text-center mt-4 text-rose-600"></p>
-
-    <p class="text-xs text-slate-400 text-center mt-5">
-      Authorized Owner, Admin and Editor accounts only.
-    </p>
-  </div>
-</div>
-
-<!-- LOGOUT BUTTON -->
-<button id="nexa-logout-button"
-  class="hidden fixed top-4 right-4 z-50 bg-rose-600 hover:bg-rose-700 text-white px-4 py-2 rounded-xl text-sm font-bold shadow-lg">
-  <i class="fa-solid fa-right-from-bracket mr-2"></i>Logout
-</button>
-
-<div id="nexa-header"></div>
-
-<main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
-
-  <div class="bg-gradient-to-r from-slate-950 via-slate-900 to-indigo-950 text-white rounded-3xl p-6 sm:p-8">
-    <div class="flex flex-col lg:flex-row justify-between gap-6">
-      <div>
-        <div class="text-amber-300 text-xs font-bold mb-3">SECURE OWNER STUDIO</div>
-        <h1 class="font-extrabold text-2xl sm:text-3xl">Manage Affiliate Products & Ad Revenue</h1>
-        <p class="text-slate-300 text-sm mt-2">Manage your website products, advertising and settings.</p>
-        <p id="nexa-user-role" class="text-emerald-300 text-xs mt-3 font-bold"></p>
-      </div>
-
-      <div class="grid grid-cols-3 gap-3">
-        <div class="bg-white/10 rounded-2xl p-3 text-center">
-          <span id="stat-total-products" class="font-extrabold text-2xl block">0</span>
-          <span class="text-xs text-slate-300">Products</span>
-        </div>
-        <div class="bg-white/10 rounded-2xl p-3 text-center">
-          <span id="stat-total-clicks" class="font-extrabold text-2xl block">0</span>
-          <span class="text-xs text-slate-300">Buy Clicks</span>
-        </div>
-        <div class="bg-white/10 rounded-2xl p-3 text-center">
-          <span id="stat-ad-impressions" class="font-extrabold text-2xl block">0</span>
-          <span class="text-xs text-slate-300">Ad Views</span>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div class="bg-white rounded-3xl border border-slate-200 p-5 grid md:grid-cols-3 gap-5 items-end">
-    <div>
-      <label class="block text-xs font-bold mb-2">Amazon Affiliate ID</label>
-      <input id="setting-amazon-tag" class="w-full border rounded-xl p-3 text-sm" placeholder="nexafindsglob-20">
-    </div>
-    <div>
-      <label class="block text-xs font-bold mb-2">Google AdSense Publisher ID</label>
-      <input id="setting-adsense-id" class="w-full border rounded-xl p-3 text-sm" placeholder="ca-pub-XXXXXXXXXXXXXXXX">
-    </div>
-    <div class="flex gap-2">
-      <button id="save-global-settings-btn" class="bg-slate-900 text-white rounded-xl px-4 py-3 text-sm font-bold">Save Settings</button>
-      <button id="refresh-fx-btn" class="border rounded-xl px-4 py-3 text-sm font-bold">Sync FX</button>
-    </div>
-  </div>
-
-  <div class="flex flex-wrap gap-2 border-b pb-3">
-    <button data-tab="products" class="studio-tab bg-slate-900 text-white rounded-xl px-5 py-3 text-sm font-bold">Products</button>
-    <button data-tab="ads" class="studio-tab bg-white border rounded-xl px-5 py-3 text-sm font-bold">Advertisements</button>
-    <button data-tab="export" class="studio-tab bg-white border rounded-xl px-5 py-3 text-sm font-bold">Export Data</button>
-  </div>
-
-  <!-- PRODUCTS -->
-  <section id="tab-products" class="grid lg:grid-cols-12 gap-8 items-start">
-
-    <div class="lg:col-span-5 bg-white rounded-3xl border p-6">
-      <h2 id="product-form-heading" class="font-bold text-xl mb-5">Add New Affiliate Product</h2>
-
-      <form id="add-product-form" class="space-y-4">
-        <input type="hidden" id="p-edit-id">
-
-        <input id="p-title" required placeholder="Product Title" class="w-full border rounded-xl p-3 text-sm">
-
-        <input id="p-url" type="url" required placeholder="Affiliate Product URL" class="w-full border rounded-xl p-3 text-sm">
-
-        <div class="grid grid-cols-2 gap-3">
-          <select id="p-store" class="border rounded-xl p-3 text-sm">
-            <option>Amazon</option>
-            <option>AliExpress</option>
-            <option>eBay</option>
-            <option>Walmart</option>
-            <option>Best Buy</option>
-          </select>
-          <select id="p-category" class="border rounded-xl p-3 text-sm"></select>
-        </div>
-
-        <div class="grid grid-cols-2 gap-3">
-          <input type="number" step="0.01" min="0" id="p-price" required placeholder="Sale Price USD" class="border rounded-xl p-3 text-sm">
-          <input type="number" step="0.01" min="0" id="p-orig-price" placeholder="Original Price USD" class="border rounded-xl p-3 text-sm">
-        </div>
-
-        <div class="grid grid-cols-2 gap-3">
-          <input type="number" step="0.1" min="1" max="5" id="p-rating" value="4.8" placeholder="Rating" class="border rounded-xl p-3 text-sm">
-          <input type="number" min="0" id="p-reviews" value="120" placeholder="Reviews" class="border rounded-xl p-3 text-sm">
-        </div>
-
-        <input id="p-badge" placeholder="Badge" class="w-full border rounded-xl p-3 text-sm">
-        <input id="p-coupon" placeholder="Coupon Code" class="w-full border rounded-xl p-3 text-sm">
-        <input id="p-image-url" placeholder="Product Image URL" class="w-full border rounded-xl p-3 text-sm">
-
-        <label class="block text-xs font-bold">Upload Product Photo</label>
-        <input type="file" id="p-image-file" accept="image/*" class="w-full text-sm">
-        <span id="p-file-status" class="text-xs text-slate-500"></span>
-
-        <textarea id="p-desc" rows="3" placeholder="Product description" class="w-full border rounded-xl p-3 text-sm"></textarea>
-
-        <button type="submit" id="p-submit-btn" class="w-full bg-orange-500 hover:bg-orange-600 text-white font-bold rounded-xl p-3">
-          Publish Product
-        </button>
-
-        <button type="button" id="cancel-edit-btn" class="hidden w-full border rounded-xl p-3 text-sm">Cancel Edit</button>
+  <!-- Login is the only visible interface until Supabase confirms an allowed role. -->
+  <main id="auth-screen" class="min-h-[75vh] flex items-center justify-center px-4 py-12">
+    <section class="w-full max-w-md bg-white border border-slate-200 shadow-xl rounded-3xl p-7">
+      <div class="w-14 h-14 rounded-2xl bg-slate-950 text-amber-400 flex items-center justify-center text-2xl mb-5"><i class="fa-solid fa-lock"></i></div>
+      <h1 class="text-2xl font-extrabold">NexaFinds Owner Studio</h1>
+      <p class="text-sm text-slate-500 mt-2 mb-6">Sign in with your authorized owner account.</p>
+      <form id="login-form" class="space-y-4">
+        <div><label class="block text-xs font-bold mb-1.5" for="login-email">Email address</label><input id="login-email" class="field" type="email" autocomplete="username" required></div>
+        <div><label class="block text-xs font-bold mb-1.5" for="login-password">Password</label><input id="login-password" class="field" type="password" autocomplete="current-password" required></div>
+        <button id="login-button" class="btn w-full bg-slate-950 text-white hover:bg-orange-600" type="submit">Sign In</button>
       </form>
-    </div>
+      <p id="auth-message" class="text-sm mt-4 text-rose-600" role="status"></p>
+    </section>
+  </main>
 
-    <div class="lg:col-span-7 bg-white rounded-3xl border p-6">
-      <div class="flex justify-between items-center gap-3 mb-5">
-        <h2 class="font-bold text-xl">Store Products</h2>
-        <button type="button" id="reset-default-products" class="text-xs text-rose-600 font-bold">Restore Defaults</button>
-      </div>
-      <div id="manage-products-list" class="space-y-3 max-h-[680px] overflow-y-auto"></div>
-    </div>
-  </section>
-
-  <!-- ADS -->
-  <section id="tab-ads" class="hidden bg-white rounded-3xl border p-6 space-y-6">
-    <div class="flex justify-between items-center gap-4">
+  <main id="studio" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6" hidden>
+    <section class="rounded-3xl bg-gradient-to-r from-slate-950 via-slate-900 to-indigo-950 text-white p-6 sm:p-8 flex flex-wrap justify-between items-center gap-5">
       <div>
-        <h2 class="font-bold text-xl">Ad Monetization Settings</h2>
-        <p class="text-xs text-slate-500 mt-1">Manage advertising slots.</p>
+        <div class="text-amber-300 text-xs font-bold mb-2"><i class="fa-solid fa-shield-halved mr-1"></i> SUPABASE CONNECTED OWNER STUDIO</div>
+        <h1 class="text-2xl sm:text-3xl font-extrabold">Manage Affiliate Products</h1>
+        <p class="text-sm text-slate-300 mt-2">Products are loaded and saved in the shared Supabase database.</p>
+        <p id="signed-in-label" class="text-xs text-emerald-300 mt-3"></p>
       </div>
-      <label class="flex items-center gap-2 text-sm font-bold">
-        <input type="checkbox" id="ads-master-toggle"> Enable Ads
-      </label>
-    </div>
-
-    <div id="ad-slots-editor" class="grid md:grid-cols-2 gap-6"></div>
-
-    <div class="flex gap-3 flex-wrap">
-      <button type="button" id="save-ads-btn" class="bg-emerald-600 text-white rounded-xl px-6 py-3 font-bold">Save Ads</button>
-      <button type="button" id="reset-ads-btn" class="border rounded-xl px-6 py-3 font-bold">Reset Ads</button>
-    </div>
-  </section>
-
-  <!-- EXPORT -->
-  <section id="tab-export" class="hidden bg-white rounded-3xl border p-6 space-y-5">
-    <h2 class="font-bold text-xl">Export Website Data</h2>
-    <p class="text-sm text-slate-600">Download the updated data.js file for static hosting.</p>
-    <div class="flex flex-wrap gap-3">
-      <button type="button" id="download-datajs-btn" class="bg-slate-900 text-white rounded-xl px-5 py-3">Download data.js</button>
-      <button type="button" id="copy-datajs-btn" class="border rounded-xl px-5 py-3">Copy Code</button>
-    </div>
-    <pre id="export-preview" class="bg-slate-950 text-emerald-300 text-xs p-4 rounded-2xl overflow-x-auto max-h-80"></pre>
-  </section>
-
-</main>
-
-<div id="nexa-footer"></div>
-
-<script src="assets/js/data.js"></script>
-<script src="assets/js/app.js"></script>
-
-<script>
-/* =====================================================
-   NEXAFINDS GLOBAL - SUPABASE AUTHENTICATION
-   Public publishable key only. Never add service_role key.
-===================================================== */
-
-const NEXA_SUPABASE_URL = 'https://olvxgccgrvimvxalgkpk.supabase.co';
-const NEXA_SUPABASE_KEY = 'sb_publishable_X8P6EoDqyPwKJVwhJ63RUQ_TUHDcUZU';
-
-const nexaSupabase = window.supabase.createClient(
-  NEXA_SUPABASE_URL,
-  NEXA_SUPABASE_KEY
-);
-
-let nexaCurrentUser = null;
-let nexaCurrentRole = null;
-
-const authGate = document.getElementById('nexa-auth-gate');
-const loginForm = document.getElementById('nexa-login-form');
-const loginMessage = document.getElementById('nexa-login-message');
-const loginButton = document.getElementById('nexa-login-button');
-const logoutButton = document.getElementById('nexa-logout-button');
-
-function nexaShowLogin(message = '') {
-  authGate.classList.remove('hidden');
-  logoutButton.classList.add('hidden');
-  loginMessage.textContent = message;
-}
-
-function nexaShowStudio(user, role) {
-  nexaCurrentUser = user;
-  nexaCurrentRole = role;
-
-  authGate.classList.add('hidden');
-  logoutButton.classList.remove('hidden');
-
-  document.getElementById('nexa-user-role').textContent =
-    'Signed in as ' + role.toUpperCase();
-
-  if (typeof NexaApp !== 'undefined') {
-    NexaApp.renderShell('manage');
-  }
-}
-
-async function nexaCheckRole(user) {
-  const { data, error } = await nexaSupabase
-    .from('admin_users')
-    .select('role')
-    .eq('user_id', user.id)
-    .maybeSingle();
-
-  if (error) {
-    throw new Error('Could not verify your account role. Please try again.');
-  }
-
-  if (!data || !['owner', 'admin', 'editor'].includes(data.role)) {
-    await nexaSupabase.auth.signOut();
-    throw new Error('Your account does not have permission to access Owner Studio.');
-  }
-
-  return data.role;
-}
-
-async function nexaVerifySession() {
-  nexaShowLogin('Checking your secure session...');
-
-  const { data, error } = await nexaSupabase.auth.getSession();
-
-  if (error || !data.session) {
-    nexaShowLogin();
-    return;
-  }
-
-  try {
-    const role = await nexaCheckRole(data.session.user);
-    nexaShowStudio(data.session.user, role);
-  } catch (err) {
-    nexaShowLogin(err.message);
-  }
-}
-
-loginForm.addEventListener('submit', async (event) => {
-  event.preventDefault();
-
-  loginButton.disabled = true;
-  loginButton.textContent = 'Signing in...';
-  loginMessage.textContent = '';
-
-  const email = document.getElementById('nexa-login-email').value.trim();
-  const password = document.getElementById('nexa-login-password').value;
-
-  try {
-    const { data, error } = await nexaSupabase.auth.signInWithPassword({
-      email,
-      password
-    });
-
-    if (error) throw error;
-
-    const role = await nexaCheckRole(data.user);
-    nexaShowStudio(data.user, role);
-
-  } catch (error) {
-    loginMessage.textContent = error.message || 'Login failed.';
-  } finally {
-    loginButton.disabled = false;
-    loginButton.innerHTML = '<i class="fa-solid fa-lock mr-2"></i>Sign In';
-  }
-});
-
-logoutButton.addEventListener('click', async () => {
-  await nexaSupabase.auth.signOut();
-  nexaCurrentUser = null;
-  nexaCurrentRole = null;
-  nexaShowLogin('You have signed out.');
-});
-
-nexaSupabase.auth.onAuthStateChange((event, session) => {
-  if (event === 'SIGNED_OUT') {
-    nexaCurrentUser = null;
-    nexaCurrentRole = null;
-    nexaShowLogin();
-  }
-});
-
-nexaVerifySession();
-</script>
-
-<script>
-/* =====================================================
-   EXISTING OWNER STUDIO FEATURES
-===================================================== */
-
-document.addEventListener('DOMContentLoaded', () => {
-
-  let uploadedDataUrl = '';
-
-  if (typeof NexaApp === 'undefined') {
-    document.getElementById('nexa-login-message').textContent =
-      'Website application files could not be loaded.';
-    return;
-  }
-
-  const catSelect = document.getElementById('p-category');
-
-  NexaApp.getCategories().forEach((category) => {
-    const option = document.createElement('option');
-    option.value = category.id;
-    option.textContent = category.name;
-    catSelect.appendChild(option);
-  });
-
-  function switchTab(tabName) {
-    ['products', 'ads', 'export'].forEach((tab) => {
-      document.getElementById('tab-' + tab).classList.toggle('hidden', tab !== tabName);
-    });
-
-    document.querySelectorAll('.studio-tab').forEach((button) => {
-      const active = button.dataset.tab === tabName;
-      button.className = active
-        ? 'studio-tab bg-slate-900 text-white rounded-xl px-5 py-3 text-sm font-bold'
-        : 'studio-tab bg-white border rounded-xl px-5 py-3 text-sm font-bold';
-    });
-
-    if (tabName === 'export') updateExportPreview();
-  }
-
-  document.querySelectorAll('.studio-tab').forEach((button) => {
-    button.addEventListener('click', () => switchTab(button.dataset.tab));
-  });
-
-  if (location.hash === '#ads') switchTab('ads');
-
-  function updateStats() {
-    const products = NexaApp.getProducts();
-    const clicks = products.reduce((sum, product) => sum + (Number(product.clicks) || 0), 0);
-    const ads = NexaApp.getAdStats();
-
-    document.getElementById('stat-total-products').textContent = products.length;
-    document.getElementById('stat-total-clicks').textContent = clicks.toLocaleString();
-    document.getElementById('stat-ad-impressions').textContent =
-      (ads.impressions || 0).toLocaleString();
-  }
-
-  function renderProductsList() {
-    const products = NexaApp.getProducts();
-    const host = document.getElementById('manage-products-list');
-
-    host.innerHTML = products.map((product) => `
-      <div class="flex items-center gap-3 p-3 rounded-2xl border border-slate-200">
-        <img src="${NexaApp.escapeHtml(product.image || '')}"
-          class="w-16 h-16 rounded-xl object-cover bg-slate-100"
-          onerror="this.style.display='none'">
-        <div class="flex-1 min-w-0">
-          <strong class="text-sm block">${NexaApp.escapeHtml(product.title)}</strong>
-          <span class="text-xs text-slate-500">${NexaApp.escapeHtml(product.store || '')}</span>
-          <div class="text-sm font-bold">${NexaApp.formatPrice(product.priceUSD)}</div>
-        </div>
-        <div class="flex gap-2">
-          <button type="button" data-edit="${NexaApp.escapeHtml(product.id)}"
-            class="bg-amber-100 rounded-lg px-3 py-2" title="Edit">Edit</button>
-          <button type="button" data-delete="${NexaApp.escapeHtml(product.id)}"
-            class="bg-rose-100 text-rose-700 rounded-lg px-3 py-2" title="Delete">Delete</button>
-        </div>
+      <div class="flex items-center gap-3">
+        <div class="bg-white/10 rounded-xl px-5 py-3 text-center"><strong id="stat-products" class="block text-2xl">0</strong><span class="text-xs text-slate-300">Products</span></div>
+        <button id="logout-button" class="btn bg-white text-slate-900 hover:bg-amber-300"><i class="fa-solid fa-right-from-bracket mr-1"></i> Sign Out</button>
       </div>
-    `).join('');
+    </section>
 
-    host.querySelectorAll('[data-edit]').forEach((button) => {
-      button.addEventListener('click', () => editProduct(button.dataset.edit));
-    });
+    <div id="notice" class="rounded-xl p-3 text-sm bg-blue-50 text-blue-900" role="status">Connecting to database…</div>
 
-    host.querySelectorAll('[data-delete]').forEach((button) => {
-      button.addEventListener('click', () => deleteProduct(button.dataset.delete));
-    });
+    <nav class="flex flex-wrap gap-2 border-b border-slate-200 pb-3">
+      <button class="studio-tab tab-active btn border bg-white" data-tab="products"><i class="fa-solid fa-box mr-1"></i> Products</button>
+      <button class="studio-tab btn border bg-white" data-tab="settings"><i class="fa-solid fa-sliders mr-1"></i> Global Settings</button>
+      <button class="studio-tab btn border bg-white" data-tab="export"><i class="fa-solid fa-download mr-1"></i> Export</button>
+    </nav>
 
-    updateStats();
-  }
+    <section id="panel-products" class="grid lg:grid-cols-5 gap-6 items-start">
+      <div class="lg:col-span-2 bg-white rounded-3xl border border-slate-200 p-5 sm:p-6">
+        <h2 id="form-title" class="text-xl font-extrabold mb-1">Add Product</h2>
+        <p class="text-xs text-slate-500 mb-5">Changes are saved directly to Supabase.</p>
+        <form id="product-form" class="space-y-3">
+          <input id="edit-id" type="hidden">
+          <div><label class="block text-xs font-bold mb-1">Product title *</label><input id="p-title" class="field" required maxlength="250"></div>
+          <div><label class="block text-xs font-bold mb-1">Affiliate URL *</label><input id="p-url" class="field" type="url" required placeholder="https://…"></div>
+          <div class="grid grid-cols-2 gap-3">
+            <div><label class="block text-xs font-bold mb-1">Store</label><select id="p-store" class="field"><option>Amazon</option><option>AliExpress</option><option>eBay</option><option>Walmart</option><option>Best Buy</option><option>Other</option></select></div>
+            <div><label class="block text-xs font-bold mb-1">Category</label><select id="p-category" class="field"></select></div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div><label class="block text-xs font-bold mb-1">Price (USD)</label><input id="p-price" class="field" type="number" min="0" step="0.01"></div>
+            <div><label class="block text-xs font-bold mb-1">Original price</label><input id="p-original" class="field" type="number" min="0" step="0.01"></div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div><label class="block text-xs font-bold mb-1">Rating</label><input id="p-rating" class="field" type="number" min="0" max="5" step="0.1" value="4.8"></div>
+            <div><label class="block text-xs font-bold mb-1">Reviews</label><input id="p-reviews" class="field" type="number" min="0" step="1" value="0"></div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div><label class="block text-xs font-bold mb-1">Badge</label><input id="p-badge" class="field" placeholder="Hot Deal"></div>
+            <div><label class="block text-xs font-bold mb-1">Coupon code</label><input id="p-coupon" class="field" placeholder="SAVE20"></div>
+          </div>
+          <div><label class="block text-xs font-bold mb-1">Image URL</label><input id="p-image" class="field" type="url" placeholder="https://…"></div>
+          <div><label class="block text-xs font-bold mb-1">Short description</label><textarea id="p-short" class="field" rows="2"></textarea></div>
+          <div><label class="block text-xs font-bold mb-1">Full description</label><textarea id="p-description" class="field" rows="3"></textarea></div>
+          <div><label class="block text-xs font-bold mb-1">Features (one per line)</label><textarea id="p-features" class="field" rows="3"></textarea></div>
+          <div class="flex flex-wrap gap-4 text-sm"><label><input id="p-featured" type="checkbox"> Featured</label><label><input id="p-flash" type="checkbox"> Flash deal</label><label><input id="p-active" type="checkbox" checked> Active</label></div>
+          <div class="flex gap-2">
+            <button id="save-product" class="btn flex-1 bg-orange-500 hover:bg-orange-400 text-slate-950" type="submit">Save Product</button>
+            <button id="cancel-edit" class="btn border border-slate-300" type="button" hidden>Cancel</button>
+          </div>
+        </form>
+        <p class="text-[11px] text-slate-500 mt-4">Product photos are stored as image URLs. Local PC image uploads are not sent to Supabase Storage in this version.</p>
+      </div>
 
-  function editProduct(id) {
-    const product = NexaApp.getProducts().find((item) => item.id === id);
-    if (!product) return;
+      <div class="lg:col-span-3 bg-white rounded-3xl border border-slate-200 p-5 sm:p-6">
+        <div class="flex flex-wrap justify-between items-center gap-3 mb-4">
+          <h2 class="text-xl font-extrabold">Database Products</h2>
+          <button id="reload-products" class="btn border border-slate-300 hover:bg-slate-50"><i class="fa-solid fa-rotate mr-1"></i> Refresh</button>
+        </div>
+        <div id="products-list" class="space-y-3"><p class="text-sm text-slate-500">Loading products…</p></div>
+      </div>
+    </section>
 
-    document.getElementById('p-edit-id').value = product.id;
-    document.getElementById('p-title').value = product.title || '';
-    document.getElementById('p-url').value = product.affiliateUrl || '';
-    document.getElementById('p-store').value = product.store || 'Amazon';
-    document.getElementById('p-category').value = product.category || 'electronics';
-    document.getElementById('p-price').value = product.priceUSD ?? '';
-    document.getElementById('p-orig-price').value = product.originalPriceUSD ?? '';
-    document.getElementById('p-rating').value = product.rating || 4.8;
-    document.getElementById('p-reviews').value = product.reviewsCount || 0;
-    document.getElementById('p-badge').value = product.badge || '';
-    document.getElementById('p-coupon').value = product.couponCode || '';
-    document.getElementById('p-image-url').value =
-      product.image && !product.image.startsWith('data:') ? product.image : '';
-    document.getElementById('p-desc').value = product.shortDesc || product.description || '';
+    <section id="panel-settings" class="hidden bg-white rounded-3xl border border-slate-200 p-6 space-y-4">
+      <h2 class="text-xl font-extrabold">Global Affiliate & AdSense Settings</h2>
+      <p class="text-sm text-slate-500">These settings are kept in this browser and included in the export. Cloud synchronization for settings/ads can be connected separately.</p>
+      <div class="grid md:grid-cols-2 gap-4">
+        <div><label class="block text-xs font-bold mb-1">Amazon Associates Tag</label><input id="amazon-tag" class="field" value="nexafindsglob-20"></div>
+        <div><label class="block text-xs font-bold mb-1">Google AdSense Publisher ID</label><input id="adsense-id" class="field" placeholder="ca-pub-XXXXXXXXXXXXXXXX"></div>
+      </div>
+      <button id="save-settings" class="btn bg-slate-950 text-white">Save Settings</button>
+    </section>
 
-    document.getElementById('product-form-heading').textContent = 'Edit Product';
-    document.getElementById('p-submit-btn').textContent = 'Update Product';
-    document.getElementById('cancel-edit-btn').classList.remove('hidden');
-  }
+    <section id="panel-export" class="hidden bg-white rounded-3xl border border-slate-200 p-6 space-y-4">
+      <h2 class="text-xl font-extrabold">Export Database Products</h2>
+      <p class="text-sm text-slate-500">Download a data.js file containing the current database products, categories, and browser settings.</p>
+      <button id="download-export" class="btn bg-slate-950 text-white"><i class="fa-solid fa-download mr-1"></i> Download data.js</button>
+      <pre id="export-preview" class="bg-slate-950 text-emerald-300 rounded-xl p-4 text-xs overflow-auto max-h-96"></pre>
+    </section>
+  </main>
 
-  function resetProductForm() {
-    document.getElementById('add-product-form').reset();
-    document.getElementById('p-edit-id').value = '';
-    document.getElementById('p-rating').value = '4.8';
-    document.getElementById('p-reviews').value = '120';
-    document.getElementById('product-form-heading').textContent = 'Add New Affiliate Product';
-    document.getElementById('p-submit-btn').textContent = 'Publish Product';
-    document.getElementById('cancel-edit-btn').classList.add('hidden');
-    document.getElementById('p-file-status').textContent = '';
-    uploadedDataUrl = '';
-  }
+  <div id="nexa-footer"></div>
 
-  document.getElementById('cancel-edit-btn').addEventListener('click', resetProductForm);
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+  (() => {
+    'use strict';
 
-  function deleteProduct(id) {
-    if (!confirm('Delete this product?')) return;
-    NexaApp.saveProducts(NexaApp.getProducts().filter((product) => product.id !== id));
-    renderProductsList();
-    NexaApp.showToast('Product removed.');
-  }
+    const SUPABASE_URL = 'https://olvxgccgrvimvxalgkpk.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_X8P6EoDqyPwKJVwhJ63RUQ_TUHDcUZU';
+    const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-  document.getElementById('p-image-file').addEventListener('change', (event) => {
-    const file = event.target.files?.[0];
-    if (!file) return;
+    let currentUser = null;
+    let currentRole = '';
+    let dbProducts = [];
 
-    document.getElementById('p-file-status').textContent = file.name;
-
-    const reader = new FileReader();
-    reader.onload = (result) => {
-      const image = new Image();
-      image.onload = () => {
-        const canvas = document.createElement('canvas');
-        const max = 700;
-        let width = image.width;
-        let height = image.height;
-
-        if (width > max || height > max) {
-          const ratio = Math.min(max / width, max / height);
-          width = Math.round(width * ratio);
-          height = Math.round(height * ratio);
-        }
-
-        canvas.width = width;
-        canvas.height = height;
-        canvas.getContext('2d').drawImage(image, 0, 0, width, height);
-        uploadedDataUrl = canvas.toDataURL('image/jpeg', 0.82);
-        NexaApp.showToast('Product image ready.', 'success');
-      };
-      image.src = result.target.result;
+    const $ = (id) => document.getElementById(id);
+    const notice = (message, kind = 'info') => {
+      const el = $('notice');
+      if (!el) return;
+      el.textContent = message;
+      el.className = 'rounded-xl p-3 text-sm ' + (kind === 'error' ? 'bg-rose-50 text-rose-800' : kind === 'success' ? 'bg-emerald-50 text-emerald-800' : 'bg-blue-50 text-blue-900');
     };
-    reader.readAsDataURL(file);
-  });
+    const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const slugId = () => 'nx-' + (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36));
 
-  document.getElementById('add-product-form').addEventListener('submit', (event) => {
-    event.preventDefault();
+    function showAuth(message = '') {
+      $('auth-screen').hidden = false;
+      $('studio').hidden = true;
+      $('auth-message').textContent = message;
+    }
+    function showStudio() {
+      $('auth-screen').hidden = true;
+      $('studio').hidden = false;
+      $('signed-in-label').textContent = `Signed in as ${currentRole.toUpperCase()} • ${currentUser.email}`;
+    }
 
-    const editId = document.getElementById('p-edit-id').value;
-    const title = document.getElementById('p-title').value.trim();
-    const url = document.getElementById('p-url').value.trim();
-    const store = document.getElementById('p-store').value;
-    const category = document.getElementById('p-category').value;
-    const priceUSD = Number(document.getElementById('p-price').value);
-    const originalPriceUSD = Number(document.getElementById('p-orig-price').value) || null;
-    const rating = Number(document.getElementById('p-rating').value) || 4.8;
-    const reviewsCount = Number(document.getElementById('p-reviews').value) || 0;
-    const badge = document.getElementById('p-badge').value.trim();
-    const couponCode = document.getElementById('p-coupon').value.trim().toUpperCase();
-    const imageInput = document.getElementById('p-image-url').value.trim();
-    const description = document.getElementById('p-desc').value.trim();
-
-    const products = NexaApp.getProducts();
-
-    if (editId) {
-      const index = products.findIndex((product) => product.id === editId);
-      if (index !== -1) {
-        products[index] = {
-          ...products[index], title, affiliateUrl: url, store, category,
-          priceUSD, originalPriceUSD, rating, reviewsCount, badge, couponCode,
-          image: uploadedDataUrl || imageInput || products[index].image,
-          shortDesc: description, description
-        };
+    async function verifySession() {
+      const { data: { session }, error } = await supabase.auth.getSession();
+      if (error || !session?.user) { showAuth(''); return; }
+      currentUser = session.user;
+      const { data: profile, error: roleError } = await supabase
+        .from('admin_users').select('role').eq('user_id', currentUser.id).maybeSingle();
+      if (roleError || !profile || !['owner','admin','editor'].includes(profile.role)) {
+        await supabase.auth.signOut();
+        currentUser = null; currentRole = '';
+        showAuth('This account is not authorized to access Owner Studio.');
+        return;
       }
-    } else {
-      products.unshift({
-        id: 'nx-' + Date.now(),
-        title, category, store, priceUSD, originalPriceUSD, rating,
-        reviewsCount, badge, couponCode,
-        image: uploadedDataUrl || imageInput,
-        affiliateUrl: url,
-        shortDesc: description,
-        description,
-        features: [],
-        clicks: 0,
-        featured: true,
-        flashDeal: false
+      currentRole = profile.role;
+      showStudio();
+      await loadProducts();
+      loadSettings();
+    }
+
+    $('login-form').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      $('login-button').disabled = true;
+      $('login-button').textContent = 'Signing in…';
+      $('auth-message').textContent = '';
+      const { error } = await supabase.auth.signInWithPassword({
+        email: $('login-email').value.trim(),
+        password: $('login-password').value
+      });
+      $('login-button').disabled = false;
+      $('login-button').textContent = 'Sign In';
+      if (error) { showAuth(error.message); return; }
+      await verifySession();
+    });
+
+    $('logout-button').addEventListener('click', async () => {
+      await supabase.auth.signOut();
+      currentUser = null; currentRole = '';
+      showAuth('You have signed out.');
+    });
+
+    supabase.auth.onAuthStateChange((_event, session) => {
+      if (!session) {
+        currentUser = null; currentRole = '';
+        showAuth('');
+      }
+    });
+
+    function categoryLabel(id) {
+      const found = (window.NEXA_DEFAULT_CATEGORIES || []).find(c => c.id === id);
+      return found?.name || id || 'Uncategorized';
+    }
+
+    function fromDatabase(row) {
+      return {
+        id: row.id, title: row.title, category: row.category_id || '',
+        store: row.store || 'Amazon', priceUSD: row.price_usd == null ? null : Number(row.price_usd),
+        originalPriceUSD: row.original_price_usd == null ? null : Number(row.original_price_usd),
+        rating: row.rating == null ? 0 : Number(row.rating), reviewsCount: Number(row.reviews_count || 0),
+        badge: row.badge || '', couponCode: row.coupon_code || '', image: row.image || '',
+        affiliateUrl: row.affiliate_url || '', shortDesc: row.short_desc || '',
+        description: row.description || '', features: Array.isArray(row.features) ? row.features : [],
+        clicks: Number(row.clicks || 0), featured: !!row.featured, flashDeal: !!row.flash_deal,
+        isActive: row.is_active !== false, createdAt: row.created_at
+      };
+    }
+
+    function toDatabase(p) {
+      return {
+        id: p.id, title: p.title, category_id: p.category || null, store: p.store || null,
+        price_usd: p.priceUSD, original_price_usd: p.originalPriceUSD,
+        rating: p.rating, reviews_count: p.reviewsCount, badge: p.badge || null,
+        coupon_code: p.couponCode || null, image: p.image || null,
+        affiliate_url: p.affiliateUrl || null, short_desc: p.shortDesc || null,
+        description: p.description || null, features: p.features || [],
+        clicks: p.clicks || 0, featured: !!p.featured, flash_deal: !!p.flashDeal,
+        is_active: p.isActive !== false, updated_at: new Date().toISOString()
+      };
+    }
+
+    async function loadProducts() {
+      notice('Loading products from Supabase…');
+      const { data, error } = await supabase.from('products').select('*').order('created_at', { ascending: false });
+      if (error) { notice('Could not load products: ' + error.message, 'error'); return; }
+      dbProducts = (data || []).map(fromDatabase);
+      renderProducts();
+      notice(`Connected. ${dbProducts.length} product(s) loaded from the shared database.`, 'success');
+    }
+
+    function renderProducts() {
+      $('stat-products').textContent = dbProducts.length;
+      if (!dbProducts.length) {
+        $('products-list').innerHTML = '<p class="text-sm text-slate-500 py-6">No products found in the database yet.</p>';
+        return;
+      }
+      $('products-list').innerHTML = dbProducts.map(p => `
+        <article class="border border-slate-200 rounded-2xl p-3 flex gap-3 items-center">
+          <img src="${escapeHtml(p.image || 'assets/images/hero-banner.jpg')}" onerror="this.src='assets/images/hero-banner.jpg'" class="w-16 h-16 rounded-xl object-cover bg-slate-100" alt="">
+          <div class="min-w-0 flex-1">
+            <div class="flex flex-wrap gap-2 text-[10px] mb-1">
+              <span class="bg-slate-100 rounded px-2 py-1 font-bold">${escapeHtml(p.store)}</span>
+              <span class="${p.isActive ? 'text-emerald-700' : 'text-rose-700'}">${p.isActive ? 'Active' : 'Hidden'}</span>
+            </div>
+            <div class="font-bold text-sm truncate">${escapeHtml(p.title)}</div>
+            <div class="text-xs text-slate-500">${escapeHtml(categoryLabel(p.category))} • ${p.priceUSD == null ? 'Price not set' : '$' + p.priceUSD.toFixed(2)}</div>
+          </div>
+          <div class="flex gap-1 shrink-0">
+            <button type="button" class="btn bg-amber-100 text-amber-900 px-3" data-edit="${escapeHtml(p.id)}" title="Edit"><i class="fa-solid fa-pen"></i></button>
+            <button type="button" class="btn bg-rose-50 text-rose-700 px-3" data-delete="${escapeHtml(p.id)}" title="Delete" ${currentRole === 'editor' ? 'disabled' : ''}><i class="fa-solid fa-trash"></i></button>
+          </div>
+        </article>`).join('');
+    }
+
+    function resetForm() {
+      $('product-form').reset();
+      $('edit-id').value = '';
+      $('p-rating').value = '4.8';
+      $('p-reviews').value = '0';
+      $('p-active').checked = true;
+      $('form-title').textContent = 'Add Product';
+      $('save-product').textContent = 'Save Product';
+      $('cancel-edit').hidden = true;
+    }
+
+    function editProduct(id) {
+      const p = dbProducts.find(x => x.id === id);
+      if (!p) return;
+      $('edit-id').value = p.id;
+      $('p-title').value = p.title || '';
+      $('p-url').value = p.affiliateUrl || '';
+      $('p-store').value = p.store || 'Amazon';
+      $('p-category').value = p.category || '';
+      $('p-price').value = p.priceUSD ?? '';
+      $('p-original').value = p.originalPriceUSD ?? '';
+      $('p-rating').value = p.rating || 4.8;
+      $('p-reviews').value = p.reviewsCount || 0;
+      $('p-badge').value = p.badge || '';
+      $('p-coupon').value = p.couponCode || '';
+      $('p-image').value = p.image || '';
+      $('p-short').value = p.shortDesc || '';
+      $('p-description').value = p.description || '';
+      $('p-features').value = (p.features || []).join('\n');
+      $('p-featured').checked = p.featured;
+      $('p-flash').checked = p.flashDeal;
+      $('p-active').checked = p.isActive;
+      $('form-title').textContent = 'Edit Product';
+      $('save-product').textContent = 'Update Product';
+      $('cancel-edit').hidden = false;
+      $('product-form').scrollIntoView({behavior:'smooth', block:'start'});
+    }
+
+    $('products-list').addEventListener('click', async (event) => {
+      const edit = event.target.closest('[data-edit]');
+      const del = event.target.closest('[data-delete]');
+      if (edit) editProduct(edit.dataset.edit);
+      if (del) {
+        if (!['owner','admin'].includes(currentRole)) return;
+        const id = del.dataset.delete;
+        if (!confirm('Delete this product permanently from the database?')) return;
+        const { error } = await supabase.from('products').delete().eq('id', id);
+        if (error) { notice('Delete failed: ' + error.message, 'error'); return; }
+        dbProducts = dbProducts.filter(p => p.id !== id);
+        renderProducts(); notice('Product deleted from Supabase.', 'success');
+      }
+    });
+
+    $('product-form').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const editId = $('edit-id').value.trim();
+      const priceRaw = $('p-price').value;
+      const originalRaw = $('p-original').value;
+      const p = {
+        id: editId || slugId(),
+        title: $('p-title').value.trim(),
+        affiliateUrl: $('p-url').value.trim(),
+        store: $('p-store').value,
+        category: $('p-category').value,
+        priceUSD: priceRaw === '' ? null : Number(priceRaw),
+        originalPriceUSD: originalRaw === '' ? null : Number(originalRaw),
+        rating: Number($('p-rating').value || 0),
+        reviewsCount: Number($('p-reviews').value || 0),
+        badge: $('p-badge').value.trim(),
+        couponCode: $('p-coupon').value.trim().toUpperCase(),
+        image: $('p-image').value.trim(),
+        shortDesc: $('p-short').value.trim(),
+        description: $('p-description').value.trim(),
+        features: $('p-features').value.split('\n').map(x => x.trim()).filter(Boolean),
+        clicks: editId ? (dbProducts.find(x => x.id === editId)?.clicks || 0) : 0,
+        featured: $('p-featured').checked,
+        flashDeal: $('p-flash').checked,
+        isActive: $('p-active').checked
+      };
+      $('save-product').disabled = true;
+      $('save-product').textContent = 'Saving…';
+      const { data, error } = await supabase.from('products').upsert(toDatabase(p), { onConflict: 'id' }).select().single();
+      $('save-product').disabled = false;
+      $('save-product').textContent = editId ? 'Update Product' : 'Save Product';
+      if (error) { notice('Save failed: ' + error.message, 'error'); return; }
+      const saved = fromDatabase(data);
+      const index = dbProducts.findIndex(x => x.id === saved.id);
+      if (index >= 0) dbProducts[index] = saved; else dbProducts.unshift(saved);
+      renderProducts(); resetForm();
+      notice(editId ? 'Product updated successfully in Supabase.' : 'New product saved successfully in Supabase.', 'success');
+    });
+
+    $('cancel-edit').addEventListener('click', resetForm);
+    $('reload-products').addEventListener('click', loadProducts);
+
+    function switchTab(tab) {
+      ['products','settings','export'].forEach(name => $('panel-' + name).classList.toggle('hidden', name !== tab));
+      document.querySelectorAll('.studio-tab').forEach(b => b.classList.toggle('tab-active', b.dataset.tab === tab));
+      if (tab === 'export') updateExportPreview();
+    }
+    document.querySelectorAll('.studio-tab').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+    function loadSettings() {
+      const settings = window.NexaApp?.getSettings ? NexaApp.getSettings() : {};
+      const ads = window.NexaApp?.getAdsConfig ? NexaApp.getAdsConfig() : {};
+      $('amazon-tag').value = settings.amazonTag || 'nexafindsglob-20';
+      $('adsense-id').value = ads.adsenseClientId || '';
+    }
+    $('save-settings').addEventListener('click', () => {
+      const settings = window.NexaApp?.getSettings ? NexaApp.getSettings() : {};
+      settings.amazonTag = $('amazon-tag').value.trim();
+      if (window.NexaApp?.saveSettings) NexaApp.saveSettings(settings);
+      const ads = window.NexaApp?.getAdsConfig ? NexaApp.getAdsConfig() : {};
+      ads.adsenseClientId = $('adsense-id').value.trim();
+      if (window.NexaApp?.saveAdsConfig) NexaApp.saveAdsConfig(ads);
+      notice('Settings saved in this browser. They are not yet cloud-synchronized.', 'success');
+    });
+
+    function updateExportPreview() {
+      const categories = window.NEXA_DEFAULT_CATEGORIES || [];
+      const settings = { amazonTag: $('amazon-tag').value.trim() || 'nexafindsglob-20', siteName: 'NexaFinds Global' };
+      const products = dbProducts.map(p => ({
+        id:p.id, title:p.title, category:p.category, store:p.store, priceUSD:p.priceUSD,
+        originalPriceUSD:p.originalPriceUSD, rating:p.rating, reviewsCount:p.reviewsCount,
+        badge:p.badge, couponCode:p.couponCode, image:p.image, affiliateUrl:p.affiliateUrl,
+        shortDesc:p.shortDesc, description:p.description, features:p.features, clicks:p.clicks,
+        featured:p.featured, flashDeal:p.flashDeal
+      }));
+      const ads = window.NexaApp?.getAdsConfig ? NexaApp.getAdsConfig() : {};
+      const source = `// Exported from NexaFinds Owner Studio\nwindow.NEXA_SETTINGS = ${JSON.stringify(settings,null,2)};\nwindow.NEXA_DEFAULT_CATEGORIES = ${JSON.stringify(categories,null,2)};\nwindow.NEXA_DEFAULT_PRODUCTS = ${JSON.stringify(products,null,2)};\nwindow.NEXA_DEFAULT_ADS = ${JSON.stringify(ads,null,2)};\n`;
+      $('export-preview').textContent = source;
+      return source;
+    }
+    $('download-export').addEventListener('click', () => {
+      const blob = new Blob([updateExportPreview()], {type:'application/javascript'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = 'data.js'; a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    function populateCategories() {
+      const select = $('p-category');
+      select.innerHTML = '';
+      (window.NEXA_DEFAULT_CATEGORIES || []).forEach(c => {
+        const option = document.createElement('option');
+        option.value = c.id; option.textContent = c.name; select.appendChild(option);
       });
     }
 
-    NexaApp.saveProducts(products);
-    resetProductForm();
-    renderProductsList();
-    NexaApp.showToast('Product saved in this browser.', 'success');
-  });
-
-  document.getElementById('reset-default-products').addEventListener('click', () => {
-    if (!confirm('Restore the default product catalog?')) return;
-    NexaApp.resetProducts();
-    renderProductsList();
-  });
-
-  function renderAdsEditor() {
-    const config = NexaApp.getAdsConfig();
-    document.getElementById('ads-master-toggle').checked = !!config.adsEnabled;
-
-    const host = document.getElementById('ad-slots-editor');
-
-    host.innerHTML = Object.entries(config.slots || {}).map(([id, slot]) => `
-      <div class="border rounded-2xl p-5 space-y-3" data-edit-slot="${NexaApp.escapeHtml(id)}">
-        <h3 class="font-bold text-sm">${NexaApp.escapeHtml(id)}</h3>
-        <label class="block text-xs font-bold">Headline</label>
-        <input data-field="title" class="w-full border rounded-lg p-2 text-sm"
-          value="${NexaApp.escapeHtml(slot.title || '')}">
-        <label class="block text-xs font-bold">Target URL</label>
-        <input data-field="targetUrl" class="w-full border rounded-lg p-2 text-sm"
-          value="${NexaApp.escapeHtml(slot.targetUrl || '')}">
-        <label class="block text-xs font-bold">AdSense Slot ID</label>
-        <input data-field="adsenseSlotId" class="w-full border rounded-lg p-2 text-sm"
-          value="${NexaApp.escapeHtml(slot.adsenseSlotId || '')}">
-        <p class="text-xs text-slate-500">Custom HTML is not enabled in this first secure-login version.</p>
-      </div>
-    `).join('');
-  }
-
-  document.getElementById('save-ads-btn').addEventListener('click', () => {
-    const config = NexaApp.getAdsConfig();
-    config.adsEnabled = document.getElementById('ads-master-toggle').checked;
-
-    document.querySelectorAll('[data-edit-slot]').forEach((card) => {
-      const id = card.dataset.editSlot;
-      if (!config.slots[id]) return;
-
-      config.slots[id].title = card.querySelector('[data-field="title"]').value.trim();
-      config.slots[id].targetUrl = card.querySelector('[data-field="targetUrl"]').value.trim();
-      config.slots[id].adsenseSlotId =
-        card.querySelector('[data-field="adsenseSlotId"]').value.trim();
+    document.addEventListener('DOMContentLoaded', async () => {
+      if (window.NexaApp?.renderShell) window.NexaApp.renderShell('manage');
+      populateCategories();
+      if (window.location.hash === '#ads') switchTab('settings');
+      showAuth('');
+      await verifySession();
     });
-
-    NexaApp.saveAdsConfig(config);
-    NexaApp.renderAdSlots();
-    NexaApp.showToast('Ad settings saved in this browser.', 'success');
-  });
-
-  document.getElementById('reset-ads-btn').addEventListener('click', () => {
-    if (!confirm('Reset advertising settings?')) return;
-    NexaApp.resetAdsConfig();
-    renderAdsEditor();
-    NexaApp.renderAdSlots();
-  });
-
-  function loadGlobalSettings() {
-    const settings = NexaApp.getSettings();
-    const ads = NexaApp.getAdsConfig();
-
-    document.getElementById('setting-amazon-tag').value = settings.amazonTag || '';
-    document.getElementById('setting-adsense-id').value = ads.adsenseClientId || '';
-  }
-
-  document.getElementById('save-global-settings-btn').addEventListener('click', () => {
-    const settings = NexaApp.getSettings();
-    settings.amazonTag = document.getElementById('setting-amazon-tag').value.trim();
-    NexaApp.saveSettings(settings);
-
-    const ads = NexaApp.getAdsConfig();
-    ads.adsenseClientId = document.getElementById('setting-adsense-id').value.trim();
-    NexaApp.saveAdsConfig(ads);
-
-    NexaApp.renderAdSlots();
-    NexaApp.showToast('Settings saved in this browser.', 'success');
-  });
-
-  document.getElementById('refresh-fx-btn').addEventListener('click', async () => {
-    const result = await NexaApp.syncExchangeRates(true);
-    if (result) {
-      renderProductsList();
-      NexaApp.showToast('Exchange rates updated.', 'success');
-    } else {
-      NexaApp.showToast('Could not update exchange rates.', 'error');
-    }
-  });
-
-  function generateDataJs() {
-    return [
-      '// Generated by NexaFinds Owner Studio',
-      'window.NEXA_SETTINGS = ' + JSON.stringify(NexaApp.getSettings(), null, 2) + ';',
-      'window.NEXA_DEFAULT_CATEGORIES = ' + JSON.stringify(window.NEXA_DEFAULT_CATEGORIES, null, 2) + ';',
-      'window.NEXA_CURRENCIES = ' + JSON.stringify(window.NEXA_CURRENCIES, null, 2) + ';',
-      'window.NEXA_DEFAULT_PRODUCTS = ' + JSON.stringify(NexaApp.getProducts(), null, 2) + ';',
-      'window.NEXA_DEFAULT_ADS = ' + JSON.stringify(NexaApp.getAdsConfig(), null, 2) + ';'
-    ].join('\n\n');
-  }
-
-  function updateExportPreview() {
-    document.getElementById('export-preview').textContent = generateDataJs();
-  }
-
-  document.getElementById('copy-datajs-btn').addEventListener('click', () => {
-    NexaApp.copyText(generateDataJs(), 'data.js copied.');
-  });
-
-  document.getElementById('download-datajs-btn').addEventListener('click', () => {
-    const blob = new Blob([generateDataJs()], {type: 'application/javascript'});
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = 'data.js';
-    link.click();
-    URL.revokeObjectURL(url);
-  });
-
-  loadGlobalSettings();
-  renderProductsList();
-  renderAdsEditor();
-});
-</script>
+  })();
+  </script>
 </body>
 </html>
