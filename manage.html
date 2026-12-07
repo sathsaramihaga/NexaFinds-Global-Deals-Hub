@@ -466,6 +466,7 @@
       ads.adsenseClientId = adsenseClientId;
       if (window.NexaApp?.saveAdsConfig) NexaApp.saveAdsConfig(ads);
       window.NEXA_CLOUD_SETTINGS = { ...(window.NEXA_CLOUD_SETTINGS || {}), amazonTag, adsenseClientId };
+      if (window.NEXA_CLOUD_ADS) window.NEXA_CLOUD_ADS.adsenseClientId = adsenseClientId;
       notice('Global settings saved to Supabase and shared with website visitors.', 'success');
     });
 
