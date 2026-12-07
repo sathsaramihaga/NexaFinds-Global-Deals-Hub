@@ -386,13 +386,7 @@
         <article class="product-card group bg-white rounded-2xl border border-slate-200/80 overflow-hidden flex flex-col h-full">
           <div class="relative aspect-square bg-slate-100 overflow-hidden">
             <a href="product-detail.html?id=${encodeURIComponent(product.id)}" class="block w-full h-full">
-              <img
-                src="${this.escapeHtml(product.image)}"
-                alt="${this.escapeHtml(product.title)}"
-                loading="lazy"
-                onerror="this.onerror=null;this.src='${this.escapeHtml(fallback)}';"
-                class="product-img w-full h-full object-cover"
-              />
+              ${product.image ? `<img src="${this.escapeHtml(product.image)}" alt="${this.escapeHtml(product.title)}" loading="lazy" onerror="this.onerror=null;this.src='${this.escapeHtml(fallback)}';" class="product-img w-full h-full object-cover" />` : `<div class="w-full h-full flex flex-col items-center justify-center gap-3 bg-gradient-to-br from-rose-50 via-white to-orange-50 text-slate-500"><i class="fa-solid fa-shirt text-6xl text-rose-300"></i><span class="text-xs font-semibold">View photos on Amazon</span></div>`}
             </a>
             <!-- Top Badges -->
             <div class="absolute top-3 left-3 flex flex-wrap gap-1.5">
@@ -429,11 +423,7 @@
           <div class="p-4 sm:p-5 flex flex-col flex-1">
             <!-- Rating -->
             <div class="flex items-center justify-between gap-2 text-xs text-slate-500 mb-2">
-              <div class="flex items-center gap-1">
-                <i class="fa-solid fa-star text-amber-400"></i>
-                <span class="font-bold text-slate-800">${Number(product.rating || 4.8).toFixed(1)}</span>
-                <span>(${Number(product.reviewsCount || 120).toLocaleString()})</span>
-              </div>
+              ${Number(product.rating) > 0 && Number(product.reviewsCount) > 0 ? `<div class="flex items-center gap-1"><i class="fa-solid fa-star text-amber-400"></i><span class="font-bold text-slate-800">${Number(product.rating).toFixed(1)}</span><span>(${Number(product.reviewsCount).toLocaleString()})</span></div>` : `<span class="text-xs text-slate-500">Rating not verified</span>`}
               <span class="text-[11px] font-medium text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">
                 <i class="fa-solid fa-earth-americas mr-1"></i>Check shipping
               </span>
