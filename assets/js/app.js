@@ -64,7 +64,24 @@
         const defaults = Array.isArray(window.NEXA_DEFAULT_PRODUCTS) ? window.NEXA_DEFAULT_PRODUCTS : [];
         const merged = new Map(defaults.map((p) => [String(p.id), p]));
         window.NEXA_CLOUD_PRODUCTS.forEach((p) => merged.set(String(p.id), p));
-        return [...merged.values()];
+
+        // Collapse duplicate retailer listings that were saved under different IDs.
+        // Prefer the most complete record so a photo, verified rating and price are retained.
+        const unique = new Map();
+        const completeness = (p) =>
+          (p.image ? 8 : 0) +
+          (Number(p.priceUSD) > 0 ? 4 : 0) +
+          (Number(p.rating) > 0 && Number(p.reviewsCount) > 0 ? 3 : 0) +
+          (p.affiliateUrl ? 1 : 0) +
+          (p.shortDesc || p.description ? 1 : 0);
+        [...merged.values()].forEach((p) => {
+          const titleKey = String(p.title || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+          const storeKey = String(p.store || '').toLowerCase().trim();
+          const key = titleKey && storeKey ? storeKey + '|' + titleKey : String(p.id);
+          const current = unique.get(key);
+          if (!current || completeness(p) > completeness(current)) unique.set(key, p);
+        });
+        return [...unique.values()];
       }
       const defaults = Array.isArray(window.NEXA_DEFAULT_PRODUCTS)
         ? window.NEXA_DEFAULT_PRODUCTS
