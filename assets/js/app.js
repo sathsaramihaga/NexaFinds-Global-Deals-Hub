@@ -73,8 +73,22 @@
             // Keep browser-edited products, but add any newer catalogue products missing
             // from older saved browser data. Saved versions win when IDs already exist.
             const savedIds = new Set(cleaned.map((p) => String(p.id || '')));
+            const defaultById = new Map(defaults.map((p) => [String(p.id || ''), p]));
+            const genericImages = new Set([
+              'assets/images/prod-camera.jpg',
+              'assets/images/prod-headphones.jpg',
+              'assets/images/prod-keyboard.jpg'
+            ]);
+            // Refresh only known temporary placeholder photos; preserve owner-customized images.
+            const refreshed = cleaned.map((p) => {
+              const currentDefault = defaultById.get(String(p.id || ''));
+              if (currentDefault && genericImages.has(String(p.image || ''))) {
+                return { ...p, image: currentDefault.image };
+              }
+              return p;
+            });
             const additions = defaults.filter((p) => !savedIds.has(String(p.id || '')));
-            const merged = [...cleaned, ...additions];
+            const merged = [...refreshed, ...additions];
             if (merged.length !== parsed.length || additions.length > 0) {
               this.saveProducts(merged);
             }
