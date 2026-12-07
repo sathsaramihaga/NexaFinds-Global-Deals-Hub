@@ -74,8 +74,12 @@
             <div><label class="block text-xs font-bold mb-1">Original price</label><input id="p-original" class="field" type="number" min="0" step="0.01"></div>
           </div>
           <div class="grid grid-cols-2 gap-3">
-            <div><label class="block text-xs font-bold mb-1">Rating</label><input id="p-rating" class="field" type="number" min="0" max="5" step="0.1" value="4.8"></div>
-            <div><label class="block text-xs font-bold mb-1">Reviews</label><input id="p-reviews" class="field" type="number" min="0" step="1" value="0"></div>
+            <div><label class="block text-xs font-bold mb-1">Rating (verified only)</label><input id="p-rating" class="field" type="number" min="0" max="5" step="0.1" placeholder="Leave blank if unknown"></div>
+            <div><label class="block text-xs font-bold mb-1">Reviews (verified only)</label><input id="p-reviews" class="field" type="number" min="0" step="1" placeholder="Leave blank if unknown"></div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div><label class="block text-xs font-bold mb-1">Clothing sizes</label><input id="p-sizes" class="field" placeholder="S, M, L, XL, 2XL"></div>
+            <div><label class="block text-xs font-bold mb-1">Available colors</label><input id="p-colors" class="field" placeholder="Black, White, Blue"></div>
           </div>
           <div class="grid grid-cols-2 gap-3">
             <div><label class="block text-xs font-bold mb-1">Badge</label><input id="p-badge" class="field" placeholder="Hot Deal"></div>
@@ -218,7 +222,8 @@
         rating: row.rating == null ? 0 : Number(row.rating), reviewsCount: Number(row.reviews_count || 0),
         badge: row.badge || '', couponCode: row.coupon_code || '', image: row.image || '',
         affiliateUrl: row.affiliate_url || '', shortDesc: row.short_desc || '',
-        description: row.description || '', features: Array.isArray(row.features) ? row.features.filter(v => !String(v).startsWith('__NEXA_SIZE__:') && !String(v).startsWith('__NEXA_COLOR__:')) : [],\n        sizes: Array.isArray(row.features) ? row.features.filter(v => String(v).startsWith('__NEXA_SIZE__:')).flatMap(v => String(v).slice(15).split(',')).map(v => v.trim()).filter(Boolean) : [],\n        colors: Array.isArray(row.features) ? row.features.filter(v => String(v).startsWith('__NEXA_COLOR__:')).flatMap(v => String(v).slice(16).split(',')).map(v => v.trim()).filter(Boolean) : [],
+        description: row.description || '', features: Array.isArray(row.features) ? row.features.filter(v => !String(v).startsWith('__NEXA_SIZE__:') && !String(v).startsWith('__NEXA_COLOR__:')) : [],
+        sizes: Array.isArray(row.features) ? row.features.filter(v => String(v).startsWith('__NEXA_SIZE__:')).flatMap(v => String(v).slice(15).split(',')).map(v => v.trim()).filter(Boolean) : [],\n        colors: Array.isArray(row.features) ? row.features.filter(v => String(v).startsWith('__NEXA_COLOR__:')).flatMap(v => String(v).slice(16).split(',')).map(v => v.trim()).filter(Boolean) : [],
         clicks: Number(row.clicks || 0), featured: !!row.featured, flashDeal: !!row.flash_deal,
         isActive: row.is_active !== false, createdAt: row.created_at
       };
@@ -273,8 +278,10 @@
     function resetForm() {
       $('product-form').reset();
       $('edit-id').value = '';
-      $('p-rating').value = '4.8';
-      $('p-reviews').value = '0';
+      $('p-rating').value = '';
+      $('p-reviews').value = '';
+      $('p-sizes').value = '';
+      $('p-colors').value = '';
       $('p-active').checked = true;
       $('form-title').textContent = 'Add Product';
       $('save-product').textContent = 'Save Product';
@@ -291,8 +298,10 @@
       $('p-category').value = p.category || '';
       $('p-price').value = p.priceUSD ?? '';
       $('p-original').value = p.originalPriceUSD ?? '';
-      $('p-rating').value = p.rating || 4.8;
-      $('p-reviews').value = p.reviewsCount || 0;
+      $('p-rating').value = p.rating || '';
+      $('p-reviews').value = p.reviewsCount || '';
+      $('p-sizes').value = (p.sizes || []).join(', ');
+      $('p-colors').value = (p.colors || []).join(', ');
       $('p-badge').value = p.badge || '';
       $('p-coupon').value = p.couponCode || '';
       $('p-image').value = p.image || '';
@@ -336,8 +345,10 @@
         category: $('p-category').value,
         priceUSD: priceRaw === '' ? null : Number(priceRaw),
         originalPriceUSD: originalRaw === '' ? null : Number(originalRaw),
-        rating: Number($('p-rating').value || 0),
-        reviewsCount: Number($('p-reviews').value || 0),
+        rating: $('p-rating').value === '' ? null : Number($('p-rating').value),
+        reviewsCount: $('p-reviews').value === '' ? 0 : Number($('p-reviews').value),
+        sizes: $('p-sizes').value.split(',').map(x => x.trim()).filter(Boolean),
+        colors: $('p-colors').value.split(',').map(x => x.trim()).filter(Boolean),
         badge: $('p-badge').value.trim(),
         couponCode: $('p-coupon').value.trim().toUpperCase(),
         image: $('p-image').value.trim(),
