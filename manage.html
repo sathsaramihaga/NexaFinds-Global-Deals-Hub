@@ -223,7 +223,8 @@
         badge: row.badge || '', couponCode: row.coupon_code || '', image: row.image || '',
         affiliateUrl: row.affiliate_url || '', shortDesc: row.short_desc || '',
         description: row.description || '', features: Array.isArray(row.features) ? row.features.filter(v => !String(v).startsWith('__NEXA_SIZE__:') && !String(v).startsWith('__NEXA_COLOR__:')) : [],
-        sizes: Array.isArray(row.features) ? row.features.filter(v => String(v).startsWith('__NEXA_SIZE__:')).flatMap(v => String(v).slice(14).split(',')).map(v => v.trim()).filter(Boolean) : [],\n        colors: Array.isArray(row.features) ? row.features.filter(v => String(v).startsWith('__NEXA_COLOR__:')).flatMap(v => String(v).slice(15).split(',')).map(v => v.trim()).filter(Boolean) : [],
+        sizes: Array.isArray(row.features) ? row.features.filter(v => String(v).startsWith('__NEXA_SIZE__:')).flatMap(v => String(v).slice(14).split(',')).map(v => v.trim()).filter(Boolean) : [],
+        colors: Array.isArray(row.features) ? row.features.filter(v => String(v).startsWith('__NEXA_COLOR__:')).flatMap(v => String(v).slice(15).split(',')).map(v => v.trim()).filter(Boolean) : [],
         clicks: Number(row.clicks || 0), featured: !!row.featured, flashDeal: !!row.flash_deal,
         isActive: row.is_active !== false, createdAt: row.created_at
       };
