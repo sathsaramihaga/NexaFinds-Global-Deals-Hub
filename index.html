@@ -287,7 +287,8 @@
         renderProducts();
       });
       window.addEventListener('nexa:wishlistUpdated', renderProducts);
-      window.addEventListener('nexa:productsUpdated', () => { renderHeroSpotlight(); renderProducts(); });
+      window.addEventListener('nexa:productsUpdated', () => { renderHeroSpotlight(); renderCategories(); renderProducts(); });
+      window.addEventListener('nexa:configUpdated', renderCategories);
     });
   </script>
 </body>
