@@ -60,70 +60,12 @@
 
     // --- Data Accessors ---
     getProducts() {
-      if (Array.isArray(window.NEXA_CLOUD_PRODUCTS)) {
-        const defaults = Array.isArray(window.NEXA_DEFAULT_PRODUCTS) ? window.NEXA_DEFAULT_PRODUCTS : [];
-        const merged = new Map(defaults.map((p) => [String(p.id), p]));
-        window.NEXA_CLOUD_PRODUCTS.forEach((p) => merged.set(String(p.id), p));
-
-        // Collapse duplicate retailer listings that were saved under different IDs.
-        // Prefer the most complete record so a photo, verified rating and price are retained.
-        const unique = new Map();
-        const completeness = (p) =>
-          (p.image ? 8 : 0) +
-          (Number(p.priceUSD) > 0 ? 4 : 0) +
-          (Number(p.rating) > 0 && Number(p.reviewsCount) > 0 ? 3 : 0) +
-          (p.affiliateUrl ? 1 : 0) +
-          (p.shortDesc || p.description ? 1 : 0);
-        [...merged.values()].forEach((p) => {
-          const titleKey = String(p.title || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
-          const storeKey = String(p.store || '').toLowerCase().trim();
-          const key = titleKey && storeKey ? storeKey + '|' + titleKey : String(p.id);
-          const current = unique.get(key);
-          if (!current || completeness(p) > completeness(current)) unique.set(key, p);
-        });
-        return [...unique.values()];
-      }
-      const defaults = Array.isArray(window.NEXA_DEFAULT_PRODUCTS)
-        ? window.NEXA_DEFAULT_PRODUCTS
+      // The shared Supabase catalogue is the single source of truth.
+      // Never resurrect stale browser-cache or sample products when the cloud list is empty.
+      return Array.isArray(window.NEXA_CLOUD_PRODUCTS)
+        ? window.NEXA_CLOUD_PRODUCTS.filter((product) => product && product.isActive !== false)
         : [];
-      try {
-        const saved = localStorage.getItem(STORAGE_KEYS.PRODUCTS);
-        if (saved) {
-          const parsed = JSON.parse(saved);
-          if (Array.isArray(parsed) && parsed.length > 0) {
-            // Remove the original illustrative starter catalogue from older browser storage.
-            const removedUnverifiedIds = new Set(["anker-powerbank-10000-30w","anker-usbc-cable-100w-2pack","jbl-vibe-beam-2-earbuds","samsung-p9-microsd-512gb","sony-wh-ch530-headphones","jbl-flip-5-speaker","bose-soundlink-flex-2ndgen","anker-usbc-hub-7in1","anker-65w-3port-charger"]);
-            const cleaned = parsed.filter((p) => !/^nx-(10[1-9]|11[0-2])$/.test(String(p.id || '')) && !removedUnverifiedIds.has(String(p.id || '')));
-            // Keep browser-edited products, but add any newer catalogue products missing
-            // from older saved browser data. Saved versions win when IDs already exist.
-            const savedIds = new Set(cleaned.map((p) => String(p.id || '')));
-            const defaultById = new Map(defaults.map((p) => [String(p.id || ''), p]));
-            const genericImages = new Set([
-              'assets/images/prod-camera.jpg',
-              'assets/images/prod-headphones.jpg',
-              'assets/images/prod-keyboard.jpg'
-            ]);
-            // Refresh only known temporary placeholder photos; preserve owner-customized images.
-            const refreshed = cleaned.map((p) => {
-              const currentDefault = defaultById.get(String(p.id || ''));
-              if (currentDefault && genericImages.has(String(p.image || ''))) {
-                return { ...p, image: currentDefault.image };
-              }
-              return p;
-            });
-            const additions = defaults.filter((p) => !savedIds.has(String(p.id || '')));
-            const merged = [...refreshed, ...additions];
-            if (merged.length !== parsed.length || additions.length > 0) {
-              this.saveProducts(merged);
-            }
-            if (merged.length > 0) return merged;
-          }
-        }
-      } catch (e) {
-        console.warn('Could not read products from storage:', e);
-      }
-      return [...defaults];
-    },
+    }
 
     saveProducts(products) {
       localStorage.setItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(products));
@@ -975,9 +917,15 @@
         window.dispatchEvent(new CustomEvent('nexa:productsUpdated'));
       } catch (error) {
         console.warn('Shared product catalogue could not be loaded. Check Supabase public SELECT policy:', error);
+        window.NEXA_CLOUD_PRODUCTS = [];
+        window.dispatchEvent(new CustomEvent('nexa:productsUpdated'));
       }
     };
-    script.onerror = () => console.warn('Supabase client library could not be loaded.');
+    script.onerror = () => {
+      console.warn('Supabase client library could not be loaded.');
+      window.NEXA_CLOUD_PRODUCTS = [];
+      window.dispatchEvent(new CustomEvent('nexa:productsUpdated'));
+    };
     document.head.appendChild(script);
   })();
 
