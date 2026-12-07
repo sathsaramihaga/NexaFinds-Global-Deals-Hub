@@ -60,21 +60,31 @@
 
     // --- Data Accessors ---
     getProducts() {
+      const defaults = Array.isArray(window.NEXA_DEFAULT_PRODUCTS)
+        ? window.NEXA_DEFAULT_PRODUCTS
+        : [];
       try {
         const saved = localStorage.getItem(STORAGE_KEYS.PRODUCTS);
         if (saved) {
           const parsed = JSON.parse(saved);
           if (Array.isArray(parsed) && parsed.length > 0) {
             // Remove the original illustrative starter catalogue from older browser storage.
-            const cleaned = parsed.filter((p) => !/^nx-(10[1-9]|11[0-2])$/.test(String(p.id || '')));
-            if (cleaned.length !== parsed.length) this.saveProducts(cleaned);
-            if (cleaned.length > 0) return cleaned;
+            const cleaned = parsed.filter((p) => !/^nx-(10[1-9]|11[2])$/.test(String(p.id || '')));
+            // Keep browser-edited products, but add any newer catalogue products missing
+            // from older saved browser data. Saved versions win when IDs already exist.
+            const savedIds = new Set(cleaned.map((p) => String(p.id || '')));
+            const additions = defaults.filter((p) => !savedIds.has(String(p.id || '')));
+            const merged = [...cleaned, ...additions];
+            if (merged.length !== parsed.length || additions.length > 0) {
+              this.saveProducts(merged);
+            }
+            if (merged.length > 0) return merged;
           }
         }
       } catch (e) {
         console.warn('Could not read products from storage:', e);
       }
-      return [...window.NEXA_DEFAULT_PRODUCTS];
+      return [...defaults];
     },
 
     saveProducts(products) {
