@@ -381,94 +381,46 @@
       const saved = this.isWishlisted(product.id);
       const fallback = product.fallbackImage || 'assets/images/hero-banner.jpg';
       const storeClasses = this.getStoreBadge(product.store);
+      const imageMarkup = product.image
+        ? '<img src="' + this.escapeHtml(product.image) + '" alt="' + this.escapeHtml(product.title) + '" loading="lazy" onerror="this.onerror=null;this.src=\'' + this.escapeHtml(fallback) + '\';" class="product-img w-full h-full object-cover" />'
+        : '<div class="w-full h-full flex flex-col items-center justify-center gap-3 bg-gradient-to-br from-rose-50 via-white to-orange-50 text-slate-500"><i class="fa-solid fa-shirt text-6xl text-rose-300"></i><span class="text-xs font-semibold">View photos on Amazon</span></div>';
+      const ratingMarkup = Number(product.rating) > 0 && Number(product.reviewsCount) > 0
+        ? '<div class="flex items-center gap-1"><i class="fa-solid fa-star text-amber-400"></i><span class="font-bold text-slate-800">' + Number(product.rating).toFixed(1) + '</span><span>(' + Number(product.reviewsCount).toLocaleString() + ')</span></div>'
+        : '<span class="text-xs text-slate-500">Rating not verified</span>';
 
       return `
         <article class="product-card group bg-white rounded-2xl border border-slate-200/80 overflow-hidden flex flex-col h-full">
           <div class="relative aspect-square bg-slate-100 overflow-hidden">
-            <a href="product-detail.html?id=${encodeURIComponent(product.id)}" class="block w-full h-full">
-              ${product.image ? `<img src="${this.escapeHtml(product.image)}" alt="${this.escapeHtml(product.title)}" loading="lazy" onerror="this.onerror=null;this.src='${this.escapeHtml(fallback)}';" class="product-img w-full h-full object-cover" />` : `<div class="w-full h-full flex flex-col items-center justify-center gap-3 bg-gradient-to-br from-rose-50 via-white to-orange-50 text-slate-500"><i class="fa-solid fa-shirt text-6xl text-rose-300"></i><span class="text-xs font-semibold">View photos on Amazon</span></div>`}
-            </a>
-            <!-- Top Badges -->
+            <a href="product-detail.html?id=${encodeURIComponent(product.id)}" class="block w-full h-full">${imageMarkup}</a>
             <div class="absolute top-3 left-3 flex flex-wrap gap-1.5">
               ${discount > 0 ? `<span class="px-2.5 py-1 rounded-full bg-rose-600 text-white text-xs font-bold shadow-sm">-${discount}%</span>` : ''}
               ${product.badge ? `<span class="px-2.5 py-1 rounded-full bg-slate-900/85 backdrop-blur text-white text-xs font-semibold">${this.escapeHtml(product.badge)}</span>` : ''}
             </div>
-            <!-- Wishlist & Quick View Buttons -->
             <div class="absolute top-3 right-3 flex flex-col gap-2">
-              <button
-                type="button"
-                onclick="NexaApp.toggleWishlist('${this.escapeHtml(product.id)}')"
-                aria-label="Save product"
-                class="w-9 h-9 rounded-full bg-white/95 backdrop-blur shadow-md flex items-center justify-center transition hover:scale-110 ${saved ? 'text-rose-500' : 'text-slate-500 hover:text-rose-500'}"
-              >
-                <i class="fa-${saved ? 'solid' : 'regular'} fa-heart"></i>
-              </button>
-              <button
-                type="button"
-                onclick="NexaApp.openQuickView('${this.escapeHtml(product.id)}')"
-                aria-label="Quick view"
-                class="w-9 h-9 rounded-full bg-white/95 backdrop-blur shadow-md flex items-center justify-center text-slate-600 hover:text-slate-950 transition hover:scale-110"
-              >
-                <i class="fa-regular fa-eye"></i>
-              </button>
+              <button type="button" onclick="NexaApp.toggleWishlist('${this.escapeHtml(product.id)}')" aria-label="Save product" class="w-9 h-9 rounded-full bg-white/95 backdrop-blur shadow-md flex items-center justify-center transition hover:scale-110 ${saved ? 'text-rose-500' : 'text-slate-500 hover:text-rose-500'}"><i class="fa-${saved ? 'solid' : 'regular'} fa-heart"></i></button>
+              <button type="button" onclick="NexaApp.openQuickView('${this.escapeHtml(product.id)}')" aria-label="Quick view" class="w-9 h-9 rounded-full bg-white/95 backdrop-blur shadow-md flex items-center justify-center text-slate-600 hover:text-slate-950 transition hover:scale-110"><i class="fa-regular fa-eye"></i></button>
             </div>
-            <!-- Store Tag -->
-            <div class="absolute bottom-3 left-3">
-              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-xs font-bold shadow-sm ${storeClasses}">
-                <i class="fa-solid fa-store text-[10px]"></i> ${this.escapeHtml(product.store)}
-              </span>
-            </div>
+            <div class="absolute bottom-3 left-3"><span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-xs font-bold shadow-sm ${storeClasses}"><i class="fa-solid fa-store text-[10px]"></i> ${this.escapeHtml(product.store)}</span></div>
           </div>
-
           <div class="p-4 sm:p-5 flex flex-col flex-1">
-            <!-- Rating -->
             <div class="flex items-center justify-between gap-2 text-xs text-slate-500 mb-2">
-              ${Number(product.rating) > 0 && Number(product.reviewsCount) > 0 ? `<div class="flex items-center gap-1"><i class="fa-solid fa-star text-amber-400"></i><span class="font-bold text-slate-800">${Number(product.rating).toFixed(1)}</span><span>(${Number(product.reviewsCount).toLocaleString()})</span></div>` : `<span class="text-xs text-slate-500">Rating not verified</span>`}
-              <span class="text-[11px] font-medium text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">
-                <i class="fa-solid fa-earth-americas mr-1"></i>Check shipping
-              </span>
+              ${ratingMarkup}
+              <span class="text-[11px] font-medium text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full"><i class="fa-solid fa-earth-americas mr-1"></i>Check shipping</span>
             </div>
-
-            <!-- Title -->
-            <a href="product-detail.html?id=${encodeURIComponent(product.id)}" class="font-display font-bold text-slate-900 text-base leading-snug line-clamp-2 hover:text-orange-600 transition mb-2">
-              ${this.escapeHtml(product.title)}
-            </a>
-
+            <a href="product-detail.html?id=${encodeURIComponent(product.id)}" class="font-display font-bold text-slate-900 text-base leading-snug line-clamp-2 hover:text-orange-600 transition mb-2">${this.escapeHtml(product.title)}</a>
             <p class="text-xs text-slate-500 line-clamp-2 mb-4">${this.escapeHtml(product.shortDesc || product.description || '')}</p>
-
-            <p class="text-[10px] text-amber-800 bg-amber-50 border border-amber-100 rounded-lg px-2 py-1.5 mb-2">Sample listing: confirm current price, rating, coupon and availability with the retailer.</p>
-            <!-- Price & Coupon -->
+            <p class="text-[10px] text-amber-800 bg-amber-50 border border-amber-100 rounded-lg px-2 py-1.5 mb-2">Confirm current price, rating and availability with Amazon.</p>
             <div class="mt-auto pt-3 border-t border-slate-100">
               <div class="flex items-baseline justify-between gap-2 mb-3">
                 <div class="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                  <span class="text-xl font-extrabold text-slate-900 whitespace-nowrap">${this.formatPrice(product.priceUSD)}</span>
+                  <span class="text-xl font-extrabold text-slate-900 whitespace-nowrap">${product.priceUSD != null ? this.formatPrice(product.priceUSD) : 'See price on Amazon'}</span>
                   ${product.originalPriceUSD > product.priceUSD ? `<span class="text-xs text-slate-400 line-through whitespace-nowrap">${this.formatPrice(product.originalPriceUSD)}</span>` : ''}
                 </div>
-                ${product.couponCode ? `
-                  <button type="button" onclick="NexaApp.copyText('${this.escapeHtml(product.couponCode)}', 'Coupon ${this.escapeHtml(product.couponCode)} copied!')" class="text-[11px] font-mono font-bold px-2 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100 transition" title="Copy coupon code">
-                    <i class="fa-solid fa-tag mr-1"></i>${this.escapeHtml(product.couponCode)}
-                  </button>
-                ` : ''}
+                ${product.couponCode ? `<button type="button" onclick="NexaApp.copyText('${this.escapeHtml(product.couponCode)}', 'Coupon copied!')" class="text-[11px] font-mono font-bold px-2 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200">${this.escapeHtml(product.couponCode)}</button>` : ''}
               </div>
-
               <div class="grid grid-cols-5 gap-2">
-                <a
-                  href="${this.escapeHtml(this.buildAffiliateUrl(product.affiliateUrl))}"
-                  target="_blank"
-                  rel="noopener noreferrer sponsored"
-                  onclick="NexaApp.trackAffiliateClick('${this.escapeHtml(product.id)}', '${this.escapeHtml(product.store)}')"
-                  class="col-span-4 inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-bold text-sm shadow-sm hover:shadow transition"
-                >
-                  <span>Buy on ${this.escapeHtml(product.store)}</span>
-                  <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
-                </a>
-                <a
-                  href="product-detail.html?id=${encodeURIComponent(product.id)}"
-                  class="col-span-1 inline-flex items-center justify-center rounded-xl border border-slate-200 hover:border-slate-400 text-slate-700 hover:bg-slate-50 transition"
-                  title="Full Details & Store Comparison"
-                >
-                  <i class="fa-solid fa-circle-info"></i>
-                </a>
+                <a href="${this.escapeHtml(this.buildAffiliateUrl(product.affiliateUrl))}" target="_blank" rel="noopener noreferrer sponsored" onclick="NexaApp.trackAffiliateClick('${this.escapeHtml(product.id)}', '${this.escapeHtml(product.store)}')" class="col-span-4 inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-bold text-sm shadow-sm hover:shadow transition"><span>Buy on ${this.escapeHtml(product.store)}</span><i class="fa-solid fa-arrow-up-right-from-square text-xs"></i></a>
+                <a href="product-detail.html?id=${encodeURIComponent(product.id)}" class="col-span-1 inline-flex items-center justify-center rounded-xl border border-slate-200 hover:border-slate-400 text-slate-700 hover:bg-slate-50 transition" title="Full Details"><i class="fa-solid fa-circle-info"></i></a>
               </div>
             </div>
           </div>
