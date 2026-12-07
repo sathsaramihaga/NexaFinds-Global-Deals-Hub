@@ -65,7 +65,7 @@
       return Array.isArray(window.NEXA_CLOUD_PRODUCTS)
         ? window.NEXA_CLOUD_PRODUCTS.filter((product) => product && product.isActive !== false)
         : [];
-    }
+    },
 
     saveProducts(products) {
       localStorage.setItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(products));
