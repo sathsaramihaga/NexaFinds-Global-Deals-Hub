@@ -371,6 +371,30 @@ window.NEXA_DEFAULT_PRODUCTS = [
     "featured": true,
     "flashDeal": false
   },
+  {
+    "id": "trendy-queen-square-sleeve-top",
+    "title": "Trendy Queen Women's Square Sleeve Top",
+    "category": "fashion-women",
+    "store": "Amazon",
+    "priceUSD": null,
+    "originalPriceUSD": null,
+    "rating": null,
+    "reviewsCount": 0,
+    "badge": "",
+    "couponCode": "",
+    "image": "",
+    "affiliateUrl": "https://www.amazon.com/Trendy-Queen-Womens-Square-Sleeve/dp/B0G1SMVQT5?pf_rd_r=J6YYRM1055TQ99MF1ASN&pf_rd_p=6944ef41-a37f-4ec6-9656-b785539d36bf&sbo=RZvfv%2F%2FHxDF%2BO5021pAnSA%3D%3D&th=1&psc=1&linkCode=ll2&tag=nexafindsglob-20&linkId=4980917734e9b73a6de8305346ed96ef&language=en_US&gaOptInStatus=true&ref_=as_li_ss_tl",
+    "shortDesc": "View the selected Trendy Queen women's square-sleeve item on Amazon for current photos, available options and price.",
+    "description": "Product details, photos, available sizes and colors, price and availability can change. Visit the Amazon listing to review the exact item and confirm the latest information before ordering.",
+    "features": [
+      "Check the available sizes and colors on Amazon",
+      "Review the product photos and size information before ordering",
+      "Confirm the current price and delivery availability on Amazon"
+    ],
+    "clicks": 0,
+    "featured": false,
+    "flashDeal": false
+  },
 ];
 
 /**
