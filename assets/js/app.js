@@ -69,7 +69,8 @@
           const parsed = JSON.parse(saved);
           if (Array.isArray(parsed) && parsed.length > 0) {
             // Remove the original illustrative starter catalogue from older browser storage.
-            const cleaned = parsed.filter((p) => !/^nx-(10[1-9]|11[0-2])$/.test(String(p.id || '')));
+            const removedUnverifiedIds = new Set(["anker-powerbank-10000-30w","anker-usbc-cable-100w-2pack","jbl-vibe-beam-2-earbuds","samsung-p9-microsd-512gb","sony-wh-ch530-headphones","jbl-flip-5-speaker","bose-soundlink-flex-2ndgen","anker-usbc-hub-7in1","anker-65w-3port-charger"]);
+            const cleaned = parsed.filter((p) => !/^nx-(10[1-9]|11[0-2])$/.test(String(p.id || '')) && !removedUnverifiedIds.has(String(p.id || '')));
             // Keep browser-edited products, but add any newer catalogue products missing
             // from older saved browser data. Saved versions win when IDs already exist.
             const savedIds = new Set(cleaned.map((p) => String(p.id || '')));
