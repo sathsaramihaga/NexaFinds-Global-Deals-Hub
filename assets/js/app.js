@@ -935,6 +935,7 @@
               window.NEXA_CURRENCIES[row.code].rate = Number(row.rate);
             }
           });
+          window.dispatchEvent(new CustomEvent('nexa:currencyChanged'));
         }
         if (!adsResult.error && Array.isArray(adsResult.data)) {
           const defaults = JSON.parse(JSON.stringify(window.NEXA_DEFAULT_ADS));
