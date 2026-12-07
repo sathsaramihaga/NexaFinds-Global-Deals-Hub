@@ -68,7 +68,7 @@
             <!-- Left Gallery -->
             <div class="lg:col-span-5 bg-white rounded-3xl border border-slate-200 p-4 sm:p-6 shadow-xs">
               <div class="relative aspect-square rounded-2xl bg-slate-100 overflow-hidden">
-                <img src="${NexaApp.escapeHtml(product.image)}" onerror="this.onerror=null;this.src='${NexaApp.escapeHtml(fallback)}';" alt="${NexaApp.escapeHtml(product.title)}" class="w-full h-full object-cover" />
+                ${product.image ? `<img src="${NexaApp.escapeHtml(product.image)}" onerror="this.onerror=null;this.src='${NexaApp.escapeHtml(fallback)}';" alt="${NexaApp.escapeHtml(product.title)}" class="w-full h-full object-cover" />` : `<div class="w-full h-full flex flex-col items-center justify-center gap-4 bg-gradient-to-br from-rose-50 via-white to-orange-50 text-slate-500"><i class="fa-solid fa-shirt text-8xl text-rose-300"></i><span class="text-sm font-semibold">View product photos on Amazon</span></div>`}
                 ${discount > 0 ? `<span class="absolute top-4 left-4 px-3 py-1.5 rounded-full bg-rose-600 text-white text-xs font-extrabold shadow">SAVE ${discount}%</span>` : ''}
               </div>
               <div class="mt-4 flex items-center justify-between text-xs text-slate-500 px-1">
@@ -86,13 +86,7 @@
 
               <h1 class="font-display font-extrabold text-2xl sm:text-3xl text-slate-900 leading-tight">${NexaApp.escapeHtml(product.title)}</h1>
 
-              <div class="flex items-center gap-3 text-sm">
-                <div class="flex items-center gap-1 text-amber-400">
-                  <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star-half-stroke"></i>
-                </div>
-                <span class="font-bold text-slate-900">${product.rating}</span>
-                <span class="text-slate-500">(${Number(product.reviewsCount || 150).toLocaleString()} Global Reviews)</span>
-              </div>
+              ${Number(product.rating) > 0 && Number(product.reviewsCount) > 0 ? `<div class="flex items-center gap-3 text-sm"><div class="flex items-center gap-1 text-amber-400"><i class="fa-solid fa-star"></i></div><span class="font-bold text-slate-900">${Number(product.rating).toFixed(1)}</span><span class="text-slate-500">(${Number(product.reviewsCount).toLocaleString()} reviews)</span></div>` : `<p class="text-sm text-slate-500">Customer rating not verified on NexaFinds. Check Amazon for current reviews.</p>`}
 
               <div class="bg-white rounded-2xl border border-slate-200 p-5">
                 <div class="flex items-baseline gap-3">
