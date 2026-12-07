@@ -69,7 +69,7 @@
           const parsed = JSON.parse(saved);
           if (Array.isArray(parsed) && parsed.length > 0) {
             // Remove the original illustrative starter catalogue from older browser storage.
-            const cleaned = parsed.filter((p) => !/^nx-(10[1-9]|11[2])$/.test(String(p.id || '')));
+            const cleaned = parsed.filter((p) => !/^nx-(10[1-9]|11[0-2])$/.test(String(p.id || '')));
             // Keep browser-edited products, but add any newer catalogue products missing
             // from older saved browser data. Saved versions win when IDs already exist.
             const savedIds = new Set(cleaned.map((p) => String(p.id || '')));
