@@ -60,6 +60,12 @@
 
     // --- Data Accessors ---
     getProducts() {
+      if (Array.isArray(window.NEXA_CLOUD_PRODUCTS)) {
+        const defaults = Array.isArray(window.NEXA_DEFAULT_PRODUCTS) ? window.NEXA_DEFAULT_PRODUCTS : [];
+        const merged = new Map(defaults.map((p) => [String(p.id), p]));
+        window.NEXA_CLOUD_PRODUCTS.forEach((p) => merged.set(String(p.id), p));
+        return [...merged.values()];
+      }
       const defaults = Array.isArray(window.NEXA_DEFAULT_PRODUCTS)
         ? window.NEXA_DEFAULT_PRODUCTS
         : [];
@@ -919,4 +925,43 @@
   };
 
   window.NexaApp = NexaApp;
+
+  // Public catalogue sync: Owner Studio writes to Supabase, so every visitor
+  // must read the same active products instead of relying on browser storage.
+  (function loadSharedCatalogue() {
+    const script = document.createElement('script');
+    script.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
+    script.onload = async () => {
+      try {
+        const client = window.supabase.createClient(
+          'https://olvxgccgrvimvxalgkpk.supabase.co',
+          'sb_publishable_X8P6EoDqyPwKJVwhJ63RUQ_TUHDcUZU'
+        );
+        const { data, error } = await client.from('products').select('*').eq('is_active', true).order('created_at', { ascending: false });
+        if (error) throw error;
+        window.NEXA_CLOUD_PRODUCTS = (data || []).map((row) => {
+          const storedFeatures = Array.isArray(row.features) ? row.features : [];
+          const sizes = storedFeatures.filter((v) => String(v).startsWith('__NEXA_SIZE__:')).flatMap((v) => String(v).slice(15).split(',')).map((v) => v.trim()).filter(Boolean);
+          const colors = storedFeatures.filter((v) => String(v).startsWith('__NEXA_COLOR__:')).flatMap((v) => String(v).slice(16).split(',')).map((v) => v.trim()).filter(Boolean);
+          return {
+            id: row.id, title: row.title, category: row.category_id || '', store: row.store || 'Amazon',
+            priceUSD: row.price_usd == null ? null : Number(row.price_usd),
+            originalPriceUSD: row.original_price_usd == null ? null : Number(row.original_price_usd),
+            rating: row.rating == null ? 0 : Number(row.rating), reviewsCount: Number(row.reviews_count || 0),
+            badge: row.badge || '', couponCode: row.coupon_code || '', image: row.image || '',
+            affiliateUrl: row.affiliate_url || '', shortDesc: row.short_desc || '', description: row.description || '',
+            features: storedFeatures.filter((v) => !String(v).startsWith('__NEXA_SIZE__:') && !String(v).startsWith('__NEXA_COLOR__:')),
+            sizes, colors, clicks: Number(row.clicks || 0), featured: !!row.featured, flashDeal: !!row.flash_deal,
+            isActive: row.is_active !== false
+          };
+        });
+        window.dispatchEvent(new CustomEvent('nexa:productsUpdated'));
+      } catch (error) {
+        console.warn('Shared product catalogue could not be loaded. Check Supabase public SELECT policy:', error);
+      }
+    };
+    script.onerror = () => console.warn('Supabase client library could not be loaded.');
+    document.head.appendChild(script);
+  })();
+
 })();
