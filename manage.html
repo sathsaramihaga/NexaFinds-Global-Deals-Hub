@@ -471,7 +471,7 @@
     });
 
     function updateExportPreview() {
-      const categories = window.NEXA_DEFAULT_CATEGORIES || [];
+      const categories = window.NexaApp?.getCategories ? NexaApp.getCategories() : (window.NEXA_DEFAULT_CATEGORIES || []);
       const settings = { amazonTag: $('amazon-tag').value.trim() || 'nexafindsglob-20', siteName: 'NexaFinds Global' };
       const products = dbProducts.map(p => ({
         id:p.id, title:p.title, category:p.category, store:p.store, priceUSD:p.priceUSD, sizes:p.sizes, colors:p.colors,
