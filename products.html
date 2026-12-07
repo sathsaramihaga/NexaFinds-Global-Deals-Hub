@@ -218,6 +218,18 @@
       window.addEventListener('nexa:currencyChanged', applyFilters);
       window.addEventListener('nexa:wishlistUpdated', applyFilters);
       window.addEventListener('nexa:productsUpdated', applyFilters);
+      window.addEventListener('nexa:configUpdated', () => {
+        const selectedCategory = catSelect.value;
+        catSelect.innerHTML = '<option value="ALL">All Categories</option>';
+        NexaApp.getCategories().forEach((category) => {
+          const option = document.createElement('option');
+          option.value = category.id;
+          option.textContent = category.name;
+          catSelect.appendChild(option);
+        });
+        catSelect.value = selectedCategory;
+        applyFilters();
+      });
     });
   </script>
 </body>
