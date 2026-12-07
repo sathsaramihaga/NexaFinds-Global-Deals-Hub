@@ -941,8 +941,8 @@
         if (error) throw error;
         window.NEXA_CLOUD_PRODUCTS = (data || []).map((row) => {
           const storedFeatures = Array.isArray(row.features) ? row.features : [];
-          const sizes = storedFeatures.filter((v) => String(v).startsWith('__NEXA_SIZE__:')).flatMap((v) => String(v).slice(15).split(',')).map((v) => v.trim()).filter(Boolean);
-          const colors = storedFeatures.filter((v) => String(v).startsWith('__NEXA_COLOR__:')).flatMap((v) => String(v).slice(16).split(',')).map((v) => v.trim()).filter(Boolean);
+          const sizes = storedFeatures.filter((v) => String(v).startsWith('__NEXA_SIZE__:')).flatMap((v) => String(v).slice(14).split(',')).map((v) => v.trim()).filter(Boolean);
+          const colors = storedFeatures.filter((v) => String(v).startsWith('__NEXA_COLOR__:')).flatMap((v) => String(v).slice(15).split(',')).map((v) => v.trim()).filter(Boolean);
           return {
             id: row.id, title: row.title, category: row.category_id || '', store: row.store || 'Amazon',
             priceUSD: row.price_usd == null ? null : Number(row.price_usd),
