@@ -345,33 +345,7 @@ window.NEXA_CURRENCIES = {
   AUD: { symbol: 'A$', rate: 1.51, label: 'AUD (A$)' }
 };
 
-window.NEXA_DEFAULT_PRODUCTS = [
-  {
-    "id": "anker-usbc-60w-2pack",
-    "title": "Anker USB-C to USB-C Cable, 60W Fast Charging Cable (2-Pack, 6 ft, Black)",
-    "category": "electronics",
-    "store": "Amazon",
-    "priceUSD": null,
-    "originalPriceUSD": null,
-    "rating": 4.7,
-    "reviewsCount": 92300,
-    "badge": "",
-    "couponCode": "",
-    "image": "https://m.media-amazon.com/images/W/BW_MEDIAX_AVIF_MEASUREMENT_1306696-T4/images/I/71k0d1eTetL._AC_UL450_SY450_QL70_.jpg",
-    "affiliateUrl": "https://www.amazon.com/dp/B088NRLMPV?plpRedirect=mhFallback&th=1&linkCode=ll2&tag=nexafindsglob-20&linkId=3b071237a63ceddf69bfd35e2dc8bc4f&language=en_US&gaOptInStatus=true&ref_=as_li_ss_tl",
-    "shortDesc": "Two 6-foot black USB-C to USB-C cables with up to 60W fast charging support.",
-    "description": "Anker USB-C to USB-C charging cable two-pack. The supplied listing details specify 60W charging support and two 6-foot black cables. Check the Amazon listing for current price, compatibility details, stock and delivery options for your location.",
-    "features": [
-      "Up to 60W charging support",
-      "Two USB-C to USB-C cables in the pack",
-      "6-foot cable length each",
-      "Black colour"
-    ],
-    "clicks": 0,
-    "featured": true,
-    "flashDeal": false
-  },
-];
+window.NEXA_DEFAULT_PRODUCTS = [];
 
 /**
  * Default Ad Monetization Configuration
