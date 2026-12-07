@@ -218,7 +218,7 @@
         rating: row.rating == null ? 0 : Number(row.rating), reviewsCount: Number(row.reviews_count || 0),
         badge: row.badge || '', couponCode: row.coupon_code || '', image: row.image || '',
         affiliateUrl: row.affiliate_url || '', shortDesc: row.short_desc || '',
-        description: row.description || '', features: Array.isArray(row.features) ? row.features : [],
+        description: row.description || '', features: Array.isArray(row.features) ? row.features.filter(v => !String(v).startsWith('__NEXA_SIZE__:') && !String(v).startsWith('__NEXA_COLOR__:')) : [],\n        sizes: Array.isArray(row.features) ? row.features.filter(v => String(v).startsWith('__NEXA_SIZE__:')).flatMap(v => String(v).slice(15).split(',')).map(v => v.trim()).filter(Boolean) : [],\n        colors: Array.isArray(row.features) ? row.features.filter(v => String(v).startsWith('__NEXA_COLOR__:')).flatMap(v => String(v).slice(16).split(',')).map(v => v.trim()).filter(Boolean) : [],
         clicks: Number(row.clicks || 0), featured: !!row.featured, flashDeal: !!row.flash_deal,
         isActive: row.is_active !== false, createdAt: row.created_at
       };
@@ -231,7 +231,7 @@
         rating: p.rating, reviews_count: p.reviewsCount, badge: p.badge || null,
         coupon_code: p.couponCode || null, image: p.image || null,
         affiliate_url: p.affiliateUrl || null, short_desc: p.shortDesc || null,
-        description: p.description || null, features: p.features || [],
+        description: p.description || null, features: [...(p.features || []), ...(p.sizes?.length ? ['__NEXA_SIZE__:' + p.sizes.join(',')] : []), ...(p.colors?.length ? ['__NEXA_COLOR__:' + p.colors.join(',')] : [])],
         clicks: p.clicks || 0, featured: !!p.featured, flash_deal: !!p.flashDeal,
         is_active: p.isActive !== false, updated_at: new Date().toISOString()
       };
@@ -392,7 +392,7 @@
       const categories = window.NEXA_DEFAULT_CATEGORIES || [];
       const settings = { amazonTag: $('amazon-tag').value.trim() || 'nexafindsglob-20', siteName: 'NexaFinds Global' };
       const products = dbProducts.map(p => ({
-        id:p.id, title:p.title, category:p.category, store:p.store, priceUSD:p.priceUSD,
+        id:p.id, title:p.title, category:p.category, store:p.store, priceUSD:p.priceUSD, sizes:p.sizes, colors:p.colors,
         originalPriceUSD:p.originalPriceUSD, rating:p.rating, reviewsCount:p.reviewsCount,
         badge:p.badge, couponCode:p.couponCode, image:p.image, affiliateUrl:p.affiliateUrl,
         shortDesc:p.shortDesc, description:p.description, features:p.features, clicks:p.clicks,
