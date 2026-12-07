@@ -117,7 +117,7 @@
 
     <section id="panel-settings" class="hidden bg-white rounded-3xl border border-slate-200 p-6 space-y-4">
       <h2 class="text-xl font-extrabold">Global Affiliate & AdSense Settings</h2>
-      <p class="text-sm text-slate-500">These settings are kept in this browser and included in the export. Cloud synchronization for settings/ads can be connected separately.</p>
+      <p class="text-sm text-slate-500">Amazon Associates tag and AdSense publisher ID are saved to Supabase and shared with all website visitors. Only the Owner role can change them.</p>
       <div class="grid md:grid-cols-2 gap-4">
         <div><label class="block text-xs font-bold mb-1">Amazon Associates Tag</label><input id="amazon-tag" class="field" value="nexafindsglob-20"></div>
         <div><label class="block text-xs font-bold mb-1">Google AdSense Publisher ID</label><input id="adsense-id" class="field" placeholder="ca-pub-XXXXXXXXXXXXXXXX"></div>
@@ -222,7 +222,7 @@
       currentRole = profile.role;
       showStudio();
       await loadProducts();
-      loadSettings();
+      await loadSettings();
     }
 
     $('login-form').addEventListener('submit', async (event) => {
@@ -428,20 +428,45 @@
     }
     document.querySelectorAll('.studio-tab').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
 
-    function loadSettings() {
+    async function loadSettings() {
+      const { data, error } = await supabase.from('site_settings').select('setting_key,setting_value');
+      if (error) {
+        notice('Could not load shared settings: ' + error.message, 'error');
+        return;
+      }
+      const cloud = Object.fromEntries((data || []).map((row) => [row.setting_key, row.setting_value]));
       const settings = window.NexaApp?.getSettings ? NexaApp.getSettings() : {};
       const ads = window.NexaApp?.getAdsConfig ? NexaApp.getAdsConfig() : {};
-      $('amazon-tag').value = settings.amazonTag || 'nexafindsglob-20';
-      $('adsense-id').value = ads.adsenseClientId || '';
+      $('amazon-tag').value = cloud.amazonTag || settings.amazonTag || 'nexafindsglob-20';
+      $('adsense-id').value = cloud.adsenseClientId || ads.adsenseClientId || '';
+      $('save-settings').disabled = currentRole !== 'owner';
+      $('save-settings').title = currentRole === 'owner' ? '' : 'Only the Owner role can change global settings.';
     }
-    $('save-settings').addEventListener('click', () => {
+    $('save-settings').addEventListener('click', async () => {
+      if (currentRole !== 'owner') {
+        notice('Only the Owner account can change global settings.', 'error');
+        return;
+      }
+      const amazonTag = $('amazon-tag').value.trim();
+      const adsenseClientId = $('adsense-id').value.trim();
+      $('save-settings').disabled = true;
+      const { error } = await supabase.from('site_settings').upsert([
+        { setting_key: 'amazonTag', setting_value: JSON.stringify(amazonTag) },
+        { setting_key: 'adsenseClientId', setting_value: JSON.stringify(adsenseClientId) }
+      ], { onConflict: 'setting_key' });
+      $('save-settings').disabled = false;
+      if (error) {
+        notice('Cloud settings save failed: ' + error.message, 'error');
+        return;
+      }
       const settings = window.NexaApp?.getSettings ? NexaApp.getSettings() : {};
-      settings.amazonTag = $('amazon-tag').value.trim();
+      settings.amazonTag = amazonTag;
       if (window.NexaApp?.saveSettings) NexaApp.saveSettings(settings);
       const ads = window.NexaApp?.getAdsConfig ? NexaApp.getAdsConfig() : {};
-      ads.adsenseClientId = $('adsense-id').value.trim();
+      ads.adsenseClientId = adsenseClientId;
       if (window.NexaApp?.saveAdsConfig) NexaApp.saveAdsConfig(ads);
-      notice('Settings saved in this browser. They are not yet cloud-synchronized.', 'success');
+      window.NEXA_CLOUD_SETTINGS = { ...(window.NEXA_CLOUD_SETTINGS || {}), amazonTag, adsenseClientId };
+      notice('Global settings saved to Supabase and shared with website visitors.', 'success');
     });
 
     function updateExportPreview() {
