@@ -22,15 +22,13 @@
     // --- Settings & Affiliate Tag Helper ---
     getSettings() {
       const defaults = window.NEXA_SETTINGS || { amazonTag: '', siteName: 'NexaFinds Global' };
+      let saved = {};
       try {
-        const saved = localStorage.getItem(STORAGE_KEYS.SETTINGS);
-        if (saved) {
-          return { ...defaults, ...JSON.parse(saved) };
-        }
+        saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.SETTINGS) || '{}') || {};
       } catch (e) {
         console.warn('Could not read settings:', e);
       }
-      return { ...defaults };
+      return { ...defaults, ...saved, ...(window.NEXA_CLOUD_SETTINGS || {}) };
     },
 
     saveSettings(settings) {
@@ -76,15 +74,14 @@
     },
 
     getCategories() {
-      return window.NEXA_DEFAULT_CATEGORIES;
+      return window.NEXA_CLOUD_CATEGORIES || window.NEXA_DEFAULT_CATEGORIES;
     },
 
     getAdsConfig() {
+      if (window.NEXA_CLOUD_ADS) return JSON.parse(JSON.stringify(window.NEXA_CLOUD_ADS));
       try {
         const saved = localStorage.getItem(STORAGE_KEYS.ADS);
-        if (saved) {
-          return JSON.parse(saved);
-        }
+        if (saved) return JSON.parse(saved);
       } catch (e) {
         console.warn('Could not read ads config:', e);
       }
@@ -914,6 +911,47 @@
             isActive: row.is_active !== false
           };
         });
+        // Load shared site configuration from the same cloud database.
+        const [settingsResult, categoriesResult, currenciesResult, adsResult] = await Promise.all([
+          client.from('site_settings').select('setting_key,setting_value'),
+          client.from('categories').select('*').order('sort_order', { ascending: true }),
+          client.from('currencies').select('code,name,rate'),
+          client.from('ads').select('*').order('sort_order', { ascending: true })
+        ]);
+        if (!settingsResult.error) {
+          window.NEXA_CLOUD_SETTINGS = Object.fromEntries((settingsResult.data || []).map((row) => [row.setting_key, row.setting_value]));
+        }
+        if (!categoriesResult.error && Array.isArray(categoriesResult.data) && categoriesResult.data.length) {
+          window.NEXA_CLOUD_CATEGORIES = categoriesResult.data.map((row) => ({
+            id: row.id, name: row.name, icon: row.icon || '', countLabel: row.count_label || '',
+            color: row.color || '', image: row.image || '', amazonSearchUrl: row.amazon_search_url || '',
+            pageUrl: row.page_url || '', seoTitle: row.seo_title || '', seoDescription: row.seo_description || '',
+            buyerChecklist: row.buyer_checklist || ''
+          }));
+        }
+        if (!currenciesResult.error) {
+          (currenciesResult.data || []).forEach((row) => {
+            if (window.NEXA_CURRENCIES[row.code] && Number(row.rate) > 0) {
+              window.NEXA_CURRENCIES[row.code].rate = Number(row.rate);
+            }
+          });
+        }
+        if (!adsResult.error && Array.isArray(adsResult.data)) {
+          const defaults = JSON.parse(JSON.stringify(window.NEXA_DEFAULT_ADS));
+          (adsResult.data || []).forEach((row) => {
+            defaults.slots[row.id] = {
+              ...(defaults.slots[row.id] || {}),
+              title: row.title || '', subtitle: row.subtitle || '', ctaText: row.cta_text || '',
+              targetUrl: row.target_url || '', badge: row.badge || '', bgGradient: row.bg_gradient || '',
+              accentColor: row.accent_color || '', adsenseSlotId: row.adsense_slot_id || '',
+              customHtml: row.custom_html || '', enabled: !!row.is_enabled
+            };
+          });
+          defaults.adsEnabled = (adsResult.data || []).some((row) => row.is_enabled);
+          defaults.adsenseClientId = window.NEXA_CLOUD_SETTINGS?.adsenseClientId || '';
+          window.NEXA_CLOUD_ADS = defaults;
+        }
+        window.dispatchEvent(new CustomEvent('nexa:configUpdated'));
         window.dispatchEvent(new CustomEvent('nexa:productsUpdated'));
       } catch (error) {
         console.warn('Shared product catalogue could not be loaded. Check Supabase public SELECT policy:', error);
