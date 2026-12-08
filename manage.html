@@ -458,6 +458,16 @@
         notice('Extra Store Offers are invalid: ' + error.message, 'error');
         return;
       }
+      const imageValue = $('p-image').value.trim();
+      if (imageValue) {
+        try {
+          const imageUrl = new URL(imageValue);
+          if (!['http:', 'https:'].includes(imageUrl.protocol)) throw new Error('Unsupported URL protocol');
+        } catch (_) {
+          notice('Product image must be a valid public HTTP or HTTPS image URL.', 'error');
+          return;
+        }
+      }
       const p = {
         id: editId || slugId(),
         title: $('p-title').value.trim(),
@@ -472,7 +482,7 @@
         colors: $('p-colors').value.split(',').map(x => x.trim()).filter(Boolean),
         badge: $('p-badge').value.trim(),
         couponCode: $('p-coupon').value.trim().toUpperCase(),
-        image: $('p-image').value.trim(),
+        image: imageValue,
         shortDesc: $('p-short').value.trim(),
         description: $('p-description').value.trim(),
         features: $('p-features').value.split('\n').map(x => x.trim()).filter(Boolean),
