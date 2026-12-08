@@ -10,6 +10,11 @@
   <meta property="og:description" content="Review product information and continue to third-party retailers to confirm current prices and availability." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://sathsaramihaga.github.io/NexaFinds-Global-Deals-Hub/product-detail.html" />
+  <meta property="og:image" content="https://sathsaramihaga.github.io/NexaFinds-Global-Deals-Hub/assets/images/hero-banner.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Product Details | NexaFinds Global Deals Hub" />
+  <meta name="twitter:description" content="Review product information and confirm current prices and availability with the retailer." />
+  <meta name="twitter:image" content="https://sathsaramihaga.github.io/NexaFinds-Global-Deals-Hub/assets/images/hero-banner.jpg" />
   <title>Product Details | NexaFindsGlobal Deals Hub</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
@@ -72,14 +77,24 @@
         const canonical = document.querySelector('link[rel="canonical"]');
         const ogUrl = document.querySelector('meta[property="og:url"]');
         const ogTitle = document.querySelector('meta[property="og:title"]');
+        const ogImage = document.querySelector('meta[property="og:image"]');
         const description = document.querySelector('meta[name="description"]');
         const ogDescription = document.querySelector('meta[property="og:description"]');
+        const twitterTitle = document.querySelector('meta[name="twitter:title"]');
+        const twitterDescription = document.querySelector('meta[name="twitter:description"]');
+        const twitterImage = document.querySelector('meta[name="twitter:image"]');
         if (canonical) canonical.href = canonicalUrl.toString();
         if (ogUrl) ogUrl.content = canonicalUrl.toString();
         if (ogTitle) ogTitle.content = product.title + ' | NexaFinds Global';
         const pageDescription = String(product.shortDesc || product.description || 'Compare product details and check current price and availability with the retailer.').slice(0, 155);
         if (description) description.content = pageDescription;
         if (ogDescription) ogDescription.content = pageDescription;
+        if (twitterTitle) twitterTitle.content = product.title + ' | NexaFinds Global';
+        if (twitterDescription) twitterDescription.content = pageDescription;
+        if (product.image) {
+          if (ogImage) ogImage.content = product.image;
+          if (twitterImage) twitterImage.content = product.image;
+        }
         const discount = NexaApp.getDiscountPercent(product.priceUSD, product.originalPriceUSD);
         const saved = NexaApp.isWishlisted(product.id);
         const fallback = product.fallbackImage || 'assets/images/hero-banner.jpg';
