@@ -43,11 +43,31 @@
       const params = new URLSearchParams(window.location.search);
       const id = params.get('id');
       let allProducts = NexaApp.getProducts();
-      let product = allProducts.find((p) => p.id === id) || allProducts[0];
+      let product = id ? allProducts.find((p) => p.id === id) : null;
 
       function renderDetail() {
-        if (!product) return;
-        document.title = `${product.title} — NexaFinds Global`;
+        const root = document.getElementById('product-detail-root');
+        if (!product) {
+          document.title = 'Product Not Found | NexaFinds Global';
+          root.innerHTML = `<section class="bg-white rounded-2xl border border-slate-200 p-8 text-center"><h1 class="text-2xl font-extrabold text-slate-900 mb-3">Product not found</h1><p class="text-sm text-slate-600 mb-5">This product link may be incorrect or the product may no longer be available.</p><a href="products.html" class="inline-flex px-5 py-3 rounded-xl bg-slate-900 text-white font-bold">Browse all products</a></section>`;
+          document.getElementById('related-products-grid').innerHTML = '';
+          return;
+        }
+        document.title = `${product.title} | NexaFinds Global`;
+        const canonicalUrl = new URL(window.location.href);
+        canonicalUrl.search = '';
+        canonicalUrl.searchParams.set('id', product.id);
+        const canonical = document.querySelector('link[rel="canonical"]');
+        const ogUrl = document.querySelector('meta[property="og:url"]');
+        const ogTitle = document.querySelector('meta[property="og:title"]');
+        const description = document.querySelector('meta[name="description"]');
+        const ogDescription = document.querySelector('meta[property="og:description"]');
+        if (canonical) canonical.href = canonicalUrl.toString();
+        if (ogUrl) ogUrl.content = canonicalUrl.toString();
+        if (ogTitle) ogTitle.content = product.title + ' | NexaFinds Global';
+        const pageDescription = String(product.shortDesc || product.description || 'Compare product details and check current price and availability with the retailer.').slice(0, 155);
+        if (description) description.content = pageDescription;
+        if (ogDescription) ogDescription.content = pageDescription;
         const discount = NexaApp.getDiscountPercent(product.priceUSD, product.originalPriceUSD);
         const saved = NexaApp.isWishlisted(product.id);
         const fallback = product.fallbackImage || 'assets/images/hero-banner.jpg';
@@ -157,7 +177,7 @@
       }
 
       renderDetail();
-      window.addEventListener('nexa:productsUpdated', () => { allProducts = NexaApp.getProducts(); product = allProducts.find((p) => p.id === id) || allProducts[0]; renderDetail(); });
+      window.addEventListener('nexa:productsUpdated', () => { allProducts = NexaApp.getProducts(); product = id ? allProducts.find((p) => p.id === id) : null; renderDetail(); });
       window.addEventListener('nexa:currencyChanged', renderDetail);
       window.addEventListener('nexa:wishlistUpdated', renderDetail);
     });
