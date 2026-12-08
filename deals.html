@@ -44,7 +44,7 @@
 
       <!-- Active Coupon Codes Strip -->
       <section>
-        <h2 class="font-display font-extrabold text-xl sm:text-2xl text-slate-900 mb-4">Available Promo Codes</h2>
+        <h2 class="font-display font-extrabold text-xl sm:text-2xl text-slate-900 mb-4">Listed Promo Codes</h2>
         <div id="coupon-strip" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
       </section>
 
@@ -85,7 +85,7 @@
               <div>
                 <div class="flex items-center justify-between text-xs mb-1">
                   <span class="font-bold text-orange-600">${NexaApp.escapeHtml(p.store)}</span>
-                  <span class="font-bold text-rose-600">-${NexaApp.getDiscountPercent(p.priceUSD, p.originalPriceUSD)}% OFF</span>
+                  <span class="font-bold text-rose-600">${NexaApp.getDiscountPercent(p.priceUSD, p.originalPriceUSD) > 0 ? '-' + NexaApp.getDiscountPercent(p.priceUSD, p.originalPriceUSD) + '% OFF' : 'Promo code'}</span>
                 </div>
                 <p class="font-display font-bold text-sm text-slate-900 line-clamp-1">${NexaApp.escapeHtml(p.title)}</p>
               </div>
