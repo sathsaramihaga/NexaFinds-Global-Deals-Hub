@@ -232,7 +232,7 @@
           <div class="flex items-center justify-between gap-3">
             <div>
               <span class="text-2xl font-extrabold text-amber-400">${NexaApp.formatPrice(top.priceUSD)}</span>
-              ${top.originalPriceUSD > top.priceUSD ? `<span class="text-xs text-slate-400 line-through ml-1.5">${NexaApp.formatPrice(top.originalPriceUSD)}</span>` : ''}
+              ${top.priceUSD != null && top.originalPriceUSD != null && top.originalPriceUSD > top.priceUSD ? `<span class="text-xs text-slate-400 line-through ml-1.5">${NexaApp.formatPrice(top.originalPriceUSD)}</span>` : ''}
             </div>
             <a href="${NexaApp.escapeHtml(NexaApp.buildAffiliateUrl(top.affiliateUrl))}" target="_blank" rel="noopener sponsored" onclick="NexaApp.trackAffiliateClick('${NexaApp.escapeHtml(top.id)}', '${NexaApp.escapeHtml(top.store)}')" class="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs transition shrink-0">
               Grab on ${NexaApp.escapeHtml(top.store)} ↗
