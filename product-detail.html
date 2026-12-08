@@ -73,7 +73,7 @@
         const fallback = product.fallbackImage || 'assets/images/hero-banner.jpg';
         const offers = (product.extraOffers && product.extraOffers.length)
           ? product.extraOffers
-          : [{ store: product.store, priceUSD: product.priceUSD, url: product.affiliateUrl, note: 'Verified Direct Store Link' }];
+          : [{ store: product.store, priceUSD: product.priceUSD, url: product.affiliateUrl, note: 'Retailer Link' }];
 
         document.getElementById('product-detail-root').innerHTML = `
           <nav class="text-xs text-slate-500 mb-6 flex items-center gap-2">
@@ -92,8 +92,8 @@
                 ${discount > 0 ? `<span class="absolute top-4 left-4 px-3 py-1.5 rounded-full bg-rose-600 text-white text-xs font-extrabold shadow">SAVE ${discount}%</span>` : ''}
               </div>
               <div class="mt-4 flex items-center justify-between text-xs text-slate-500 px-1">
-                <span><i class="fa-solid fa-shield-check text-emerald-600 mr-1"></i>Verified Store Redirect</span>
-                <span><i class="fa-solid fa-arrow-pointer text-amber-500 mr-1"></i>${Number(product.clicks || 0).toLocaleString()} Shoppers Viewed</span>
+                <span><i class="fa-solid fa-shield-check text-emerald-600 mr-1"></i>Retailer Link</span>
+                <span><i class="fa-solid fa-arrow-pointer text-amber-500 mr-1"></i>${Number(product.clicks || 0).toLocaleString()} Affiliate Clicks</span>
               </div>
             </div>
 
