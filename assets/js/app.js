@@ -899,7 +899,7 @@
     window.NEXA_CLOUD_PRODUCTS_READY = false;
     window.NEXA_CLOUD_ERROR = null;
     const script = document.createElement('script');
-    script.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
+    script.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0';
     script.onload = async () => {
       try {
         const client = window.supabase.createClient(
