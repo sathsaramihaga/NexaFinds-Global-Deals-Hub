@@ -58,6 +58,7 @@ The audit fixes are staged on `pre-launch-fixes`. They have **not** been merged 
 - Product-detail canonical and Open Graph metadata are product-specific.
 - Added catalogue loading/error state so pages do not briefly show false “no products” or “product not found” messages while Supabase is loading.
 - Checked all 38 sitemap URLs against repository files; no missing paths were found.
+- JavaScript syntax checks passed for 10 key HTML/JS files after the fixes.
 - Checked 11 key pages/scripts; no empty `href="#"` or `javascript:void(0)` placeholders were found.
 - Pinned Supabase JS to v2.120.0 in browser and Edge Function source.
 
