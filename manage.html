@@ -595,8 +595,8 @@
       const adsenseClientId = $('adsense-id').value.trim();
       $('save-settings').disabled = true;
       const { error } = await supabase.from('site_settings').upsert([
-        { setting_key: 'amazonTag', setting_value: JSON.stringify(amazonTag) },
-        { setting_key: 'adsenseClientId', setting_value: JSON.stringify(adsenseClientId) }
+        { setting_key: 'amazonTag', setting_value: amazonTag },
+        { setting_key: 'adsenseClientId', setting_value: adsenseClientId }
       ], { onConflict: 'setting_key' });
       $('save-settings').disabled = false;
       if (error) {
