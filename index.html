@@ -51,7 +51,7 @@
               </a>
               <a href="deals.html" class="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-white/10 hover:bg-white/15 backdrop-blur border border-white/20 text-white font-bold text-sm sm:text-base transition">
                 <i class="fa-solid fa-bolt text-amber-400"></i>
-                <span>Today's Flash Drops</span>
+                <span>Featured Offers</span>
               </a>
             </div>
 
@@ -203,15 +203,27 @@
         const products = NexaApp.getProducts();
         const top = products[0];
         const host = document.getElementById('hero-spotlight-card');
-        if (!top || !host) return;
+        if (!host) return;
+        if (!window.NEXA_CLOUD_PRODUCTS_READY) {
+          host.innerHTML = '<p class="text-sm text-slate-300 text-center py-8">Loading featured product…</p>';
+          return;
+        }
+        if (window.NEXA_CLOUD_ERROR) {
+          host.innerHTML = '<p class="text-sm text-slate-300 text-center py-8">Featured products are temporarily unavailable.</p>';
+          return;
+        }
+        if (!top) {
+          host.innerHTML = '<p class="text-sm text-slate-300 text-center py-8">Featured products will appear here when available.</p>';
+          return;
+        }
 
         const discount = NexaApp.getDiscountPercent(top.priceUSD, top.originalPriceUSD);
         const fallback = top.fallbackImage || 'assets/images/hero-banner.jpg';
 
         host.innerHTML = `
           <div class="flex items-center justify-between mb-3">
-            <span class="px-2.5 py-1 rounded-full bg-rose-500 text-white text-xs font-extrabold">#1 Deal Right Now</span>
-            ${discount > 0 ? `<span class="text-xs font-bold text-amber-300">Save ${discount}% Today</span>` : ''}
+            <span class="px-2.5 py-1 rounded-full bg-rose-500 text-white text-xs font-extrabold">Featured Product</span>
+            ${discount > 0 ? `<span class="text-xs font-bold text-amber-300">Save ${discount}%</span>` : ''}
           </div>
           <div class="bg-white rounded-2xl overflow-hidden aspect-[4/3] mb-4">
             <img src="${NexaApp.escapeHtml(top.image)}" onerror="this.onerror=null;this.src='${NexaApp.escapeHtml(fallback)}';" alt="${NexaApp.escapeHtml(top.title)}" class="w-full h-full object-cover" />
