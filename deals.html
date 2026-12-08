@@ -76,10 +76,23 @@
           .sort((a, b) => NexaApp.getDiscountPercent(b.priceUSD, b.originalPriceUSD) - NexaApp.getDiscountPercent(a.priceUSD, a.originalPriceUSD));
 
         const flashList = products.filter((p) => p.flashDeal || NexaApp.getDiscountPercent(p.priceUSD, p.originalPriceUSD) >= 20);
-        document.getElementById('deals-grid').innerHTML = flashList.length ? flashList.map((p) => NexaApp.renderProductCard(p)).join('') : '<p class="col-span-full bg-white rounded-2xl border border-slate-200 p-8 text-center text-sm text-slate-600">No featured discounts are available right now. Browse all products to see the current catalogue.</p>';
+        const loading = !window.NEXA_CLOUD_PRODUCTS_READY;
+        const catalogueError = !!window.NEXA_CLOUD_ERROR;
+        const dealsGrid = document.getElementById('deals-grid');
+        dealsGrid.innerHTML = loading
+          ? '<p class="col-span-full bg-white rounded-2xl border border-slate-200 p-8 text-center text-sm text-slate-600">Loading featured offers…</p>'
+          : catalogueError
+            ? '<p class="col-span-full bg-white rounded-2xl border border-rose-200 p-8 text-center text-sm text-slate-600">The product catalogue is temporarily unavailable. Please try again shortly.</p>'
+            : flashList.length
+              ? flashList.map((p) => NexaApp.renderProductCard(p)).join('')
+              : '<p class="col-span-full bg-white rounded-2xl border border-slate-200 p-8 text-center text-sm text-slate-600">No featured discounts are available right now. Browse all products to see the current catalogue.</p>';
 
         const coupons = products.filter((p) => p.couponCode).slice(0, 4);
-        document.getElementById('coupon-strip').innerHTML = coupons.length ? coupons
+        document.getElementById('coupon-strip').innerHTML = loading
+          ? '<p class="sm:col-span-2 lg:col-span-4 bg-white rounded-2xl border border-slate-200 p-6 text-center text-sm text-slate-600">Loading promo codes…</p>'
+          : catalogueError
+            ? '<p class="sm:col-span-2 lg:col-span-4 bg-white rounded-2xl border border-rose-200 p-6 text-center text-sm text-slate-600">Promo codes are unavailable while the catalogue is offline.</p>'
+            : coupons.length ? coupons
           .map((p) => `
             <div class="bg-white rounded-2xl border-2 border-dashed border-amber-300 p-4 flex flex-col justify-between gap-3">
               <div>
