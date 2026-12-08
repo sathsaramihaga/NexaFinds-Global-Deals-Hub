@@ -896,6 +896,8 @@
   // Public catalogue sync: Owner Studio writes to Supabase, so every visitor
   // must read the same active products instead of relying on browser storage.
   (function loadSharedCatalogue() {
+    window.NEXA_CLOUD_PRODUCTS_READY = false;
+    window.NEXA_CLOUD_ERROR = null;
     const script = document.createElement('script');
     script.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
     script.onload = async () => {
@@ -969,17 +971,23 @@
           defaults.adsenseClientId = window.NEXA_CLOUD_SETTINGS?.adsenseClientId || '';
           window.NEXA_CLOUD_ADS = defaults;
         }
+        window.NEXA_CLOUD_PRODUCTS_READY = true;
+        window.NEXA_CLOUD_ERROR = null;
         window.dispatchEvent(new CustomEvent('nexa:configUpdated'));
         window.dispatchEvent(new CustomEvent('nexa:productsUpdated'));
       } catch (error) {
         console.warn('Shared product catalogue could not be loaded. Check Supabase public SELECT policy:', error);
         window.NEXA_CLOUD_PRODUCTS = [];
+        window.NEXA_CLOUD_PRODUCTS_READY = true;
+        window.NEXA_CLOUD_ERROR = error?.message || 'The shared product catalogue could not be loaded.';
         window.dispatchEvent(new CustomEvent('nexa:productsUpdated'));
       }
     };
     script.onerror = () => {
       console.warn('Supabase client library could not be loaded.');
       window.NEXA_CLOUD_PRODUCTS = [];
+      window.NEXA_CLOUD_PRODUCTS_READY = true;
+      window.NEXA_CLOUD_ERROR = 'The Supabase client library could not be loaded.';
       window.dispatchEvent(new CustomEvent('nexa:productsUpdated'));
     };
     document.head.appendChild(script);
