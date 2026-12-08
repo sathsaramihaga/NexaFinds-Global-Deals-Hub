@@ -125,7 +125,7 @@
               <div class="bg-white rounded-2xl border border-slate-200 p-5">
                 <div class="flex items-baseline gap-3">
                   <span class="text-3xl font-extrabold text-slate-900">${NexaApp.formatPrice(product.priceUSD)}</span>
-                  ${product.originalPriceUSD > product.priceUSD ? `<span class="text-base text-slate-400 line-through">${NexaApp.formatPrice(product.originalPriceUSD)}</span>` : ''}
+                  ${product.priceUSD != null && product.originalPriceUSD != null && product.originalPriceUSD > product.priceUSD ? `<span class="text-base text-slate-400 line-through">${NexaApp.formatPrice(product.originalPriceUSD)}</span>` : ''}
                 </div>
                 ${product.couponCode ? `
                   <div class="mt-3 flex items-center justify-between gap-2 p-2.5 rounded-xl bg-amber-50 border border-amber-200">
