@@ -225,18 +225,31 @@
 
     // --- Affiliate Click & Ad Analytics ---
     trackAffiliateClick(productId, storeName) {
-      const products = this.getProducts();
-      const idx = products.findIndex((p) => p.id === productId);
-      if (idx !== -1) {
-        products[idx].clicks = (products[idx].clicks || 0) + 1;
-        this.saveProducts(products);
-      }
+      // Public visitors must never update the products table directly.
+      // The Edge Function validates the active product, applies rate limits,
+      // records the event, and atomically increments the shared database count.
+      const endpoint = 'https://olvxgccgrvimvxalgkpk.supabase.co/functions/v1/track-affiliate-click';
+      const publishableKey = 'sb_publishable_X8P6EoDqyPwKJVwhJ63RUQ_TUHDcUZU';
 
       try {
-        const clicks = JSON.parse(localStorage.getItem(STORAGE_KEYS.CLICKS) || '{}');
-        clicks[productId] = (clicks[productId] || 0) + 1;
-        localStorage.setItem(STORAGE_KEYS.CLICKS, JSON.stringify(clicks));
-      } catch {}
+        fetch(endpoint, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'apikey': publishableKey
+          },
+          body: JSON.stringify({ product_id: String(productId || ''), store: String(storeName || '') }),
+          keepalive: true
+        }).then((response) => {
+          if (!response.ok) {
+            console.warn('Affiliate click could not be recorded:', response.status);
+          }
+        }).catch((error) => {
+          console.warn('Affiliate click tracking request failed:', error);
+        });
+      } catch (error) {
+        console.warn('Affiliate click tracking could not start:', error);
+      }
 
       this.showToast(`Opening ${storeName || 'retailer'} website in a new tab.`);
     },
