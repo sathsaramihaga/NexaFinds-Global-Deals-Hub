@@ -28,6 +28,7 @@ The audit fixes are staged on `pre-launch-fixes`. They have **not** been merged 
 - Preserved image preview when editing a product.
 - Fixed extra-offer JSON mapping so editing a product does not silently discard extra offers.
 - Fixed JSONB settings double-encoding in Owner Studio.
+- Pinned the Owner Studio Supabase JavaScript CDN dependency to v2.120.0.
 - Added shared affiliate click totals to the Owner Studio product list.
 - Preserved live click totals when a product is edited, and kept click events from changing the product content-update timestamp.
 
@@ -43,6 +44,7 @@ The audit fixes are staged on `pre-launch-fixes`. They have **not** been merged 
 - Added server-side field validation, a honeypot and a per-visitor rate limit.
 - Added private `contact_messages` storage with role-based Owner Studio access.
 - Added a Messages tab to Owner Studio; Owner/Admin can mark messages as read.
+- Corrected the sponsorship call-to-action so it links to the public inquiry form instead of a non-existent Ad Slots panel.
 - Updated the Privacy Policy and added a Privacy Policy link beside the form.
 - **Email notifications are not configured**; messages are reviewed in Owner Studio.
 
@@ -58,7 +60,7 @@ The audit fixes are staged on `pre-launch-fixes`. They have **not** been merged 
 - Product-detail canonical and Open Graph metadata are product-specific.
 - Added catalogue loading/error state so pages do not briefly show false “no products” or “product not found” messages while Supabase is loading.
 - Checked all 38 sitemap URLs against repository files; no missing paths were found.
-- JavaScript syntax checks passed for 10 key HTML/JS files after the fixes.
+- JavaScript syntax checks passed for 11 key HTML/JS files, including extracted inline scripts. The checks were rerun after the latest Owner Studio and Contact page fixes.
 - Checked 11 key pages/scripts; no empty `href="#"` or `javascript:void(0)` placeholders were found.
 - Pinned Supabase JS to v2.120.0 in browser and Edge Function source.
 
