@@ -372,7 +372,8 @@
               <span class="${p.isActive ? 'text-emerald-700' : 'text-rose-700'}">${p.isActive ? 'Active' : 'Hidden'}</span>
             </div>
             <div class="font-bold text-sm truncate">${escapeHtml(p.title)}</div>
-            <div class="text-xs text-slate-500">${escapeHtml(categoryLabel(p.category))} • ${p.priceUSD == null ? 'Price not set' : '
+            <div class="text-xs text-slate-500">${escapeHtml(categoryLabel(p.category))} • ${p.priceUSD == null ? 'Price not set' : '$' + p.priceUSD.toFixed(2)}</div>
+            <div class="text-[11px] text-slate-500 mt-1">Affiliate clicks: ${Number(p.clicks || 0).toLocaleString()}</div>
           <div class="flex gap-1 shrink-0">
             <button type="button" class="btn bg-amber-100 text-amber-900 px-3" data-edit="${escapeHtml(p.id)}" title="Edit"><i class="fa-solid fa-pen"></i></button>
             <button type="button" class="btn bg-rose-50 text-rose-700 px-3" data-delete="${escapeHtml(p.id)}" title="Delete" ${currentRole === 'editor' ? 'disabled' : ''}><i class="fa-solid fa-trash"></i></button>
