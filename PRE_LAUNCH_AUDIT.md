@@ -48,6 +48,13 @@ The audit fixes are staged on `pre-launch-fixes`. They have **not** been merged 
 - Updated the Privacy Policy and added a Privacy Policy link beside the form.
 - **Email notifications are not configured**; messages are reviewed in Owner Studio.
 
+### Marketplace search
+- Added a dedicated `marketplace-search.html` page with outbound search links for Amazon, eBay, AliExpress and Walmart.
+- Changed the shared desktop and mobile header search to open the marketplace search page instead of incorrectly sending users to the local product catalogue.
+- Amazon search URLs include the configured Associates tag (fallback: `nexafindsglob-20`).
+- eBay, AliExpress and Walmart currently use ordinary outbound search links; affiliate tracking is not configured for those retailers.
+- The retailer's own website displays the live search listings. NexaFinds does not yet fetch or embed retailer search results; API-powered on-site results remain dependent on approved retailer API access.
+
 ### Content accuracy and navigation
 - Removed the fake deal countdown and unsupported “updated daily” / “verified coupon” claims.
 - Added empty and loading states to the Deals page.
