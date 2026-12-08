@@ -392,7 +392,7 @@
               <div class="flex items-baseline justify-between gap-2 mb-3">
                 <div class="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
                   <span class="text-xl font-extrabold text-slate-900 whitespace-nowrap">${product.priceUSD != null ? this.formatPrice(product.priceUSD) : 'See price on Amazon'}</span>
-                  ${product.originalPriceUSD > product.priceUSD ? `<span class="text-xs text-slate-400 line-through whitespace-nowrap">${this.formatPrice(product.originalPriceUSD)}</span>` : ''}
+                  ${product.priceUSD != null && product.originalPriceUSD != null && product.originalPriceUSD > product.priceUSD ? `<span class="text-xs text-slate-400 line-through whitespace-nowrap">${this.formatPrice(product.originalPriceUSD)}</span>` : ''}
                 </div>
                 ${product.couponCode ? `<button type="button" onclick="NexaApp.copyText('${this.escapeHtml(product.couponCode)}', 'Coupon copied!')" class="text-[11px] font-mono font-bold px-2 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200">${this.escapeHtml(product.couponCode)}</button>` : ''}
               </div>
@@ -549,7 +549,7 @@
               <div class="mt-auto pt-4 border-t border-slate-100">
                 <div class="flex items-baseline gap-3 mb-4">
                   <span class="text-2xl font-extrabold text-slate-900">${this.formatPrice(product.priceUSD)}</span>
-                  ${product.originalPriceUSD > product.priceUSD ? `<span class="text-sm text-slate-400 line-through">${this.formatPrice(product.originalPriceUSD)}</span>` : ''}
+                  ${product.priceUSD != null && product.originalPriceUSD != null && product.originalPriceUSD > product.priceUSD ? `<span class="text-sm text-slate-400 line-through">${this.formatPrice(product.originalPriceUSD)}</span>` : ''}
                 </div>
                 <div class="flex flex-col sm:flex-row gap-2.5">
                   <a href="${this.escapeHtml(this.buildAffiliateUrl(product.affiliateUrl))}" target="_blank" rel="noopener noreferrer sponsored" onclick="NexaApp.trackAffiliateClick('${this.escapeHtml(product.id)}', '${this.escapeHtml(product.store)}')" class="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-bold text-sm shadow transition">
