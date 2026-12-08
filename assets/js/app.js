@@ -47,7 +47,7 @@
         const host = parsed.hostname.toLowerCase();
         if (host.includes('amazon.') || host.includes('amzn.')) {
           const { amazonTag = '' } = this.getSettings();
-          const cleanTag = String(amazonTag).trim();
+          const cleanTag = String(amazonTag || 'nexafindsglob-20').trim();
           if (cleanTag) parsed.searchParams.set('tag', cleanTag);
           else if (parsed.searchParams.get('tag') === 'yourtag-20') parsed.searchParams.delete('tag');
         }
