@@ -81,6 +81,11 @@
             <div><label class="block text-xs font-bold mb-1">Clothing sizes</label><input id="p-sizes" class="field" placeholder="S, M, L, XL, 2XL"></div>
             <div><label class="block text-xs font-bold mb-1">Available colors</label><input id="p-colors" class="field" placeholder="Black, White, Blue"></div>
           </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">Additional Store Offers (JSON)</label>
+            <textarea id="p-extra-offers" class="field font-mono text-xs" rows="4" placeholder='[{"store":"eBay","priceUSD":14.99,"url":"https://www.ebay.com/...","note":"Shipping available"}]'></textarea>
+            <p class="text-[11px] text-slate-500 mt-1">Optional. Enter a JSON array. Leave as [] when there are no other store offers.</p>
+          </div>
           <div class="grid grid-cols-2 gap-3">
             <div><label class="block text-xs font-bold mb-1">Badge</label><input id="p-badge" class="field" placeholder="Hot Deal"></div>
             <div><label class="block text-xs font-bold mb-1">Coupon code</label><input id="p-coupon" class="field" placeholder="SAVE20"></div>
@@ -270,7 +275,8 @@
         sizes: Array.isArray(row.features) ? row.features.filter(v => String(v).startsWith('__NEXA_SIZE__:')).flatMap(v => String(v).slice(14).split(',')).map(v => v.trim()).filter(Boolean) : [],
         colors: Array.isArray(row.features) ? row.features.filter(v => String(v).startsWith('__NEXA_COLOR__:')).flatMap(v => String(v).slice(15).split(',')).map(v => v.trim()).filter(Boolean) : [],
         clicks: Number(row.clicks || 0), featured: !!row.featured, flashDeal: !!row.flash_deal,
-        isActive: row.is_active !== false, createdAt: row.created_at
+        isActive: row.is_active !== false, createdAt: row.created_at,
+        extraOffers: Array.isArray(row.extra_offers) ? row.extra_offers : []
       };
     }
 
@@ -283,7 +289,8 @@
         affiliate_url: p.affiliateUrl || null, short_desc: p.shortDesc || null,
         description: p.description || null, features: [...(p.features || []), ...(p.sizes?.length ? ['__NEXA_SIZE__:' + p.sizes.join(',')] : []), ...(p.colors?.length ? ['__NEXA_COLOR__:' + p.colors.join(',')] : [])],
         clicks: p.clicks || 0, featured: !!p.featured, flash_deal: !!p.flashDeal,
-        is_active: p.isActive !== false, updated_at: new Date().toISOString()
+        is_active: p.isActive !== false, extra_offers: Array.isArray(p.extraOffers) ? p.extraOffers : [],
+        updated_at: new Date().toISOString()
       };
     }
 
@@ -347,6 +354,7 @@
       $('p-reviews').value = p.reviewsCount || '';
       $('p-sizes').value = (p.sizes || []).join(', ');
       $('p-colors').value = (p.colors || []).join(', ');
+      $('p-extra-offers').value = JSON.stringify(p.extraOffers || [], null, 2);
       $('p-badge').value = p.badge || '';
       $('p-coupon').value = p.couponCode || '';
       $('p-image').value = p.image || '';
@@ -382,6 +390,26 @@
       const editId = $('edit-id').value.trim();
       const priceRaw = $('p-price').value;
       const originalRaw = $('p-original').value;
+      let extraOffers;
+      try {
+        const rawOffers = $('p-extra-offers').value.trim();
+        const parsedOffers = rawOffers ? JSON.parse(rawOffers) : [];
+        if (!Array.isArray(parsedOffers)) throw new Error('Offers must be a JSON array.');
+        extraOffers = parsedOffers.map((offer, index) => {
+          if (!offer || typeof offer !== 'object' || Array.isArray(offer)) throw new Error('Offer ' + (index + 1) + ' must be an object.');
+          const store = String(offer.store || '').trim();
+          const url = String(offer.url || '').trim();
+          if (!store || !url) throw new Error('Offer ' + (index + 1) + ' needs both store and url.');
+          const parsedUrl = new URL(url);
+          if (!['http:', 'https:'].includes(parsedUrl.protocol)) throw new Error('Offer ' + (index + 1) + ' URL must use HTTP or HTTPS.');
+          const priceUSD = offer.priceUSD === null || offer.priceUSD === '' || offer.priceUSD === undefined ? null : Number(offer.priceUSD);
+          if (priceUSD !== null && (!Number.isFinite(priceUSD) || priceUSD < 0)) throw new Error('Offer ' + (index + 1) + ' has an invalid priceUSD.');
+          return { store, priceUSD, url, note: String(offer.note || '') };
+        });
+      } catch (error) {
+        notice('Extra Store Offers are invalid: ' + error.message, 'error');
+        return;
+      }
       const p = {
         id: editId || slugId(),
         title: $('p-title').value.trim(),
@@ -403,7 +431,8 @@
         clicks: editId ? (dbProducts.find(x => x.id === editId)?.clicks || 0) : 0,
         featured: $('p-featured').checked,
         flashDeal: $('p-flash').checked,
-        isActive: $('p-active').checked
+        isActive: $('p-active').checked,
+        extraOffers
       };
       $('save-product').disabled = true;
       $('save-product').textContent = 'Saving…';
