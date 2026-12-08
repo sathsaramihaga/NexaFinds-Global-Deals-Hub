@@ -333,7 +333,7 @@ window.NEXA_DEFAULT_CATEGORIES = [
 ];
 
 window.NEXA_SETTINGS = {
-  amazonTag: '',
+  amazonTag: 'nexafindsglob-20',
   siteName: 'NexaFinds Global'
 };
 
