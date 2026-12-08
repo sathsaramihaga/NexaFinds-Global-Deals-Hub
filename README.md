@@ -32,6 +32,8 @@ No Node.js build process is required for the static website.
 - Amazon Creators API and other retailer product APIs require separate approval and credentials.
 - Contact form submissions are stored securely and can be reviewed in Owner Studio under Messages. Email notifications are not configured yet.
 - Social profile links should be added only after the official account URLs are available.
+- Supabase Auth leaked-password protection is currently disabled and should be enabled before launch.
+- AdSense is not configured: no publisher ID or `ads.txt` is present, and all ad slots are disabled.
 - Browser-based end-to-end testing is required before deploying the `pre-launch-fixes` branch to `main`.
 
 ## Deployment
