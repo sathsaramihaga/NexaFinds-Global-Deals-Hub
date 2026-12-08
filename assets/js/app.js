@@ -823,14 +823,9 @@
                     <span class="font-display font-extrabold text-xl text-white">Nexa<span class="text-amber-400">Finds</span></span>
                   </a>
                   <p class="text-sm text-slate-400 leading-relaxed mb-4">
-                    Your trusted global product discovery & affiliate deal hub. We curate verified top-rated gear from Amazon, AliExpress, eBay & Walmart for shoppers worldwide.
+                    Discover selected products and retailer offers from Amazon, AliExpress, eBay & Walmart for shoppers worldwide.
                   </p>
-                  <div class="flex gap-3">
-                    <a href="#" aria-label="YouTube" class="w-9 h-9 rounded-lg bg-slate-900 hover:bg-slate-800 flex items-center justify-center text-slate-300 hover:text-amber-400 transition"><i class="fa-brands fa-youtube"></i></a>
-                    <a href="#" aria-label="Instagram" class="w-9 h-9 rounded-lg bg-slate-900 hover:bg-slate-800 flex items-center justify-center text-slate-300 hover:text-amber-400 transition"><i class="fa-brands fa-instagram"></i></a>
-                    <a href="#" aria-label="TikTok" class="w-9 h-9 rounded-lg bg-slate-900 hover:bg-slate-800 flex items-center justify-center text-slate-300 hover:text-amber-400 transition"><i class="fa-brands fa-tiktok"></i></a>
-                    <a href="#" aria-label="Facebook" class="w-9 h-9 rounded-lg bg-slate-900 hover:bg-slate-800 flex items-center justify-center text-slate-300 hover:text-amber-400 transition"><i class="fa-brands fa-facebook"></i></a>
-                  </div>
+
                 </div>
 
                 <div>
