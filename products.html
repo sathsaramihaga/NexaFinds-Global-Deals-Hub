@@ -163,14 +163,14 @@
           }
           if (cat !== 'ALL' && p.category !== cat) return false;
           if (store !== 'ALL' && p.store.toLowerCase() !== store.toLowerCase()) return false;
-          if (maxPrice < 1000 && Number(p.priceUSD) > maxPrice) return false;
+          if (maxPrice < 1000 && (p.priceUSD == null || !Number.isFinite(Number(p.priceUSD)) || Number(p.priceUSD) > maxPrice)) return false;
           if (flashOnly && !p.flashDeal && !p.couponCode) return false;
           return true;
         });
 
         // Sort
-        if (sortBy === 'price-asc') list.sort((a, b) => a.priceUSD - b.priceUSD);
-        else if (sortBy === 'price-desc') list.sort((a, b) => b.priceUSD - a.priceUSD);
+        if (sortBy === 'price-asc') list.sort((a, b) => (a.priceUSD == null ? Infinity : Number(a.priceUSD)) - (b.priceUSD == null ? Infinity : Number(b.priceUSD)));
+        else if (sortBy === 'price-desc') list.sort((a, b) => (b.priceUSD == null ? -Infinity : Number(b.priceUSD)) - (a.priceUSD == null ? -Infinity : Number(a.priceUSD)));
         else if (sortBy === 'discount') {
           list.sort((a, b) => NexaApp.getDiscountPercent(b.priceUSD, b.originalPriceUSD) - NexaApp.getDiscountPercent(a.priceUSD, a.originalPriceUSD));
         } else if (sortBy === 'rating') {
