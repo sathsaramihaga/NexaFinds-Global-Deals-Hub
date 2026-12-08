@@ -450,6 +450,36 @@
       const editId = $('edit-id').value.trim();
       const priceRaw = $('p-price').value;
       const originalRaw = $('p-original').value;
+      const affiliateUrl = $('p-url').value.trim();
+      let parsedAffiliateUrl;
+      try {
+        parsedAffiliateUrl = new URL(affiliateUrl);
+        if (!['http:', 'https:'].includes(parsedAffiliateUrl.protocol)) throw new Error('Affiliate URL must use HTTP or HTTPS.');
+      } catch (_) {
+        notice('Enter a valid HTTP or HTTPS affiliate URL.', 'error');
+        return;
+      }
+      const priceUSD = priceRaw === '' ? null : Number(priceRaw);
+      const originalPriceUSD = originalRaw === '' ? null : Number(originalRaw);
+      const ratingRaw = $('p-rating').value;
+      const rating = ratingRaw === '' ? null : Number(ratingRaw);
+      const reviewsCount = $('p-reviews').value === '' ? 0 : Number($('p-reviews').value);
+      if (priceUSD !== null && (!Number.isFinite(priceUSD) || priceUSD <= 0)) {
+        notice('Price must be greater than zero, or left blank.', 'error');
+        return;
+      }
+      if (originalPriceUSD !== null && (!Number.isFinite(originalPriceUSD) || originalPriceUSD <= 0)) {
+        notice('Original price must be greater than zero, or left blank.', 'error');
+        return;
+      }
+      if (rating !== null && (!Number.isFinite(rating) || rating < 0 || rating > 5)) {
+        notice('Rating must be between 0 and 5.', 'error');
+        return;
+      }
+      if (!Number.isInteger(reviewsCount) || reviewsCount < 0) {
+        notice('Review count must be a whole number of zero or more.', 'error');
+        return;
+      }
       let extraOffers;
       try {
         const rawOffers = $('p-extra-offers').value.trim();
@@ -463,7 +493,7 @@
           const parsedUrl = new URL(url);
           if (!['http:', 'https:'].includes(parsedUrl.protocol)) throw new Error('Offer ' + (index + 1) + ' URL must use HTTP or HTTPS.');
           const priceUSD = offer.priceUSD === null || offer.priceUSD === '' || offer.priceUSD === undefined ? null : Number(offer.priceUSD);
-          if (priceUSD !== null && (!Number.isFinite(priceUSD) || priceUSD < 0)) throw new Error('Offer ' + (index + 1) + ' has an invalid priceUSD.');
+          if (priceUSD !== null && (!Number.isFinite(priceUSD) || priceUSD <= 0)) throw new Error('Offer ' + (index + 1) + ' priceUSD must be greater than zero.');
           return { store, priceUSD, url, note: String(offer.note || '') };
         });
       } catch (error) {
@@ -483,13 +513,13 @@
       const p = {
         id: editId || slugId(),
         title: $('p-title').value.trim(),
-        affiliateUrl: $('p-url').value.trim(),
+        affiliateUrl,
         store: $('p-store').value,
         category: $('p-category').value,
-        priceUSD: priceRaw === '' ? null : Number(priceRaw),
-        originalPriceUSD: originalRaw === '' ? null : Number(originalRaw),
-        rating: $('p-rating').value === '' ? null : Number($('p-rating').value),
-        reviewsCount: $('p-reviews').value === '' ? 0 : Number($('p-reviews').value),
+        priceUSD,
+        originalPriceUSD,
+        rating,
+        reviewsCount,
         sizes: $('p-sizes').value.split(',').map(x => x.trim()).filter(Boolean),
         colors: $('p-colors').value.split(',').map(x => x.trim()).filter(Boolean),
         badge: $('p-badge').value.trim(),
