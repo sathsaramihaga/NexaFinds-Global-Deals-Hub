@@ -77,10 +77,9 @@
     document.addEventListener('DOMContentLoaded', () => {
       NexaApp.renderShell('categories');
 
-      const products = NexaApp.getProducts();
-      const cats = NexaApp.getCategories();
-
-      document.getElementById('categories-cards-grid').innerHTML = cats
+      function renderCategoryCards() {
+        const cats = NexaApp.getCategories();
+        document.getElementById('categories-cards-grid').innerHTML = cats
         .map((c) => {
           const count = products.filter((p) => p.category === c.id).length;
           const fallback = c.fallbackImage || 'assets/images/hero-banner.jpg';
@@ -110,6 +109,10 @@
           `;
         })
         .join('');
+      }
+
+      renderCategoryCards();
+      window.addEventListener('nexa:configUpdated', renderCategoryCards);
     });
   </script>
 </body>
