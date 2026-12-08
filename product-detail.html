@@ -47,6 +47,18 @@
 
       function renderDetail() {
         const root = document.getElementById('product-detail-root');
+        if (!product && !window.NEXA_CLOUD_PRODUCTS_READY) {
+          document.title = 'Loading Product | NexaFinds Global';
+          root.innerHTML = `<section class="bg-white rounded-2xl border border-slate-200 p-8 text-center"><div class="animate-pulse text-sm font-semibold text-slate-600">Loading product details…</div></section>`;
+          document.getElementById('related-products-grid').innerHTML = '';
+          return;
+        }
+        if (!product && window.NEXA_CLOUD_ERROR) {
+          document.title = 'Catalogue Unavailable | NexaFinds Global';
+          root.innerHTML = `<section class="bg-white rounded-2xl border border-rose-200 p-8 text-center"><h1 class="text-2xl font-extrabold text-slate-900 mb-3">Product catalogue temporarily unavailable</h1><p class="text-sm text-slate-600 mb-5">We could not load product information just now. Please try again shortly.</p><a href="products.html" class="inline-flex px-5 py-3 rounded-xl bg-slate-900 text-white font-bold">Browse all products</a></section>`;
+          document.getElementById('related-products-grid').innerHTML = '';
+          return;
+        }
         if (!product) {
           document.title = 'Product Not Found | NexaFinds Global';
           root.innerHTML = `<section class="bg-white rounded-2xl border border-slate-200 p-8 text-center"><h1 class="text-2xl font-extrabold text-slate-900 mb-3">Product not found</h1><p class="text-sm text-slate-600 mb-5">This product link may be incorrect or the product may no longer be available.</p><a href="products.html" class="inline-flex px-5 py-3 rounded-xl bg-slate-900 text-white font-bold">Browse all products</a></section>`;
