@@ -182,6 +182,14 @@
         document.getElementById('catalog-count-label').textContent = `Showing ${list.length} curated product${list.length === 1 ? '' : 's'} worldwide`;
 
         const grid = document.getElementById('catalog-grid');
+        if (list.length === 0 && !window.NEXA_CLOUD_PRODUCTS_READY) {
+          grid.innerHTML = '<div class="col-span-full bg-white rounded-2xl border border-slate-200 p-8 text-center text-sm text-slate-600">Loading the product catalogue…</div>';
+          return;
+        }
+        if (list.length === 0 && window.NEXA_CLOUD_ERROR) {
+          grid.innerHTML = '<div class="col-span-full bg-white rounded-2xl border border-rose-200 p-8 text-center"><h3 class="font-bold text-slate-900 mb-2">Catalogue temporarily unavailable</h3><p class="text-sm text-slate-600">We could not load products just now. Please refresh the page shortly.</p></div>';
+          return;
+        }
         if (list.length === 0) {
           grid.innerHTML = `
             <div class="col-span-full bg-white rounded-2xl border border-slate-200 p-12 text-center">
