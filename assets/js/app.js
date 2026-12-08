@@ -887,7 +887,11 @@
       const desktopVal = document.getElementById('global-search-input')?.value?.trim();
       const mobileVal = document.getElementById('mobile-search-input')?.value?.trim();
       const q = desktopVal || mobileVal || '';
-      window.location.href = `products.html?q=${encodeURIComponent(q)}`;
+      if (!q) {
+        this.showToast('Enter a product name to search global marketplaces.');
+        return;
+      }
+      window.location.href = `marketplace-search.html?q=${encodeURIComponent(q)}`;
     }
   };
 
