@@ -43,6 +43,7 @@
       if (!rawUrl) return '#';
       try {
         const parsed = new URL(rawUrl, window.location.origin);
+        if (!['http:', 'https:'].includes(parsed.protocol)) return '#';
         const host = parsed.hostname.toLowerCase();
         if (host.includes('amazon.') || host.includes('amzn.')) {
           const { amazonTag = '' } = this.getSettings();
