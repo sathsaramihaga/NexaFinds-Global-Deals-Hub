@@ -171,7 +171,7 @@
 
     formatPrice(usdAmount) {
       if (usdAmount === null || usdAmount === undefined || usdAmount === '' || !Number.isFinite(Number(usdAmount)) || Number(usdAmount) <= 0) {
-        return 'Check price on Amazon';
+        return 'Check price with retailer';
       }
       const code = this.getCurrency();
       const cur = window.NEXA_CURRENCIES[code] || window.NEXA_CURRENCIES.USD;
@@ -183,8 +183,10 @@
     },
 
     getDiscountPercent(price, originalPrice) {
-      if (!originalPrice || originalPrice <= price) return 0;
-      return Math.round(((originalPrice - price) / originalPrice) * 100);
+      const current = Number(price);
+      const original = Number(originalPrice);
+      if (!Number.isFinite(current) || !Number.isFinite(original) || current <= 0 || original <= current) return 0;
+      return Math.round(((original - current) / original) * 100);
     },
 
     // --- Wishlist ---
@@ -359,7 +361,7 @@
       const storeClasses = this.getStoreBadge(product.store);
       const imageMarkup = product.image
         ? '<img src="' + this.escapeHtml(product.image) + '" alt="' + this.escapeHtml(product.title) + '" loading="lazy" onerror="this.onerror=null;this.src=\'' + this.escapeHtml(fallback) + '\';" class="product-img w-full h-full object-cover" />'
-        : '<div class="w-full h-full flex flex-col items-center justify-center gap-3 bg-gradient-to-br from-rose-50 via-white to-orange-50 text-slate-500"><i class="fa-solid fa-shirt text-6xl text-rose-300"></i><span class="text-xs font-semibold">View photos on Amazon</span></div>';
+        : '<div class="w-full h-full flex flex-col items-center justify-center gap-3 bg-gradient-to-br from-rose-50 via-white to-orange-50 text-slate-500"><i class="fa-solid fa-shirt text-6xl text-rose-300"></i><span class="text-xs font-semibold">View product photos</span></div>';
       const ratingMarkup = Number(product.rating) > 0 && Number(product.reviewsCount) > 0
         ? '<div class="flex items-center gap-1"><i class="fa-solid fa-star text-amber-400"></i><span class="font-bold text-slate-800">' + Number(product.rating).toFixed(1) + '</span><span>(' + Number(product.reviewsCount).toLocaleString() + ')</span></div>'
         : '<span class="text-xs text-slate-500">Rating not verified</span>';
@@ -385,7 +387,7 @@
             </div>
             <a href="product-detail.html?id=${encodeURIComponent(product.id)}" class="font-display font-bold text-slate-900 text-base leading-snug line-clamp-2 hover:text-orange-600 transition mb-2">${this.escapeHtml(product.title)}</a>
             <p class="text-xs text-slate-500 line-clamp-2 mb-4">${this.escapeHtml(product.shortDesc || product.description || '')}</p>
-            <p class="text-[10px] text-amber-800 bg-amber-50 border border-amber-100 rounded-lg px-2 py-1.5 mb-2">Confirm current price, rating and availability with Amazon.</p>
+            <p class="text-[10px] text-amber-800 bg-amber-50 border border-amber-100 rounded-lg px-2 py-1.5 mb-2">Confirm current price, rating and availability with ${this.escapeHtml(product.store || 'the retailer')}.</p>
             <div class="mt-auto pt-3 border-t border-slate-100">
               <div class="flex items-baseline justify-between gap-2 mb-3">
                 <div class="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
