@@ -54,6 +54,7 @@
     <nav class="flex flex-wrap gap-2 border-b border-slate-200 pb-3">
       <button class="studio-tab tab-active btn border bg-white" data-tab="products"><i class="fa-solid fa-box mr-1"></i> Products</button>
       <button class="studio-tab btn border bg-white" data-tab="settings"><i class="fa-solid fa-sliders mr-1"></i> Global Settings</button>
+      <button class="studio-tab btn border bg-white" data-tab="messages"><i class="fa-solid fa-envelope mr-1"></i> Messages</button>
       <button class="studio-tab btn border bg-white" data-tab="export"><i class="fa-solid fa-download mr-1"></i> Export</button>
     </nav>
 
@@ -131,6 +132,17 @@
         <div><label class="block text-xs font-bold mb-1">Google AdSense Publisher ID</label><input id="adsense-id" class="field" placeholder="ca-pub-XXXXXXXXXXXXXXXX"></div>
       </div>
       <button id="save-settings" class="btn bg-slate-950 text-white">Save Settings</button>
+    </section>
+
+    <section id="panel-messages" class="hidden bg-white rounded-3xl border border-slate-200 p-6 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-xl font-extrabold">Contact Messages</h2>
+          <p class="text-sm text-slate-500 mt-1">Messages submitted through the public Contact form are stored here. Email notifications are not configured.</p>
+        </div>
+        <button id="reload-messages" type="button" class="btn border border-slate-300 hover:bg-slate-50"><i class="fa-solid fa-rotate mr-1"></i> Refresh</button>
+      </div>
+      <div id="messages-list" class="space-y-3"><p class="text-sm text-slate-500">Select Messages to load the inbox.</p></div>
     </section>
 
     <section id="panel-export" class="hidden bg-white rounded-3xl border border-slate-200 p-6 space-y-4">
@@ -509,11 +521,56 @@
     $('reload-products').addEventListener('click', loadProducts);
 
     function switchTab(tab) {
-      ['products','settings','export'].forEach(name => $('panel-' + name).classList.toggle('hidden', name !== tab));
+      ['products','settings','messages','export'].forEach(name => $('panel-' + name).classList.toggle('hidden', name !== tab));
       document.querySelectorAll('.studio-tab').forEach(b => b.classList.toggle('tab-active', b.dataset.tab === tab));
       if (tab === 'export') updateExportPreview();
+      if (tab === 'messages') loadMessages();
     }
     document.querySelectorAll('.studio-tab').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+    async function loadMessages() {
+      $('messages-list').innerHTML = '<p class="text-sm text-slate-500">Loading messages…</p>';
+      const { data, error } = await supabase
+        .from('contact_messages')
+        .select('id,name,email,inquiry_type,message,status,created_at')
+        .order('created_at', { ascending: false })
+        .limit(100);
+      if (error) {
+        $('messages-list').innerHTML = '<p class="text-sm text-rose-600">Could not load messages: ' + NexaApp.escapeHtml(error.message) + '</p>';
+        return;
+      }
+      if (!data?.length) {
+        $('messages-list').innerHTML = '<p class="text-sm text-slate-500 py-6">No contact messages have been received yet.</p>';
+        return;
+      }
+      $('messages-list').innerHTML = data.map(message => {
+        const canUpdate = ['owner','admin'].includes(currentRole);
+        const statusClass = message.status === 'new' ? 'bg-amber-100 text-amber-800' : message.status === 'read' ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600';
+        return `<article class="border border-slate-200 rounded-2xl p-4 space-y-3">
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <div><h3 class="font-bold text-slate-900">${NexaApp.escapeHtml(message.name)}</h3><a class="text-sm text-blue-700 hover:underline" href="mailto:${encodeURIComponent(message.email)}">${NexaApp.escapeHtml(message.email)}</a></div>
+            <span class="text-xs font-bold px-2.5 py-1 rounded-full ${statusClass}">${NexaApp.escapeHtml(message.status)}</span>
+          </div>
+          <div class="text-xs text-slate-500">${NexaApp.escapeHtml(message.inquiry_type)} · ${NexaApp.escapeHtml(new Date(message.created_at).toLocaleString())}</div>
+          <p class="text-sm text-slate-700 whitespace-pre-wrap break-words">${NexaApp.escapeHtml(message.message)}</p>
+          ${canUpdate && message.status === 'new' ? `<button type="button" data-message-read="${NexaApp.escapeHtml(message.id)}" class="btn border border-slate-300 hover:bg-slate-50 text-xs">Mark as read</button>` : ''}
+        </article>`;
+      }).join('');
+    }
+
+    $('reload-messages').addEventListener('click', loadMessages);
+    $('messages-list').addEventListener('click', async (event) => {
+      const button = event.target.closest('[data-message-read]');
+      if (!button || !['owner','admin'].includes(currentRole)) return;
+      button.disabled = true;
+      const { error } = await supabase.from('contact_messages').update({ status: 'read' }).eq('id', button.dataset.messageRead);
+      if (error) {
+        notice('Could not update message status: ' + error.message, 'error');
+        button.disabled = false;
+        return;
+      }
+      await loadMessages();
+    });
 
     async function loadSettings() {
       const { data, error } = await supabase.from('site_settings').select('setting_key,setting_value');
