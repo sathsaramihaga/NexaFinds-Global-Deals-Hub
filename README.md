@@ -30,7 +30,7 @@ No Node.js build process is required for the static website.
 ## Important limitations before launch
 - Product prices, ratings, coupons and availability are not automatically synchronized with retailer catalogues yet. Confirm details at the retailer before publishing and purchasing.
 - Amazon Creators API and other retailer product APIs require separate approval and credentials.
-- The Contact form still needs a working message-delivery service.
+- Contact form submissions are stored securely and can be reviewed in Owner Studio under Messages. Email notifications are not configured yet.
 - Social profile links should be added only after the official account URLs are available.
 - Browser-based end-to-end testing is required before deploying the `pre-launch-fixes` branch to `main`.
 
