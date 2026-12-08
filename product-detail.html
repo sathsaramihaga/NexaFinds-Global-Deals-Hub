@@ -146,8 +146,8 @@
             <!-- Right Column: Multi-Store Comparison + Sidebar Ad -->
             <div class="lg:col-span-3 space-y-6">
               <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
-                <h3 class="font-display font-bold text-base text-slate-900 mb-1">Compare Global Stores</h3>
-                <p class="text-xs text-slate-500 mb-4">Choose the best shipping option for your country.</p>
+                <h3 class="font-display font-bold text-base text-slate-900 mb-1">Retailer Options</h3>
+                <p class="text-xs text-slate-500 mb-4">Review the listed retailer option and confirm delivery availability, shipping cost and final price at checkout.</p>
                 <div class="space-y-3">
                   ${offers.map((o) => `
                     <a href="${NexaApp.escapeHtml(NexaApp.buildAffiliateUrl(o.url))}" target="_blank" rel="noopener sponsored" onclick="NexaApp.trackAffiliateClick('${NexaApp.escapeHtml(product.id)}', '${NexaApp.escapeHtml(o.store)}')" class="block p-3 rounded-xl border border-slate-200 hover:border-orange-400 hover:bg-orange-50/40 transition">
@@ -156,7 +156,7 @@
                         <span class="font-extrabold text-sm text-orange-600">${NexaApp.formatPrice(o.priceUSD)}</span>
                       </div>
                       <div class="flex items-center justify-between text-[11px] text-slate-500">
-                        <span>${NexaApp.escapeHtml(o.note || 'Global Shipping')}</span>
+                        <span>${NexaApp.escapeHtml(o.note || 'Check delivery details')}</span>
                         <span class="font-bold text-slate-800">Go ↗</span>
                       </div>
                     </a>
