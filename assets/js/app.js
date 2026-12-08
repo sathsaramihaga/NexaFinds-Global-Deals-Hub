@@ -21,7 +21,7 @@
   const NexaApp = {
     // --- Settings & Affiliate Tag Helper ---
     getSettings() {
-      const defaults = window.NEXA_SETTINGS || { amazonTag: '', siteName: 'NexaFinds Global' };
+      const defaults = window.NEXA_SETTINGS || { amazonTag: 'nexafindsglob-20', siteName: 'NexaFinds Global' };
       let saved = {};
       try {
         saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.SETTINGS) || '{}') || {};
