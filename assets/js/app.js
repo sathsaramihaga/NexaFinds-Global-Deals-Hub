@@ -990,7 +990,8 @@
       window.NEXA_CLOUD_ERROR = 'The Supabase client library could not be loaded.';
       window.dispatchEvent(new CustomEvent('nexa:productsUpdated'));
     };
-    document.head.appendChild(script);
+    if (window.supabase?.createClient) script.onload();
+    else document.head.appendChild(script);
   })();
 
 })();
