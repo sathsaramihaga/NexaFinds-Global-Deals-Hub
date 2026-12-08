@@ -98,6 +98,9 @@
               <span class="text-[11px] text-slate-500">JPG, PNG or WebP · up to 5 MB</span>
             </div>
             <p id="image-upload-status" class="text-xs text-slate-500 mt-1" role="status">Upload an image to Supabase Storage or paste an image URL.</p>
+            <div id="p-image-preview-wrap" class="hidden mt-3">
+              <img id="p-image-preview" class="w-32 h-32 rounded-xl border border-slate-200 bg-slate-50 object-contain" alt="Product image preview">
+            </div>
           </div>
           <div><label class="block text-xs font-bold mb-1">Short description</label><textarea id="p-short" class="field" rows="2"></textarea></div>
           <div><label class="block text-xs font-bold mb-1">Full description</label><textarea id="p-description" class="field" rows="3"></textarea></div>
@@ -164,6 +167,39 @@
     };
     const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     const slugId = () => 'nx-' + (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36));
+    function showImagePreview(url, statusText) {
+      const wrap = $('p-image-preview-wrap');
+      const preview = $('p-image-preview');
+      if (!url) {
+        preview.removeAttribute('src');
+        wrap.classList.add('hidden');
+        return;
+      }
+      preview.onload = () => {
+        wrap.classList.remove('hidden');
+        if (statusText) $('image-upload-status').textContent = statusText;
+      };
+      preview.onerror = () => {
+        preview.removeAttribute('src');
+        wrap.classList.add('hidden');
+        $('image-upload-status').textContent = 'Image URL could not be loaded. Check that the link is public and points directly to an image.';
+      };
+      preview.src = url;
+    }
+
+    $('p-image').addEventListener('change', () => {
+      const value = $('p-image').value.trim();
+      if (!value) { showImagePreview(''); return; }
+      try {
+        const parsed = new URL(value);
+        if (!['http:', 'https:'].includes(parsed.protocol)) throw new Error('Invalid protocol');
+        showImagePreview(parsed.href, 'Image URL preview loaded.');
+      } catch (_) {
+        $('image-upload-status').textContent = 'Enter a valid HTTP or HTTPS image URL.';
+        showImagePreview('');
+      }
+    });
+
     $('p-image-file').addEventListener('change', async (event) => {
       const file = event.target.files?.[0];
       if (!file) return;
@@ -183,21 +219,27 @@
         event.target.value = '';
         return;
       }
+      const uploadInput = event.target;
+      uploadInput.disabled = true;
       const safeName = file.name.toLowerCase().replace(/[^a-z0-9._-]+/g, '-').replace(/-+/g, '-').slice(-100) || 'product-image';
       const objectPath = 'products/' + currentUser.id + '/' + Date.now() + '-' + safeName;
       $('image-upload-status').textContent = 'Uploading image…';
-      const { error } = await supabase.storage.from('product-images').upload(objectPath, file, {
-        contentType: file.type,
-        cacheControl: '3600',
-        upsert: false
-      });
-      if (error) {
-        $('image-upload-status').textContent = 'Image upload failed: ' + error.message;
-        return;
+      try {
+        const { error } = await supabase.storage.from('product-images').upload(objectPath, file, {
+          contentType: file.type,
+          cacheControl: '3600',
+          upsert: false
+        });
+        if (error) throw error;
+        const { data } = supabase.storage.from('product-images').getPublicUrl(objectPath);
+        if (!data?.publicUrl) throw new Error('Storage did not return a public image URL.');
+        $('p-image').value = data.publicUrl;
+        showImagePreview(data.publicUrl, 'Image uploaded and preview loaded. Save the product to publish this image.');
+      } catch (error) {
+        $('image-upload-status').textContent = 'Image upload failed: ' + (error?.message || 'Unknown error');
+      } finally {
+        uploadInput.disabled = false;
       }
-      const { data } = supabase.storage.from('product-images').getPublicUrl(objectPath);
-      $('p-image').value = data.publicUrl;
-      $('image-upload-status').textContent = 'Image uploaded. Its public URL has been added to the product form.';
     });
 
 
@@ -334,6 +376,9 @@
       $('p-reviews').value = '';
       $('p-sizes').value = '';
       $('p-colors').value = '';
+      $('p-image-file').value = '';
+      $('image-upload-status').textContent = 'Upload an image to Supabase Storage or paste an image URL.';
+      showImagePreview('');
       $('p-active').checked = true;
       $('form-title').textContent = 'Add Product';
       $('save-product').textContent = 'Save Product';
@@ -358,6 +403,9 @@
       $('p-badge').value = p.badge || '';
       $('p-coupon').value = p.couponCode || '';
       $('p-image').value = p.image || '';
+      $('p-image-file').value = '';
+      if (p.image) showImagePreview(p.image, 'Saved product image preview.');
+      else { showImagePreview(''); $('image-upload-status').textContent = 'No product image saved. Upload one or paste a direct image URL.'; }
       $('p-short').value = p.shortDesc || '';
       $('p-description').value = p.description || '';
       $('p-features').value = (p.features || []).join('\n');
