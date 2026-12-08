@@ -201,7 +201,7 @@
 
       function renderHeroSpotlight() {
         const products = NexaApp.getProducts();
-        const top = products[0];
+        const top = products.find((product) => product.featured) || products[0];
         const host = document.getElementById('hero-spotlight-card');
         if (!host) return;
         if (!window.NEXA_CLOUD_PRODUCTS_READY) {
