@@ -536,7 +536,10 @@
       };
       $('save-product').disabled = true;
       $('save-product').textContent = 'Saving…';
-      const { data, error } = await supabase.from('products').upsert(toDatabase(p), { onConflict: 'id' }).select().single();
+      const productPayload = toDatabase(p);
+      // Keep live affiliate click totals from being overwritten by a stale edit form.
+      if (editId) delete productPayload.clicks;
+      const { data, error } = await supabase.from('products').upsert(productPayload, { onConflict: 'id' }).select().single();
       $('save-product').disabled = false;
       $('save-product').textContent = editId ? 'Update Product' : 'Save Product';
       if (error) { notice('Save failed: ' + error.message, 'error'); return; }
