@@ -908,7 +908,13 @@
             affiliateUrl: row.affiliate_url || '', shortDesc: row.short_desc || '', description: row.description || '',
             features: storedFeatures.filter((v) => !String(v).startsWith('__NEXA_SIZE__:') && !String(v).startsWith('__NEXA_COLOR__:')),
             sizes, colors, clicks: Number(row.clicks || 0), featured: !!row.featured, flashDeal: !!row.flash_deal,
-            isActive: row.is_active !== false
+            isActive: row.is_active !== false,
+            extraOffers: Array.isArray(row.extra_offers) ? row.extra_offers.map((offer) => ({
+              store: String(offer.store || ''),
+              priceUSD: offer.priceUSD == null ? null : Number(offer.priceUSD),
+              url: String(offer.url || ''),
+              note: String(offer.note || '')
+            })) : []
           };
         });
         // Load shared site configuration from the same cloud database.
