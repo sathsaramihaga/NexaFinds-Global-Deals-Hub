@@ -85,23 +85,28 @@
           const count = products.filter((p) => p.category === c.id).length;
           const fallback = c.fallbackImage || 'assets/images/hero-banner.jpg';
           return `
-            <a href="${NexaApp.escapeHtml(c.pageUrl || ('categories/' + c.id + '.html'))}" class="group bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-xs hover:shadow-xl transition flex flex-col">
-              <div class="relative h-56 bg-slate-100 overflow-hidden">
-                <img src="${NexaApp.escapeHtml(c.image)}" onerror="this.onerror=null;this.src='${NexaApp.escapeHtml(fallback)}';" alt="${NexaApp.escapeHtml(c.name)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
-                <div class="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-transparent to-transparent"></div>
-                <div class="absolute bottom-4 left-4 right-4 flex items-center justify-between text-white">
-                  <span class="inline-flex items-center gap-2 font-display font-bold text-lg">
-                    <i class="fa-solid ${NexaApp.escapeHtml(c.icon)} text-amber-400"></i>
-                    ${NexaApp.escapeHtml(c.name)}
-                  </span>
-                  <span class="px-2.5 py-1 rounded-full bg-white/20 backdrop-blur text-xs font-bold">Shopping Guide</span>
+            <div class="group bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-xs hover:shadow-xl transition flex flex-col">
+              <a href="${NexaApp.escapeHtml(c.pageUrl || ('categories/' + c.id + '.html'))}" class="block">
+                <div class="relative h-56 bg-slate-100 overflow-hidden">
+                  <img src="${NexaApp.escapeHtml(c.image)}" onerror="this.onerror=null;this.src='${NexaApp.escapeHtml(fallback)}';" alt="${NexaApp.escapeHtml(c.name)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
+                  <div class="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-transparent to-transparent"></div>
+                  <div class="absolute bottom-4 left-4 right-4 flex items-center justify-between text-white">
+                    <span class="inline-flex items-center gap-2 font-display font-bold text-lg">
+                      <i class="fa-solid ${NexaApp.escapeHtml(c.icon)} text-amber-400"></i>
+                      ${NexaApp.escapeHtml(c.name)}
+                    </span>
+                    <span class="px-2.5 py-1 rounded-full bg-white/20 backdrop-blur text-xs font-bold">Shopping Guide</span>
+                  </div>
+                </div>
+              </a>
+              <div class="p-5 flex flex-wrap items-center justify-between gap-3">
+                <span class="text-sm text-slate-600">${NexaApp.escapeHtml(c.countLabel)}</span>
+                <div class="flex items-center gap-3">
+                  <a href="${NexaApp.escapeHtml(c.pageUrl || ('categories/' + c.id + '.html'))}" class="text-sm font-bold text-orange-600 hover:underline">View Guide</a>
+                  ${c.amazonSearchUrl ? `<a href="${NexaApp.escapeHtml(NexaApp.buildAffiliateUrl(c.amazonSearchUrl))}" target="_blank" rel="noopener noreferrer sponsored" class="text-sm font-bold text-slate-800 hover:text-orange-600">Shop Amazon ↗</a>` : ''}
                 </div>
               </div>
-              <div class="p-5 flex items-center justify-between">
-                <span class="text-sm text-slate-600">${NexaApp.escapeHtml(c.countLabel)}</span>
-                <span class="text-sm font-bold text-orange-600 group-hover:translate-x-1 transition">View Guide →</span>
-              </div>
-            </a>
+            </div>
           `;
         })
         .join('');
