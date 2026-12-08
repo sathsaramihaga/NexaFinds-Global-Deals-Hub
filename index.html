@@ -271,8 +271,16 @@
         const grid = document.getElementById('home-products-grid');
         if (!grid) return;
 
+        if (!window.NEXA_CLOUD_PRODUCTS_READY) {
+          grid.innerHTML = '<div class="col-span-full text-center py-12 bg-white rounded-2xl border border-slate-200 text-slate-500">Loading the product catalogue…</div>';
+          return;
+        }
+        if (window.NEXA_CLOUD_ERROR) {
+          grid.innerHTML = '<div class="col-span-full text-center py-12 bg-white rounded-2xl border border-rose-200 text-slate-600">The product catalogue is temporarily unavailable. Please try again shortly.</div>';
+          return;
+        }
         if (filtered.length === 0) {
-          grid.innerHTML = `<div class="col-span-full text-center py-12 bg-white rounded-2xl border border-slate-200 text-slate-500">No products found for this store yet. Add some in Owner Studio!</div>`;
+          grid.innerHTML = `<div class="col-span-full text-center py-12 bg-white rounded-2xl border border-slate-200 text-slate-500">No products found for this store yet.</div>`;
           return;
         }
 
