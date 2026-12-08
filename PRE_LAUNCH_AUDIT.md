@@ -29,6 +29,7 @@ The audit fixes are staged on `pre-launch-fixes`. They have **not** been merged 
 - Fixed extra-offer JSON mapping so editing a product does not silently discard extra offers.
 - Fixed JSONB settings double-encoding in Owner Studio.
 - Added shared affiliate click totals to the Owner Studio product list.
+- Preserved live click totals when a product is edited, and kept click events from changing the product content-update timestamp.
 
 ### Affiliate click tracking
 - Added `affiliate_click_events` with RLS enabled.
