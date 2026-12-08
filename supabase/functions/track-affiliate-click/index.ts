@@ -1,4 +1,4 @@
-import { createClient } from "npm:@supabase/supabase-js@2";
+import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 
 const PROJECT_URL = "https://olvxgccgrvimvxalgkpk.supabase.co";
 const PUBLISHABLE_KEY = "sb_publishable_X8P6EoDqyPwKJVwhJ63RUQ_TUHDcUZU";
