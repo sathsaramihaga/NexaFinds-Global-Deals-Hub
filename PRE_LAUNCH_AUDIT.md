@@ -72,6 +72,7 @@ The audit fixes are staged on `pre-launch-fixes`. They have **not** been merged 
 - Anonymous role cannot execute the click-counter function.
 - Owner Studio role policies control access to contact messages.
 - Supabase security/performance/health checks completed.
+- Recent Supabase API logs show successful HTTP 200 reads for products, categories, currencies, ads and site settings; no 4xx/5xx Edge API requests were present in the inspected log window. This does not replace browser form and click testing.
 - Remaining security warning: **Leaked Password Protection is disabled** in Supabase Auth.
 - Some indexes are currently reported unused because the site has little/no traffic yet; review after real usage rather than removing them prematurely.
 
