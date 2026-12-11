@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Search product listings on Amazon, eBay, AliExpress and Walmart from NexaFinds Global Deals Hub." />
+  <meta name="robots" content="noindex,follow" />
+  <link rel="canonical" href="https://sathsaramihaga.github.io/NexaFinds-Global-Deals-Hub/marketplace-search.html" />
+  <title>Marketplace Search | NexaFinds Global Deals Hub</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body class="bg-slate-50 text-slate-900 antialiased">
+  <div id="nexa-header"></div>
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
+    <section class="bg-white rounded-3xl border border-slate-200 shadow-sm p-5 sm:p-8">
+      <p class="text-xs font-bold uppercase tracking-widest text-orange-600">Global Marketplace Search</p>
+      <h1 class="font-display font-extrabold text-2xl sm:text-3xl mt-2">Search results for <span id="search-query" class="text-orange-600"></span></h1>
+      <p class="text-sm text-slate-600 mt-3">Choose a marketplace below. Your search will open on that retailer's own website, where its current listings, prices and availability are shown.</p>
+      <form id="marketplace-search-form" class="flex flex-col sm:flex-row gap-2 mt-6">
+        <label class="sr-only" for="marketplace-query">Product name</label>
+        <input id="marketplace-query" type="search" maxlength="180" required placeholder="Enter a product name..." class="flex-1 min-w-0 px-4 py-3 rounded-xl border border-slate-300 focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 outline-none" />
+        <button type="submit" class="px-6 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold"><i class="fa-solid fa-magnifying-glass mr-2"></i>Search</button>
+      </form>
+    </section>
+
+    <section class="mt-8">
+      <div class="flex items-end justify-between gap-3 mb-4">
+        <div><h2 class="font-display font-extrabold text-xl sm:text-2xl">Choose a retailer</h2><p class="text-sm text-slate-500 mt-1">Marketplace listings open in a new tab.</p></div>
+        <a id="local-catalogue-link" href="products.html" class="text-sm font-bold text-orange-700 hover:underline">Search our catalogue</a>
+      </div>
+      <div class="grid sm:grid-cols-2 gap-4">
+        <article class="bg-white rounded-2xl border border-slate-200 p-5 flex flex-col">
+          <div class="flex items-center gap-3"><span class="w-11 h-11 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-xl"><i class="fa-brands fa-amazon"></i></span><div><h3 class="font-bold text-lg">Amazon</h3><p class="text-xs text-slate-500">Amazon.com product search</p></div></div>
+          <p class="text-sm text-slate-600 mt-4 flex-1">Search current Amazon listings. This link includes the site's configured Amazon Associates tracking tag.</p>
+          <a id="amazon-search-link" href="#" target="_blank" rel="noopener noreferrer sponsored" class="mt-5 inline-flex justify-center items-center gap-2 rounded-xl bg-amber-400 hover:bg-amber-300 px-4 py-3 font-bold text-slate-950">Search Amazon <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i></a>
+        </article>
+        <article class="bg-white rounded-2xl border border-slate-200 p-5 flex flex-col">
+          <div class="flex items-center gap-3"><span class="w-11 h-11 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center text-xl"><i class="fa-brands fa-ebay"></i></span><div><h3 class="font-bold text-lg">eBay</h3><p class="text-xs text-slate-500">eBay.com product search</p></div></div>
+          <p class="text-sm text-slate-600 mt-4 flex-1">Search current eBay listings. Affiliate tracking will be added after the site's eBay Partner Network details are available.</p>
+          <a id="ebay-search-link" href="#" target="_blank" rel="noopener noreferrer" class="mt-5 inline-flex justify-center items-center gap-2 rounded-xl bg-blue-700 hover:bg-blue-800 px-4 py-3 font-bold text-white">Search eBay <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i></a>
+        </article>
+        <article class="bg-white rounded-2xl border border-slate-200 p-5 flex flex-col">
+          <div class="flex items-center gap-3"><span class="w-11 h-11 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center text-xl"><i class="fa-solid fa-bag-shopping"></i></span><div><h3 class="font-bold text-lg">AliExpress</h3><p class="text-xs text-slate-500">AliExpress product search</p></div></div>
+          <p class="text-sm text-slate-600 mt-4 flex-1">Search current AliExpress listings. Affiliate tracking will be added after the site's approved Portals tracking details are available.</p>
+          <a id="aliexpress-search-link" href="#" target="_blank" rel="noopener noreferrer" class="mt-5 inline-flex justify-center items-center gap-2 rounded-xl bg-rose-600 hover:bg-rose-700 px-4 py-3 font-bold text-white">Search AliExpress <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i></a>
+        </article>
+        <article class="bg-white rounded-2xl border border-slate-200 p-5 flex flex-col">
+          <div class="flex items-center gap-3"><span class="w-11 h-11 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center text-xl"><i class="fa-solid fa-store"></i></span><div><h3 class="font-bold text-lg">Walmart</h3><p class="text-xs text-slate-500">Walmart.com product search</p></div></div>
+          <p class="text-sm text-slate-600 mt-4 flex-1">Search current Walmart listings. Affiliate tracking will be added after the site's approved Walmart affiliate details are available.</p>
+          <a id="walmart-search-link" href="#" target="_blank" rel="noopener noreferrer" class="mt-5 inline-flex justify-center items-center gap-2 rounded-xl bg-sky-700 hover:bg-sky-800 px-4 py-3 font-bold text-white">Search Walmart <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i></a>
+        </article>
+      </div>
+      <p class="text-xs text-slate-500 mt-5 bg-slate-100 rounded-xl p-4">NexaFinds does not display live retailer inventory on this page. Search results, final prices, shipping costs and availability are provided by each retailer and may vary by destination.</p>
+    </section>
+  </main>
+  <div id="nexa-footer"></div>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      NexaApp.renderShell('marketplace-search');
+      const params = new URLSearchParams(window.location.search);
+      const queryInput = document.getElementById('marketplace-query');
+      const queryHeading = document.getElementById('search-query');
+      const localLink = document.getElementById('local-catalogue-link');
+      const safeText = (value) => String(value || '').trim().slice(0, 180);
+      function updateSearch(query) {
+        const q = safeText(query);
+        queryInput.value = q;
+        queryHeading.textContent = q ? '"' + q + '"' : 'a product';
+        localLink.href = q ? 'products.html?q=' + encodeURIComponent(q) : 'products.html';
+        const amazonTag = String(NexaApp.getSettings().amazonTag || 'nexafindsglob-20').trim();
+        const amazonUrl = new URL('https://www.amazon.com/s');
+        amazonUrl.searchParams.set('k', q);
+        if (amazonTag) amazonUrl.searchParams.set('tag', amazonTag);
+        const ebayUrl = new URL('https://www.ebay.com/sch/i.html');
+        ebayUrl.searchParams.set('_nkw', q);
+        const aliUrl = new URL('https://www.aliexpress.com/w/wholesale.html');
+        aliUrl.searchParams.set('SearchText', q);
+        const walmartUrl = new URL('https://www.walmart.com/search');
+        walmartUrl.searchParams.set('q', q);
+        document.getElementById('amazon-search-link').href = amazonUrl.toString();
+        document.getElementById('ebay-search-link').href = ebayUrl.toString();
+        document.getElementById('aliexpress-search-link').href = aliUrl.toString();
+        document.getElementById('walmart-search-link').href = walmartUrl.toString();
+      }
+      document.getElementById('marketplace-search-form').addEventListener('submit', (event) => {
+        event.preventDefault();
+        const q = safeText(queryInput.value);
+        if (!q) return;
+        const next = new URL(window.location.href);
+        next.searchParams.set('q', q);
+        window.location.href = next.toString();
+      });
+      updateSearch(params.get('q') || '');
+      window.addEventListener('nexa:configUpdated', () => updateSearch(queryInput.value));
+    });
+  </script>
+</body>
+</html>

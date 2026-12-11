@@ -54,6 +54,7 @@
     <nav class="flex flex-wrap gap-2 border-b border-slate-200 pb-3">
       <button class="studio-tab tab-active btn border bg-white" data-tab="products"><i class="fa-solid fa-box mr-1"></i> Products</button>
       <button class="studio-tab btn border bg-white" data-tab="settings"><i class="fa-solid fa-sliders mr-1"></i> Global Settings</button>
+      <button class="studio-tab btn border bg-white" data-tab="messages"><i class="fa-solid fa-envelope mr-1"></i> Messages</button>
       <button class="studio-tab btn border bg-white" data-tab="export"><i class="fa-solid fa-download mr-1"></i> Export</button>
     </nav>
 
@@ -81,6 +82,11 @@
             <div><label class="block text-xs font-bold mb-1">Clothing sizes</label><input id="p-sizes" class="field" placeholder="S, M, L, XL, 2XL"></div>
             <div><label class="block text-xs font-bold mb-1">Available colors</label><input id="p-colors" class="field" placeholder="Black, White, Blue"></div>
           </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">Additional Store Offers (JSON)</label>
+            <textarea id="p-extra-offers" class="field font-mono text-xs" rows="4" placeholder='[{"store":"eBay","priceUSD":14.99,"url":"https://www.ebay.com/...","note":"Shipping available"}]'></textarea>
+            <p class="text-[11px] text-slate-500 mt-1">Optional. Enter a JSON array. Leave as [] when there are no other store offers.</p>
+          </div>
           <div class="grid grid-cols-2 gap-3">
             <div><label class="block text-xs font-bold mb-1">Badge</label><input id="p-badge" class="field" placeholder="Hot Deal"></div>
             <div><label class="block text-xs font-bold mb-1">Coupon code</label><input id="p-coupon" class="field" placeholder="SAVE20"></div>
@@ -93,6 +99,9 @@
               <span class="text-[11px] text-slate-500">JPG, PNG or WebP · up to 5 MB</span>
             </div>
             <p id="image-upload-status" class="text-xs text-slate-500 mt-1" role="status">Upload an image to Supabase Storage or paste an image URL.</p>
+            <div id="p-image-preview-wrap" class="hidden mt-3">
+              <img id="p-image-preview" class="w-32 h-32 rounded-xl border border-slate-200 bg-slate-50 object-contain" alt="Product image preview">
+            </div>
           </div>
           <div><label class="block text-xs font-bold mb-1">Short description</label><textarea id="p-short" class="field" rows="2"></textarea></div>
           <div><label class="block text-xs font-bold mb-1">Full description</label><textarea id="p-description" class="field" rows="3"></textarea></div>
@@ -125,6 +134,17 @@
       <button id="save-settings" class="btn bg-slate-950 text-white">Save Settings</button>
     </section>
 
+    <section id="panel-messages" class="hidden bg-white rounded-3xl border border-slate-200 p-6 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-xl font-extrabold">Contact Messages</h2>
+          <p class="text-sm text-slate-500 mt-1">Messages submitted through the public Contact form are stored here. Email notifications are not configured.</p>
+        </div>
+        <button id="reload-messages" type="button" class="btn border border-slate-300 hover:bg-slate-50"><i class="fa-solid fa-rotate mr-1"></i> Refresh</button>
+      </div>
+      <div id="messages-list" class="space-y-3"><p class="text-sm text-slate-500">Select Messages to load the inbox.</p></div>
+    </section>
+
     <section id="panel-export" class="hidden bg-white rounded-3xl border border-slate-200 p-6 space-y-4">
       <h2 class="text-xl font-extrabold">Export Database Products</h2>
       <p class="text-sm text-slate-500">Download a data.js file containing the current database products, categories, and browser settings.</p>
@@ -137,7 +157,7 @@
 
   <script src="assets/js/data.js"></script>
   <script src="assets/js/app.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0"></script>
   <script>
   (() => {
     'use strict';
@@ -159,6 +179,39 @@
     };
     const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     const slugId = () => 'nx-' + (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36));
+    function showImagePreview(url, statusText) {
+      const wrap = $('p-image-preview-wrap');
+      const preview = $('p-image-preview');
+      if (!url) {
+        preview.removeAttribute('src');
+        wrap.classList.add('hidden');
+        return;
+      }
+      preview.onload = () => {
+        wrap.classList.remove('hidden');
+        if (statusText) $('image-upload-status').textContent = statusText;
+      };
+      preview.onerror = () => {
+        preview.removeAttribute('src');
+        wrap.classList.add('hidden');
+        $('image-upload-status').textContent = 'Image URL could not be loaded. Check that the link is public and points directly to an image.';
+      };
+      preview.src = url;
+    }
+
+    $('p-image').addEventListener('change', () => {
+      const value = $('p-image').value.trim();
+      if (!value) { showImagePreview(''); return; }
+      try {
+        const parsed = new URL(value);
+        if (!['http:', 'https:'].includes(parsed.protocol)) throw new Error('Invalid protocol');
+        showImagePreview(parsed.href, 'Image URL preview loaded.');
+      } catch (_) {
+        $('image-upload-status').textContent = 'Enter a valid HTTP or HTTPS image URL.';
+        showImagePreview('');
+      }
+    });
+
     $('p-image-file').addEventListener('change', async (event) => {
       const file = event.target.files?.[0];
       if (!file) return;
@@ -178,21 +231,27 @@
         event.target.value = '';
         return;
       }
+      const uploadInput = event.target;
+      uploadInput.disabled = true;
       const safeName = file.name.toLowerCase().replace(/[^a-z0-9._-]+/g, '-').replace(/-+/g, '-').slice(-100) || 'product-image';
       const objectPath = 'products/' + currentUser.id + '/' + Date.now() + '-' + safeName;
       $('image-upload-status').textContent = 'Uploading image…';
-      const { error } = await supabase.storage.from('product-images').upload(objectPath, file, {
-        contentType: file.type,
-        cacheControl: '3600',
-        upsert: false
-      });
-      if (error) {
-        $('image-upload-status').textContent = 'Image upload failed: ' + error.message;
-        return;
+      try {
+        const { error } = await supabase.storage.from('product-images').upload(objectPath, file, {
+          contentType: file.type,
+          cacheControl: '3600',
+          upsert: false
+        });
+        if (error) throw error;
+        const { data } = supabase.storage.from('product-images').getPublicUrl(objectPath);
+        if (!data?.publicUrl) throw new Error('Storage did not return a public image URL.');
+        $('p-image').value = data.publicUrl;
+        showImagePreview(data.publicUrl, 'Image uploaded and preview loaded. Save the product to publish this image.');
+      } catch (error) {
+        $('image-upload-status').textContent = 'Image upload failed: ' + (error?.message || 'Unknown error');
+      } finally {
+        uploadInput.disabled = false;
       }
-      const { data } = supabase.storage.from('product-images').getPublicUrl(objectPath);
-      $('p-image').value = data.publicUrl;
-      $('image-upload-status').textContent = 'Image uploaded. Its public URL has been added to the product form.';
     });
 
 
@@ -270,7 +329,8 @@
         sizes: Array.isArray(row.features) ? row.features.filter(v => String(v).startsWith('__NEXA_SIZE__:')).flatMap(v => String(v).slice(14).split(',')).map(v => v.trim()).filter(Boolean) : [],
         colors: Array.isArray(row.features) ? row.features.filter(v => String(v).startsWith('__NEXA_COLOR__:')).flatMap(v => String(v).slice(15).split(',')).map(v => v.trim()).filter(Boolean) : [],
         clicks: Number(row.clicks || 0), featured: !!row.featured, flashDeal: !!row.flash_deal,
-        isActive: row.is_active !== false, createdAt: row.created_at
+        isActive: row.is_active !== false, createdAt: row.created_at,
+        extraOffers: Array.isArray(row.extra_offers) ? row.extra_offers : []
       };
     }
 
@@ -283,7 +343,8 @@
         affiliate_url: p.affiliateUrl || null, short_desc: p.shortDesc || null,
         description: p.description || null, features: [...(p.features || []), ...(p.sizes?.length ? ['__NEXA_SIZE__:' + p.sizes.join(',')] : []), ...(p.colors?.length ? ['__NEXA_COLOR__:' + p.colors.join(',')] : [])],
         clicks: p.clicks || 0, featured: !!p.featured, flash_deal: !!p.flashDeal,
-        is_active: p.isActive !== false, updated_at: new Date().toISOString()
+        is_active: p.isActive !== false, extra_offers: Array.isArray(p.extraOffers) ? p.extraOffers : [],
+        updated_at: new Date().toISOString()
       };
     }
 
@@ -312,7 +373,7 @@
             </div>
             <div class="font-bold text-sm truncate">${escapeHtml(p.title)}</div>
             <div class="text-xs text-slate-500">${escapeHtml(categoryLabel(p.category))} • ${p.priceUSD == null ? 'Price not set' : '$' + p.priceUSD.toFixed(2)}</div>
-          </div>
+            <div class="text-[11px] text-slate-500 mt-1">Affiliate clicks: ${Number(p.clicks || 0).toLocaleString()}</div>
           <div class="flex gap-1 shrink-0">
             <button type="button" class="btn bg-amber-100 text-amber-900 px-3" data-edit="${escapeHtml(p.id)}" title="Edit"><i class="fa-solid fa-pen"></i></button>
             <button type="button" class="btn bg-rose-50 text-rose-700 px-3" data-delete="${escapeHtml(p.id)}" title="Delete" ${currentRole === 'editor' ? 'disabled' : ''}><i class="fa-solid fa-trash"></i></button>
@@ -327,6 +388,9 @@
       $('p-reviews').value = '';
       $('p-sizes').value = '';
       $('p-colors').value = '';
+      $('p-image-file').value = '';
+      $('image-upload-status').textContent = 'Upload an image to Supabase Storage or paste an image URL.';
+      showImagePreview('');
       $('p-active').checked = true;
       $('form-title').textContent = 'Add Product';
       $('save-product').textContent = 'Save Product';
@@ -347,9 +411,13 @@
       $('p-reviews').value = p.reviewsCount || '';
       $('p-sizes').value = (p.sizes || []).join(', ');
       $('p-colors').value = (p.colors || []).join(', ');
+      $('p-extra-offers').value = JSON.stringify(p.extraOffers || [], null, 2);
       $('p-badge').value = p.badge || '';
       $('p-coupon').value = p.couponCode || '';
       $('p-image').value = p.image || '';
+      $('p-image-file').value = '';
+      if (p.image) showImagePreview(p.image, 'Saved product image preview.');
+      else { showImagePreview(''); $('image-upload-status').textContent = 'No product image saved. Upload one or paste a direct image URL.'; }
       $('p-short').value = p.shortDesc || '';
       $('p-description').value = p.description || '';
       $('p-features').value = (p.features || []).join('\n');
@@ -382,32 +450,96 @@
       const editId = $('edit-id').value.trim();
       const priceRaw = $('p-price').value;
       const originalRaw = $('p-original').value;
+      const affiliateUrl = $('p-url').value.trim();
+      let parsedAffiliateUrl;
+      try {
+        parsedAffiliateUrl = new URL(affiliateUrl);
+        if (!['http:', 'https:'].includes(parsedAffiliateUrl.protocol)) throw new Error('Affiliate URL must use HTTP or HTTPS.');
+      } catch (_) {
+        notice('Enter a valid HTTP or HTTPS affiliate URL.', 'error');
+        return;
+      }
+      const priceUSD = priceRaw === '' ? null : Number(priceRaw);
+      const originalPriceUSD = originalRaw === '' ? null : Number(originalRaw);
+      const ratingRaw = $('p-rating').value;
+      const rating = ratingRaw === '' ? null : Number(ratingRaw);
+      const reviewsCount = $('p-reviews').value === '' ? 0 : Number($('p-reviews').value);
+      if (priceUSD !== null && (!Number.isFinite(priceUSD) || priceUSD <= 0)) {
+        notice('Price must be greater than zero, or left blank.', 'error');
+        return;
+      }
+      if (originalPriceUSD !== null && (!Number.isFinite(originalPriceUSD) || originalPriceUSD <= 0)) {
+        notice('Original price must be greater than zero, or left blank.', 'error');
+        return;
+      }
+      if (rating !== null && (!Number.isFinite(rating) || rating < 0 || rating > 5)) {
+        notice('Rating must be between 0 and 5.', 'error');
+        return;
+      }
+      if (!Number.isInteger(reviewsCount) || reviewsCount < 0) {
+        notice('Review count must be a whole number of zero or more.', 'error');
+        return;
+      }
+      let extraOffers;
+      try {
+        const rawOffers = $('p-extra-offers').value.trim();
+        const parsedOffers = rawOffers ? JSON.parse(rawOffers) : [];
+        if (!Array.isArray(parsedOffers)) throw new Error('Offers must be a JSON array.');
+        extraOffers = parsedOffers.map((offer, index) => {
+          if (!offer || typeof offer !== 'object' || Array.isArray(offer)) throw new Error('Offer ' + (index + 1) + ' must be an object.');
+          const store = String(offer.store || '').trim();
+          const url = String(offer.url || '').trim();
+          if (!store || !url) throw new Error('Offer ' + (index + 1) + ' needs both store and url.');
+          const parsedUrl = new URL(url);
+          if (!['http:', 'https:'].includes(parsedUrl.protocol)) throw new Error('Offer ' + (index + 1) + ' URL must use HTTP or HTTPS.');
+          const priceUSD = offer.priceUSD === null || offer.priceUSD === '' || offer.priceUSD === undefined ? null : Number(offer.priceUSD);
+          if (priceUSD !== null && (!Number.isFinite(priceUSD) || priceUSD <= 0)) throw new Error('Offer ' + (index + 1) + ' priceUSD must be greater than zero.');
+          return { store, priceUSD, url, note: String(offer.note || '') };
+        });
+      } catch (error) {
+        notice('Extra Store Offers are invalid: ' + error.message, 'error');
+        return;
+      }
+      const imageValue = $('p-image').value.trim();
+      if (imageValue) {
+        try {
+          const imageUrl = new URL(imageValue);
+          if (!['http:', 'https:'].includes(imageUrl.protocol)) throw new Error('Unsupported URL protocol');
+        } catch (_) {
+          notice('Product image must be a valid public HTTP or HTTPS image URL.', 'error');
+          return;
+        }
+      }
       const p = {
         id: editId || slugId(),
         title: $('p-title').value.trim(),
-        affiliateUrl: $('p-url').value.trim(),
+        affiliateUrl,
         store: $('p-store').value,
         category: $('p-category').value,
-        priceUSD: priceRaw === '' ? null : Number(priceRaw),
-        originalPriceUSD: originalRaw === '' ? null : Number(originalRaw),
-        rating: $('p-rating').value === '' ? null : Number($('p-rating').value),
-        reviewsCount: $('p-reviews').value === '' ? 0 : Number($('p-reviews').value),
+        priceUSD,
+        originalPriceUSD,
+        rating,
+        reviewsCount,
         sizes: $('p-sizes').value.split(',').map(x => x.trim()).filter(Boolean),
         colors: $('p-colors').value.split(',').map(x => x.trim()).filter(Boolean),
         badge: $('p-badge').value.trim(),
         couponCode: $('p-coupon').value.trim().toUpperCase(),
-        image: $('p-image').value.trim(),
+        image: imageValue,
         shortDesc: $('p-short').value.trim(),
         description: $('p-description').value.trim(),
         features: $('p-features').value.split('\n').map(x => x.trim()).filter(Boolean),
         clicks: editId ? (dbProducts.find(x => x.id === editId)?.clicks || 0) : 0,
         featured: $('p-featured').checked,
         flashDeal: $('p-flash').checked,
-        isActive: $('p-active').checked
+        isActive: $('p-active').checked,
+        extraOffers
       };
       $('save-product').disabled = true;
       $('save-product').textContent = 'Saving…';
-      const { data, error } = await supabase.from('products').upsert(toDatabase(p), { onConflict: 'id' }).select().single();
+      const productPayload = toDatabase(p);
+      // Keep live affiliate click totals from being overwritten by a stale edit form.
+      if (editId) delete productPayload.clicks;
+      const { data, error } = await supabase.from('products').upsert(productPayload, { onConflict: 'id' }).select().single();
       $('save-product').disabled = false;
       $('save-product').textContent = editId ? 'Update Product' : 'Save Product';
       if (error) { notice('Save failed: ' + error.message, 'error'); return; }
@@ -422,11 +554,56 @@
     $('reload-products').addEventListener('click', loadProducts);
 
     function switchTab(tab) {
-      ['products','settings','export'].forEach(name => $('panel-' + name).classList.toggle('hidden', name !== tab));
+      ['products','settings','messages','export'].forEach(name => $('panel-' + name).classList.toggle('hidden', name !== tab));
       document.querySelectorAll('.studio-tab').forEach(b => b.classList.toggle('tab-active', b.dataset.tab === tab));
       if (tab === 'export') updateExportPreview();
+      if (tab === 'messages') loadMessages();
     }
     document.querySelectorAll('.studio-tab').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+    async function loadMessages() {
+      $('messages-list').innerHTML = '<p class="text-sm text-slate-500">Loading messages…</p>';
+      const { data, error } = await supabase
+        .from('contact_messages')
+        .select('id,name,email,inquiry_type,message,status,created_at')
+        .order('created_at', { ascending: false })
+        .limit(100);
+      if (error) {
+        $('messages-list').innerHTML = '<p class="text-sm text-rose-600">Could not load messages: ' + NexaApp.escapeHtml(error.message) + '</p>';
+        return;
+      }
+      if (!data?.length) {
+        $('messages-list').innerHTML = '<p class="text-sm text-slate-500 py-6">No contact messages have been received yet.</p>';
+        return;
+      }
+      $('messages-list').innerHTML = data.map(message => {
+        const canUpdate = ['owner','admin'].includes(currentRole);
+        const statusClass = message.status === 'new' ? 'bg-amber-100 text-amber-800' : message.status === 'read' ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600';
+        return `<article class="border border-slate-200 rounded-2xl p-4 space-y-3">
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <div><h3 class="font-bold text-slate-900">${NexaApp.escapeHtml(message.name)}</h3><a class="text-sm text-blue-700 hover:underline" href="mailto:${encodeURIComponent(message.email)}">${NexaApp.escapeHtml(message.email)}</a></div>
+            <span class="text-xs font-bold px-2.5 py-1 rounded-full ${statusClass}">${NexaApp.escapeHtml(message.status)}</span>
+          </div>
+          <div class="text-xs text-slate-500">${NexaApp.escapeHtml(message.inquiry_type)} · ${NexaApp.escapeHtml(new Date(message.created_at).toLocaleString())}</div>
+          <p class="text-sm text-slate-700 whitespace-pre-wrap break-words">${NexaApp.escapeHtml(message.message)}</p>
+          ${canUpdate && message.status === 'new' ? `<button type="button" data-message-read="${NexaApp.escapeHtml(message.id)}" class="btn border border-slate-300 hover:bg-slate-50 text-xs">Mark as read</button>` : ''}
+        </article>`;
+      }).join('');
+    }
+
+    $('reload-messages').addEventListener('click', loadMessages);
+    $('messages-list').addEventListener('click', async (event) => {
+      const button = event.target.closest('[data-message-read]');
+      if (!button || !['owner','admin'].includes(currentRole)) return;
+      button.disabled = true;
+      const { error } = await supabase.from('contact_messages').update({ status: 'read' }).eq('id', button.dataset.messageRead);
+      if (error) {
+        notice('Could not update message status: ' + error.message, 'error');
+        button.disabled = false;
+        return;
+      }
+      await loadMessages();
+    });
 
     async function loadSettings() {
       const { data, error } = await supabase.from('site_settings').select('setting_key,setting_value');
@@ -451,8 +628,862 @@
       const adsenseClientId = $('adsense-id').value.trim();
       $('save-settings').disabled = true;
       const { error } = await supabase.from('site_settings').upsert([
-        { setting_key: 'amazonTag', setting_value: JSON.stringify(amazonTag) },
-        { setting_key: 'adsenseClientId', setting_value: JSON.stringify(adsenseClientId) }
+        { setting_key: 'amazonTag', setting_value: amazonTag },
+        { setting_key: 'adsenseClientId', setting_value: adsenseClientId }
+      ], { onConflict: 'setting_key' });
+      $('save-settings').disabled = false;
+      if (error) {
+        notice('Cloud settings save failed: ' + error.message, 'error');
+        return;
+      }
+      const settings = window.NexaApp?.getSettings ? NexaApp.getSettings() : {};
+      settings.amazonTag = amazonTag;
+      if (window.NexaApp?.saveSettings) NexaApp.saveSettings(settings);
+      const ads = window.NexaApp?.getAdsConfig ? NexaApp.getAdsConfig() : {};
+      ads.adsenseClientId = adsenseClientId;
+      if (window.NexaApp?.saveAdsConfig) NexaApp.saveAdsConfig(ads);
+      window.NEXA_CLOUD_SETTINGS = { ...(window.NEXA_CLOUD_SETTINGS || {}), amazonTag, adsenseClientId };
+      if (window.NEXA_CLOUD_ADS) window.NEXA_CLOUD_ADS.adsenseClientId = adsenseClientId;
+      notice('Global settings saved to Supabase and shared with website visitors.', 'success');
+    });
+
+    function updateExportPreview() {
+      const categories = window.NexaApp?.getCategories ? NexaApp.getCategories() : (window.NEXA_DEFAULT_CATEGORIES || []);
+      const settings = { amazonTag: $('amazon-tag').value.trim() || 'nexafindsglob-20', siteName: 'NexaFinds Global' };
+      const products = dbProducts.map(p => ({
+        id:p.id, title:p.title, category:p.category, store:p.store, priceUSD:p.priceUSD, sizes:p.sizes, colors:p.colors,
+        originalPriceUSD:p.originalPriceUSD, rating:p.rating, reviewsCount:p.reviewsCount,
+        badge:p.badge, couponCode:p.couponCode, image:p.image, affiliateUrl:p.affiliateUrl,
+        shortDesc:p.shortDesc, description:p.description, features:p.features, clicks:p.clicks,
+        featured:p.featured, flashDeal:p.flashDeal
+      }));
+      const ads = window.NexaApp?.getAdsConfig ? NexaApp.getAdsConfig() : {};
+      const source = `// Exported from NexaFinds Owner Studio\nwindow.NEXA_SETTINGS = ${JSON.stringify(settings,null,2)};\nwindow.NEXA_DEFAULT_CATEGORIES = ${JSON.stringify(categories,null,2)};\nwindow.NEXA_DEFAULT_PRODUCTS = ${JSON.stringify(products,null,2)};\nwindow.NEXA_DEFAULT_ADS = ${JSON.stringify(ads,null,2)};\n`;
+      $('export-preview').textContent = source;
+      return source;
+    }
+    $('download-export').addEventListener('click', () => {
+      const blob = new Blob([updateExportPreview()], {type:'application/javascript'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = 'data.js'; a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    function populateCategories() {
+      const select = $('p-category');
+      select.innerHTML = '';
+      (window.NEXA_DEFAULT_CATEGORIES || []).forEach(c => {
+        const option = document.createElement('option');
+        option.value = c.id; option.textContent = c.name; select.appendChild(option);
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      if (window.NexaApp?.renderShell) window.NexaApp.renderShell('manage');
+      populateCategories();
+      if (window.location.hash === '#ads') switchTab('settings');
+      showAuth('');
+      await verifySession();
+    });
+  })();
+  </script>
+</body>
+</html>
+ + p.priceUSD.toFixed(2)}</div>
+            <div class="text-[11px] text-slate-500 mt-1">Affiliate clicks: ${Number(p.clicks || 0).toLocaleString()}</div>
+          </div>
+          <div class="flex gap-1 shrink-0">
+            <button type="button" class="btn bg-amber-100 text-amber-900 px-3" data-edit="${escapeHtml(p.id)}" title="Edit"><i class="fa-solid fa-pen"></i></button>
+            <button type="button" class="btn bg-rose-50 text-rose-700 px-3" data-delete="${escapeHtml(p.id)}" title="Delete" ${currentRole === 'editor' ? 'disabled' : ''}><i class="fa-solid fa-trash"></i></button>
+          </div>
+        </article>`).join('');
+    }
+
+    function resetForm() {
+      $('product-form').reset();
+      $('edit-id').value = '';
+      $('p-rating').value = '';
+      $('p-reviews').value = '';
+      $('p-sizes').value = '';
+      $('p-colors').value = '';
+      $('p-image-file').value = '';
+      $('image-upload-status').textContent = 'Upload an image to Supabase Storage or paste an image URL.';
+      showImagePreview('');
+      $('p-active').checked = true;
+      $('form-title').textContent = 'Add Product';
+      $('save-product').textContent = 'Save Product';
+      $('cancel-edit').hidden = true;
+    }
+
+    function editProduct(id) {
+      const p = dbProducts.find(x => x.id === id);
+      if (!p) return;
+      $('edit-id').value = p.id;
+      $('p-title').value = p.title || '';
+      $('p-url').value = p.affiliateUrl || '';
+      $('p-store').value = p.store || 'Amazon';
+      $('p-category').value = p.category || '';
+      $('p-price').value = p.priceUSD ?? '';
+      $('p-original').value = p.originalPriceUSD ?? '';
+      $('p-rating').value = p.rating || '';
+      $('p-reviews').value = p.reviewsCount || '';
+      $('p-sizes').value = (p.sizes || []).join(', ');
+      $('p-colors').value = (p.colors || []).join(', ');
+      $('p-extra-offers').value = JSON.stringify(p.extraOffers || [], null, 2);
+      $('p-badge').value = p.badge || '';
+      $('p-coupon').value = p.couponCode || '';
+      $('p-image').value = p.image || '';
+      $('p-image-file').value = '';
+      if (p.image) showImagePreview(p.image, 'Saved product image preview.');
+      else { showImagePreview(''); $('image-upload-status').textContent = 'No product image saved. Upload one or paste a direct image URL.'; }
+      $('p-short').value = p.shortDesc || '';
+      $('p-description').value = p.description || '';
+      $('p-features').value = (p.features || []).join('\n');
+      $('p-featured').checked = p.featured;
+      $('p-flash').checked = p.flashDeal;
+      $('p-active').checked = p.isActive;
+      $('form-title').textContent = 'Edit Product';
+      $('save-product').textContent = 'Update Product';
+      $('cancel-edit').hidden = false;
+      $('product-form').scrollIntoView({behavior:'smooth', block:'start'});
+    }
+
+    $('products-list').addEventListener('click', async (event) => {
+      const edit = event.target.closest('[data-edit]');
+      const del = event.target.closest('[data-delete]');
+      if (edit) editProduct(edit.dataset.edit);
+      if (del) {
+        if (!['owner','admin'].includes(currentRole)) return;
+        const id = del.dataset.delete;
+        if (!confirm('Delete this product permanently from the database?')) return;
+        const { error } = await supabase.from('products').delete().eq('id', id);
+        if (error) { notice('Delete failed: ' + error.message, 'error'); return; }
+        dbProducts = dbProducts.filter(p => p.id !== id);
+        renderProducts(); notice('Product deleted from Supabase.', 'success');
+      }
+    });
+
+    $('product-form').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const editId = $('edit-id').value.trim();
+      const priceRaw = $('p-price').value;
+      const originalRaw = $('p-original').value;
+      let extraOffers;
+      try {
+        const rawOffers = $('p-extra-offers').value.trim();
+        const parsedOffers = rawOffers ? JSON.parse(rawOffers) : [];
+        if (!Array.isArray(parsedOffers)) throw new Error('Offers must be a JSON array.');
+        extraOffers = parsedOffers.map((offer, index) => {
+          if (!offer || typeof offer !== 'object' || Array.isArray(offer)) throw new Error('Offer ' + (index + 1) + ' must be an object.');
+          const store = String(offer.store || '').trim();
+          const url = String(offer.url || '').trim();
+          if (!store || !url) throw new Error('Offer ' + (index + 1) + ' needs both store and url.');
+          const parsedUrl = new URL(url);
+          if (!['http:', 'https:'].includes(parsedUrl.protocol)) throw new Error('Offer ' + (index + 1) + ' URL must use HTTP or HTTPS.');
+          const priceUSD = offer.priceUSD === null || offer.priceUSD === '' || offer.priceUSD === undefined ? null : Number(offer.priceUSD);
+          if (priceUSD !== null && (!Number.isFinite(priceUSD) || priceUSD < 0)) throw new Error('Offer ' + (index + 1) + ' has an invalid priceUSD.');
+          return { store, priceUSD, url, note: String(offer.note || '') };
+        });
+      } catch (error) {
+        notice('Extra Store Offers are invalid: ' + error.message, 'error');
+        return;
+      }
+      const imageValue = $('p-image').value.trim();
+      if (imageValue) {
+        try {
+          const imageUrl = new URL(imageValue);
+          if (!['http:', 'https:'].includes(imageUrl.protocol)) throw new Error('Unsupported URL protocol');
+        } catch (_) {
+          notice('Product image must be a valid public HTTP or HTTPS image URL.', 'error');
+          return;
+        }
+      }
+      const p = {
+        id: editId || slugId(),
+        title: $('p-title').value.trim(),
+        affiliateUrl: $('p-url').value.trim(),
+        store: $('p-store').value,
+        category: $('p-category').value,
+        priceUSD: priceRaw === '' ? null : Number(priceRaw),
+        originalPriceUSD: originalRaw === '' ? null : Number(originalRaw),
+        rating: $('p-rating').value === '' ? null : Number($('p-rating').value),
+        reviewsCount: $('p-reviews').value === '' ? 0 : Number($('p-reviews').value),
+        sizes: $('p-sizes').value.split(',').map(x => x.trim()).filter(Boolean),
+        colors: $('p-colors').value.split(',').map(x => x.trim()).filter(Boolean),
+        badge: $('p-badge').value.trim(),
+        couponCode: $('p-coupon').value.trim().toUpperCase(),
+        image: imageValue,
+        shortDesc: $('p-short').value.trim(),
+        description: $('p-description').value.trim(),
+        features: $('p-features').value.split('\n').map(x => x.trim()).filter(Boolean),
+        clicks: editId ? (dbProducts.find(x => x.id === editId)?.clicks || 0) : 0,
+        featured: $('p-featured').checked,
+        flashDeal: $('p-flash').checked,
+        isActive: $('p-active').checked,
+        extraOffers
+      };
+      $('save-product').disabled = true;
+      $('save-product').textContent = 'Saving…';
+      const { data, error } = await supabase.from('products').upsert(toDatabase(p), { onConflict: 'id' }).select().single();
+      $('save-product').disabled = false;
+      $('save-product').textContent = editId ? 'Update Product' : 'Save Product';
+      if (error) { notice('Save failed: ' + error.message, 'error'); return; }
+      const saved = fromDatabase(data);
+      const index = dbProducts.findIndex(x => x.id === saved.id);
+      if (index >= 0) dbProducts[index] = saved; else dbProducts.unshift(saved);
+      renderProducts(); resetForm();
+      notice(editId ? 'Product updated successfully in Supabase.' : 'New product saved successfully in Supabase.', 'success');
+    });
+
+    $('cancel-edit').addEventListener('click', resetForm);
+    $('reload-products').addEventListener('click', loadProducts);
+
+    function switchTab(tab) {
+      ['products','settings','messages','export'].forEach(name => $('panel-' + name).classList.toggle('hidden', name !== tab));
+      document.querySelectorAll('.studio-tab').forEach(b => b.classList.toggle('tab-active', b.dataset.tab === tab));
+      if (tab === 'export') updateExportPreview();
+      if (tab === 'messages') loadMessages();
+    }
+    document.querySelectorAll('.studio-tab').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+    async function loadMessages() {
+      $('messages-list').innerHTML = '<p class="text-sm text-slate-500">Loading messages…</p>';
+      const { data, error } = await supabase
+        .from('contact_messages')
+        .select('id,name,email,inquiry_type,message,status,created_at')
+        .order('created_at', { ascending: false })
+        .limit(100);
+      if (error) {
+        $('messages-list').innerHTML = '<p class="text-sm text-rose-600">Could not load messages: ' + NexaApp.escapeHtml(error.message) + '</p>';
+        return;
+      }
+      if (!data?.length) {
+        $('messages-list').innerHTML = '<p class="text-sm text-slate-500 py-6">No contact messages have been received yet.</p>';
+        return;
+      }
+      $('messages-list').innerHTML = data.map(message => {
+        const canUpdate = ['owner','admin'].includes(currentRole);
+        const statusClass = message.status === 'new' ? 'bg-amber-100 text-amber-800' : message.status === 'read' ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600';
+        return `<article class="border border-slate-200 rounded-2xl p-4 space-y-3">
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <div><h3 class="font-bold text-slate-900">${NexaApp.escapeHtml(message.name)}</h3><a class="text-sm text-blue-700 hover:underline" href="mailto:${encodeURIComponent(message.email)}">${NexaApp.escapeHtml(message.email)}</a></div>
+            <span class="text-xs font-bold px-2.5 py-1 rounded-full ${statusClass}">${NexaApp.escapeHtml(message.status)}</span>
+          </div>
+          <div class="text-xs text-slate-500">${NexaApp.escapeHtml(message.inquiry_type)} · ${NexaApp.escapeHtml(new Date(message.created_at).toLocaleString())}</div>
+          <p class="text-sm text-slate-700 whitespace-pre-wrap break-words">${NexaApp.escapeHtml(message.message)}</p>
+          ${canUpdate && message.status === 'new' ? `<button type="button" data-message-read="${NexaApp.escapeHtml(message.id)}" class="btn border border-slate-300 hover:bg-slate-50 text-xs">Mark as read</button>` : ''}
+        </article>`;
+      }).join('');
+    }
+
+    $('reload-messages').addEventListener('click', loadMessages);
+    $('messages-list').addEventListener('click', async (event) => {
+      const button = event.target.closest('[data-message-read]');
+      if (!button || !['owner','admin'].includes(currentRole)) return;
+      button.disabled = true;
+      const { error } = await supabase.from('contact_messages').update({ status: 'read' }).eq('id', button.dataset.messageRead);
+      if (error) {
+        notice('Could not update message status: ' + error.message, 'error');
+        button.disabled = false;
+        return;
+      }
+      await loadMessages();
+    });
+
+    async function loadSettings() {
+      const { data, error } = await supabase.from('site_settings').select('setting_key,setting_value');
+      if (error) {
+        notice('Could not load shared settings: ' + error.message, 'error');
+        return;
+      }
+      const cloud = Object.fromEntries((data || []).map((row) => [row.setting_key, row.setting_value]));
+      const settings = window.NexaApp?.getSettings ? NexaApp.getSettings() : {};
+      const ads = window.NexaApp?.getAdsConfig ? NexaApp.getAdsConfig() : {};
+      $('amazon-tag').value = cloud.amazonTag || settings.amazonTag || 'nexafindsglob-20';
+      $('adsense-id').value = cloud.adsenseClientId || ads.adsenseClientId || '';
+      $('save-settings').disabled = currentRole !== 'owner';
+      $('save-settings').title = currentRole === 'owner' ? '' : 'Only the Owner role can change global settings.';
+    }
+    $('save-settings').addEventListener('click', async () => {
+      if (currentRole !== 'owner') {
+        notice('Only the Owner account can change global settings.', 'error');
+        return;
+      }
+      const amazonTag = $('amazon-tag').value.trim();
+      const adsenseClientId = $('adsense-id').value.trim();
+      $('save-settings').disabled = true;
+      const { error } = await supabase.from('site_settings').upsert([
+        { setting_key: 'amazonTag', setting_value: amazonTag },
+        { setting_key: 'adsenseClientId', setting_value: adsenseClientId }
+      ], { onConflict: 'setting_key' });
+      $('save-settings').disabled = false;
+      if (error) {
+        notice('Cloud settings save failed: ' + error.message, 'error');
+        return;
+      }
+      const settings = window.NexaApp?.getSettings ? NexaApp.getSettings() : {};
+      settings.amazonTag = amazonTag;
+      if (window.NexaApp?.saveSettings) NexaApp.saveSettings(settings);
+      const ads = window.NexaApp?.getAdsConfig ? NexaApp.getAdsConfig() : {};
+      ads.adsenseClientId = adsenseClientId;
+      if (window.NexaApp?.saveAdsConfig) NexaApp.saveAdsConfig(ads);
+      window.NEXA_CLOUD_SETTINGS = { ...(window.NEXA_CLOUD_SETTINGS || {}), amazonTag, adsenseClientId };
+      if (window.NEXA_CLOUD_ADS) window.NEXA_CLOUD_ADS.adsenseClientId = adsenseClientId;
+      notice('Global settings saved to Supabase and shared with website visitors.', 'success');
+    });
+
+    function updateExportPreview() {
+      const categories = window.NexaApp?.getCategories ? NexaApp.getCategories() : (window.NEXA_DEFAULT_CATEGORIES || []);
+      const settings = { amazonTag: $('amazon-tag').value.trim() || 'nexafindsglob-20', siteName: 'NexaFinds Global' };
+      const products = dbProducts.map(p => ({
+        id:p.id, title:p.title, category:p.category, store:p.store, priceUSD:p.priceUSD, sizes:p.sizes, colors:p.colors,
+        originalPriceUSD:p.originalPriceUSD, rating:p.rating, reviewsCount:p.reviewsCount,
+        badge:p.badge, couponCode:p.couponCode, image:p.image, affiliateUrl:p.affiliateUrl,
+        shortDesc:p.shortDesc, description:p.description, features:p.features, clicks:p.clicks,
+        featured:p.featured, flashDeal:p.flashDeal
+      }));
+      const ads = window.NexaApp?.getAdsConfig ? NexaApp.getAdsConfig() : {};
+      const source = `// Exported from NexaFinds Owner Studio\nwindow.NEXA_SETTINGS = ${JSON.stringify(settings,null,2)};\nwindow.NEXA_DEFAULT_CATEGORIES = ${JSON.stringify(categories,null,2)};\nwindow.NEXA_DEFAULT_PRODUCTS = ${JSON.stringify(products,null,2)};\nwindow.NEXA_DEFAULT_ADS = ${JSON.stringify(ads,null,2)};\n`;
+      $('export-preview').textContent = source;
+      return source;
+    }
+    $('download-export').addEventListener('click', () => {
+      const blob = new Blob([updateExportPreview()], {type:'application/javascript'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = 'data.js'; a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    function populateCategories() {
+      const select = $('p-category');
+      select.innerHTML = '';
+      (window.NEXA_DEFAULT_CATEGORIES || []).forEach(c => {
+        const option = document.createElement('option');
+        option.value = c.id; option.textContent = c.name; select.appendChild(option);
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      if (window.NexaApp?.renderShell) window.NexaApp.renderShell('manage');
+      populateCategories();
+      if (window.location.hash === '#ads') switchTab('settings');
+      showAuth('');
+      await verifySession();
+    });
+  })();
+  </script>
+</body>
+</html>
+ + p.priceUSD.toFixed(2)}</div>
+            <div class="text-[11px] text-slate-500 mt-1">Affiliate clicks: ${Number(p.clicks || 0).toLocaleString()}</div>
+          <div class="flex gap-1 shrink-0">
+            <button type="button" class="btn bg-amber-100 text-amber-900 px-3" data-edit="${escapeHtml(p.id)}" title="Edit"><i class="fa-solid fa-pen"></i></button>
+            <button type="button" class="btn bg-rose-50 text-rose-700 px-3" data-delete="${escapeHtml(p.id)}" title="Delete" ${currentRole === 'editor' ? 'disabled' : ''}><i class="fa-solid fa-trash"></i></button>
+          </div>
+        </article>`).join('');
+    }
+
+    function resetForm() {
+      $('product-form').reset();
+      $('edit-id').value = '';
+      $('p-rating').value = '';
+      $('p-reviews').value = '';
+      $('p-sizes').value = '';
+      $('p-colors').value = '';
+      $('p-image-file').value = '';
+      $('image-upload-status').textContent = 'Upload an image to Supabase Storage or paste an image URL.';
+      showImagePreview('');
+      $('p-active').checked = true;
+      $('form-title').textContent = 'Add Product';
+      $('save-product').textContent = 'Save Product';
+      $('cancel-edit').hidden = true;
+    }
+
+    function editProduct(id) {
+      const p = dbProducts.find(x => x.id === id);
+      if (!p) return;
+      $('edit-id').value = p.id;
+      $('p-title').value = p.title || '';
+      $('p-url').value = p.affiliateUrl || '';
+      $('p-store').value = p.store || 'Amazon';
+      $('p-category').value = p.category || '';
+      $('p-price').value = p.priceUSD ?? '';
+      $('p-original').value = p.originalPriceUSD ?? '';
+      $('p-rating').value = p.rating || '';
+      $('p-reviews').value = p.reviewsCount || '';
+      $('p-sizes').value = (p.sizes || []).join(', ');
+      $('p-colors').value = (p.colors || []).join(', ');
+      $('p-extra-offers').value = JSON.stringify(p.extraOffers || [], null, 2);
+      $('p-badge').value = p.badge || '';
+      $('p-coupon').value = p.couponCode || '';
+      $('p-image').value = p.image || '';
+      $('p-image-file').value = '';
+      if (p.image) showImagePreview(p.image, 'Saved product image preview.');
+      else { showImagePreview(''); $('image-upload-status').textContent = 'No product image saved. Upload one or paste a direct image URL.'; }
+      $('p-short').value = p.shortDesc || '';
+      $('p-description').value = p.description || '';
+      $('p-features').value = (p.features || []).join('\n');
+      $('p-featured').checked = p.featured;
+      $('p-flash').checked = p.flashDeal;
+      $('p-active').checked = p.isActive;
+      $('form-title').textContent = 'Edit Product';
+      $('save-product').textContent = 'Update Product';
+      $('cancel-edit').hidden = false;
+      $('product-form').scrollIntoView({behavior:'smooth', block:'start'});
+    }
+
+    $('products-list').addEventListener('click', async (event) => {
+      const edit = event.target.closest('[data-edit]');
+      const del = event.target.closest('[data-delete]');
+      if (edit) editProduct(edit.dataset.edit);
+      if (del) {
+        if (!['owner','admin'].includes(currentRole)) return;
+        const id = del.dataset.delete;
+        if (!confirm('Delete this product permanently from the database?')) return;
+        const { error } = await supabase.from('products').delete().eq('id', id);
+        if (error) { notice('Delete failed: ' + error.message, 'error'); return; }
+        dbProducts = dbProducts.filter(p => p.id !== id);
+        renderProducts(); notice('Product deleted from Supabase.', 'success');
+      }
+    });
+
+    $('product-form').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const editId = $('edit-id').value.trim();
+      const priceRaw = $('p-price').value;
+      const originalRaw = $('p-original').value;
+      let extraOffers;
+      try {
+        const rawOffers = $('p-extra-offers').value.trim();
+        const parsedOffers = rawOffers ? JSON.parse(rawOffers) : [];
+        if (!Array.isArray(parsedOffers)) throw new Error('Offers must be a JSON array.');
+        extraOffers = parsedOffers.map((offer, index) => {
+          if (!offer || typeof offer !== 'object' || Array.isArray(offer)) throw new Error('Offer ' + (index + 1) + ' must be an object.');
+          const store = String(offer.store || '').trim();
+          const url = String(offer.url || '').trim();
+          if (!store || !url) throw new Error('Offer ' + (index + 1) + ' needs both store and url.');
+          const parsedUrl = new URL(url);
+          if (!['http:', 'https:'].includes(parsedUrl.protocol)) throw new Error('Offer ' + (index + 1) + ' URL must use HTTP or HTTPS.');
+          const priceUSD = offer.priceUSD === null || offer.priceUSD === '' || offer.priceUSD === undefined ? null : Number(offer.priceUSD);
+          if (priceUSD !== null && (!Number.isFinite(priceUSD) || priceUSD < 0)) throw new Error('Offer ' + (index + 1) + ' has an invalid priceUSD.');
+          return { store, priceUSD, url, note: String(offer.note || '') };
+        });
+      } catch (error) {
+        notice('Extra Store Offers are invalid: ' + error.message, 'error');
+        return;
+      }
+      const imageValue = $('p-image').value.trim();
+      if (imageValue) {
+        try {
+          const imageUrl = new URL(imageValue);
+          if (!['http:', 'https:'].includes(imageUrl.protocol)) throw new Error('Unsupported URL protocol');
+        } catch (_) {
+          notice('Product image must be a valid public HTTP or HTTPS image URL.', 'error');
+          return;
+        }
+      }
+      const p = {
+        id: editId || slugId(),
+        title: $('p-title').value.trim(),
+        affiliateUrl: $('p-url').value.trim(),
+        store: $('p-store').value,
+        category: $('p-category').value,
+        priceUSD: priceRaw === '' ? null : Number(priceRaw),
+        originalPriceUSD: originalRaw === '' ? null : Number(originalRaw),
+        rating: $('p-rating').value === '' ? null : Number($('p-rating').value),
+        reviewsCount: $('p-reviews').value === '' ? 0 : Number($('p-reviews').value),
+        sizes: $('p-sizes').value.split(',').map(x => x.trim()).filter(Boolean),
+        colors: $('p-colors').value.split(',').map(x => x.trim()).filter(Boolean),
+        badge: $('p-badge').value.trim(),
+        couponCode: $('p-coupon').value.trim().toUpperCase(),
+        image: imageValue,
+        shortDesc: $('p-short').value.trim(),
+        description: $('p-description').value.trim(),
+        features: $('p-features').value.split('\n').map(x => x.trim()).filter(Boolean),
+        clicks: editId ? (dbProducts.find(x => x.id === editId)?.clicks || 0) : 0,
+        featured: $('p-featured').checked,
+        flashDeal: $('p-flash').checked,
+        isActive: $('p-active').checked,
+        extraOffers
+      };
+      $('save-product').disabled = true;
+      $('save-product').textContent = 'Saving…';
+      const { data, error } = await supabase.from('products').upsert(toDatabase(p), { onConflict: 'id' }).select().single();
+      $('save-product').disabled = false;
+      $('save-product').textContent = editId ? 'Update Product' : 'Save Product';
+      if (error) { notice('Save failed: ' + error.message, 'error'); return; }
+      const saved = fromDatabase(data);
+      const index = dbProducts.findIndex(x => x.id === saved.id);
+      if (index >= 0) dbProducts[index] = saved; else dbProducts.unshift(saved);
+      renderProducts(); resetForm();
+      notice(editId ? 'Product updated successfully in Supabase.' : 'New product saved successfully in Supabase.', 'success');
+    });
+
+    $('cancel-edit').addEventListener('click', resetForm);
+    $('reload-products').addEventListener('click', loadProducts);
+
+    function switchTab(tab) {
+      ['products','settings','messages','export'].forEach(name => $('panel-' + name).classList.toggle('hidden', name !== tab));
+      document.querySelectorAll('.studio-tab').forEach(b => b.classList.toggle('tab-active', b.dataset.tab === tab));
+      if (tab === 'export') updateExportPreview();
+      if (tab === 'messages') loadMessages();
+    }
+    document.querySelectorAll('.studio-tab').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+    async function loadMessages() {
+      $('messages-list').innerHTML = '<p class="text-sm text-slate-500">Loading messages…</p>';
+      const { data, error } = await supabase
+        .from('contact_messages')
+        .select('id,name,email,inquiry_type,message,status,created_at')
+        .order('created_at', { ascending: false })
+        .limit(100);
+      if (error) {
+        $('messages-list').innerHTML = '<p class="text-sm text-rose-600">Could not load messages: ' + NexaApp.escapeHtml(error.message) + '</p>';
+        return;
+      }
+      if (!data?.length) {
+        $('messages-list').innerHTML = '<p class="text-sm text-slate-500 py-6">No contact messages have been received yet.</p>';
+        return;
+      }
+      $('messages-list').innerHTML = data.map(message => {
+        const canUpdate = ['owner','admin'].includes(currentRole);
+        const statusClass = message.status === 'new' ? 'bg-amber-100 text-amber-800' : message.status === 'read' ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600';
+        return `<article class="border border-slate-200 rounded-2xl p-4 space-y-3">
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <div><h3 class="font-bold text-slate-900">${NexaApp.escapeHtml(message.name)}</h3><a class="text-sm text-blue-700 hover:underline" href="mailto:${encodeURIComponent(message.email)}">${NexaApp.escapeHtml(message.email)}</a></div>
+            <span class="text-xs font-bold px-2.5 py-1 rounded-full ${statusClass}">${NexaApp.escapeHtml(message.status)}</span>
+          </div>
+          <div class="text-xs text-slate-500">${NexaApp.escapeHtml(message.inquiry_type)} · ${NexaApp.escapeHtml(new Date(message.created_at).toLocaleString())}</div>
+          <p class="text-sm text-slate-700 whitespace-pre-wrap break-words">${NexaApp.escapeHtml(message.message)}</p>
+          ${canUpdate && message.status === 'new' ? `<button type="button" data-message-read="${NexaApp.escapeHtml(message.id)}" class="btn border border-slate-300 hover:bg-slate-50 text-xs">Mark as read</button>` : ''}
+        </article>`;
+      }).join('');
+    }
+
+    $('reload-messages').addEventListener('click', loadMessages);
+    $('messages-list').addEventListener('click', async (event) => {
+      const button = event.target.closest('[data-message-read]');
+      if (!button || !['owner','admin'].includes(currentRole)) return;
+      button.disabled = true;
+      const { error } = await supabase.from('contact_messages').update({ status: 'read' }).eq('id', button.dataset.messageRead);
+      if (error) {
+        notice('Could not update message status: ' + error.message, 'error');
+        button.disabled = false;
+        return;
+      }
+      await loadMessages();
+    });
+
+    async function loadSettings() {
+      const { data, error } = await supabase.from('site_settings').select('setting_key,setting_value');
+      if (error) {
+        notice('Could not load shared settings: ' + error.message, 'error');
+        return;
+      }
+      const cloud = Object.fromEntries((data || []).map((row) => [row.setting_key, row.setting_value]));
+      const settings = window.NexaApp?.getSettings ? NexaApp.getSettings() : {};
+      const ads = window.NexaApp?.getAdsConfig ? NexaApp.getAdsConfig() : {};
+      $('amazon-tag').value = cloud.amazonTag || settings.amazonTag || 'nexafindsglob-20';
+      $('adsense-id').value = cloud.adsenseClientId || ads.adsenseClientId || '';
+      $('save-settings').disabled = currentRole !== 'owner';
+      $('save-settings').title = currentRole === 'owner' ? '' : 'Only the Owner role can change global settings.';
+    }
+    $('save-settings').addEventListener('click', async () => {
+      if (currentRole !== 'owner') {
+        notice('Only the Owner account can change global settings.', 'error');
+        return;
+      }
+      const amazonTag = $('amazon-tag').value.trim();
+      const adsenseClientId = $('adsense-id').value.trim();
+      $('save-settings').disabled = true;
+      const { error } = await supabase.from('site_settings').upsert([
+        { setting_key: 'amazonTag', setting_value: amazonTag },
+        { setting_key: 'adsenseClientId', setting_value: adsenseClientId }
+      ], { onConflict: 'setting_key' });
+      $('save-settings').disabled = false;
+      if (error) {
+        notice('Cloud settings save failed: ' + error.message, 'error');
+        return;
+      }
+      const settings = window.NexaApp?.getSettings ? NexaApp.getSettings() : {};
+      settings.amazonTag = amazonTag;
+      if (window.NexaApp?.saveSettings) NexaApp.saveSettings(settings);
+      const ads = window.NexaApp?.getAdsConfig ? NexaApp.getAdsConfig() : {};
+      ads.adsenseClientId = adsenseClientId;
+      if (window.NexaApp?.saveAdsConfig) NexaApp.saveAdsConfig(ads);
+      window.NEXA_CLOUD_SETTINGS = { ...(window.NEXA_CLOUD_SETTINGS || {}), amazonTag, adsenseClientId };
+      if (window.NEXA_CLOUD_ADS) window.NEXA_CLOUD_ADS.adsenseClientId = adsenseClientId;
+      notice('Global settings saved to Supabase and shared with website visitors.', 'success');
+    });
+
+    function updateExportPreview() {
+      const categories = window.NexaApp?.getCategories ? NexaApp.getCategories() : (window.NEXA_DEFAULT_CATEGORIES || []);
+      const settings = { amazonTag: $('amazon-tag').value.trim() || 'nexafindsglob-20', siteName: 'NexaFinds Global' };
+      const products = dbProducts.map(p => ({
+        id:p.id, title:p.title, category:p.category, store:p.store, priceUSD:p.priceUSD, sizes:p.sizes, colors:p.colors,
+        originalPriceUSD:p.originalPriceUSD, rating:p.rating, reviewsCount:p.reviewsCount,
+        badge:p.badge, couponCode:p.couponCode, image:p.image, affiliateUrl:p.affiliateUrl,
+        shortDesc:p.shortDesc, description:p.description, features:p.features, clicks:p.clicks,
+        featured:p.featured, flashDeal:p.flashDeal
+      }));
+      const ads = window.NexaApp?.getAdsConfig ? NexaApp.getAdsConfig() : {};
+      const source = `// Exported from NexaFinds Owner Studio\nwindow.NEXA_SETTINGS = ${JSON.stringify(settings,null,2)};\nwindow.NEXA_DEFAULT_CATEGORIES = ${JSON.stringify(categories,null,2)};\nwindow.NEXA_DEFAULT_PRODUCTS = ${JSON.stringify(products,null,2)};\nwindow.NEXA_DEFAULT_ADS = ${JSON.stringify(ads,null,2)};\n`;
+      $('export-preview').textContent = source;
+      return source;
+    }
+    $('download-export').addEventListener('click', () => {
+      const blob = new Blob([updateExportPreview()], {type:'application/javascript'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = 'data.js'; a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    function populateCategories() {
+      const select = $('p-category');
+      select.innerHTML = '';
+      (window.NEXA_DEFAULT_CATEGORIES || []).forEach(c => {
+        const option = document.createElement('option');
+        option.value = c.id; option.textContent = c.name; select.appendChild(option);
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      if (window.NexaApp?.renderShell) window.NexaApp.renderShell('manage');
+      populateCategories();
+      if (window.location.hash === '#ads') switchTab('settings');
+      showAuth('');
+      await verifySession();
+    });
+  })();
+  </script>
+</body>
+</html>
+ + p.priceUSD.toFixed(2)}</div>
+            <div class="text-[11px] text-slate-500 mt-1">Affiliate clicks: ${Number(p.clicks || 0).toLocaleString()}</div>
+          </div>
+          <div class="flex gap-1 shrink-0">
+            <button type="button" class="btn bg-amber-100 text-amber-900 px-3" data-edit="${escapeHtml(p.id)}" title="Edit"><i class="fa-solid fa-pen"></i></button>
+            <button type="button" class="btn bg-rose-50 text-rose-700 px-3" data-delete="${escapeHtml(p.id)}" title="Delete" ${currentRole === 'editor' ? 'disabled' : ''}><i class="fa-solid fa-trash"></i></button>
+          </div>
+        </article>`).join('');
+    }
+
+    function resetForm() {
+      $('product-form').reset();
+      $('edit-id').value = '';
+      $('p-rating').value = '';
+      $('p-reviews').value = '';
+      $('p-sizes').value = '';
+      $('p-colors').value = '';
+      $('p-image-file').value = '';
+      $('image-upload-status').textContent = 'Upload an image to Supabase Storage or paste an image URL.';
+      showImagePreview('');
+      $('p-active').checked = true;
+      $('form-title').textContent = 'Add Product';
+      $('save-product').textContent = 'Save Product';
+      $('cancel-edit').hidden = true;
+    }
+
+    function editProduct(id) {
+      const p = dbProducts.find(x => x.id === id);
+      if (!p) return;
+      $('edit-id').value = p.id;
+      $('p-title').value = p.title || '';
+      $('p-url').value = p.affiliateUrl || '';
+      $('p-store').value = p.store || 'Amazon';
+      $('p-category').value = p.category || '';
+      $('p-price').value = p.priceUSD ?? '';
+      $('p-original').value = p.originalPriceUSD ?? '';
+      $('p-rating').value = p.rating || '';
+      $('p-reviews').value = p.reviewsCount || '';
+      $('p-sizes').value = (p.sizes || []).join(', ');
+      $('p-colors').value = (p.colors || []).join(', ');
+      $('p-extra-offers').value = JSON.stringify(p.extraOffers || [], null, 2);
+      $('p-badge').value = p.badge || '';
+      $('p-coupon').value = p.couponCode || '';
+      $('p-image').value = p.image || '';
+      $('p-image-file').value = '';
+      if (p.image) showImagePreview(p.image, 'Saved product image preview.');
+      else { showImagePreview(''); $('image-upload-status').textContent = 'No product image saved. Upload one or paste a direct image URL.'; }
+      $('p-short').value = p.shortDesc || '';
+      $('p-description').value = p.description || '';
+      $('p-features').value = (p.features || []).join('\n');
+      $('p-featured').checked = p.featured;
+      $('p-flash').checked = p.flashDeal;
+      $('p-active').checked = p.isActive;
+      $('form-title').textContent = 'Edit Product';
+      $('save-product').textContent = 'Update Product';
+      $('cancel-edit').hidden = false;
+      $('product-form').scrollIntoView({behavior:'smooth', block:'start'});
+    }
+
+    $('products-list').addEventListener('click', async (event) => {
+      const edit = event.target.closest('[data-edit]');
+      const del = event.target.closest('[data-delete]');
+      if (edit) editProduct(edit.dataset.edit);
+      if (del) {
+        if (!['owner','admin'].includes(currentRole)) return;
+        const id = del.dataset.delete;
+        if (!confirm('Delete this product permanently from the database?')) return;
+        const { error } = await supabase.from('products').delete().eq('id', id);
+        if (error) { notice('Delete failed: ' + error.message, 'error'); return; }
+        dbProducts = dbProducts.filter(p => p.id !== id);
+        renderProducts(); notice('Product deleted from Supabase.', 'success');
+      }
+    });
+
+    $('product-form').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const editId = $('edit-id').value.trim();
+      const priceRaw = $('p-price').value;
+      const originalRaw = $('p-original').value;
+      let extraOffers;
+      try {
+        const rawOffers = $('p-extra-offers').value.trim();
+        const parsedOffers = rawOffers ? JSON.parse(rawOffers) : [];
+        if (!Array.isArray(parsedOffers)) throw new Error('Offers must be a JSON array.');
+        extraOffers = parsedOffers.map((offer, index) => {
+          if (!offer || typeof offer !== 'object' || Array.isArray(offer)) throw new Error('Offer ' + (index + 1) + ' must be an object.');
+          const store = String(offer.store || '').trim();
+          const url = String(offer.url || '').trim();
+          if (!store || !url) throw new Error('Offer ' + (index + 1) + ' needs both store and url.');
+          const parsedUrl = new URL(url);
+          if (!['http:', 'https:'].includes(parsedUrl.protocol)) throw new Error('Offer ' + (index + 1) + ' URL must use HTTP or HTTPS.');
+          const priceUSD = offer.priceUSD === null || offer.priceUSD === '' || offer.priceUSD === undefined ? null : Number(offer.priceUSD);
+          if (priceUSD !== null && (!Number.isFinite(priceUSD) || priceUSD < 0)) throw new Error('Offer ' + (index + 1) + ' has an invalid priceUSD.');
+          return { store, priceUSD, url, note: String(offer.note || '') };
+        });
+      } catch (error) {
+        notice('Extra Store Offers are invalid: ' + error.message, 'error');
+        return;
+      }
+      const imageValue = $('p-image').value.trim();
+      if (imageValue) {
+        try {
+          const imageUrl = new URL(imageValue);
+          if (!['http:', 'https:'].includes(imageUrl.protocol)) throw new Error('Unsupported URL protocol');
+        } catch (_) {
+          notice('Product image must be a valid public HTTP or HTTPS image URL.', 'error');
+          return;
+        }
+      }
+      const p = {
+        id: editId || slugId(),
+        title: $('p-title').value.trim(),
+        affiliateUrl: $('p-url').value.trim(),
+        store: $('p-store').value,
+        category: $('p-category').value,
+        priceUSD: priceRaw === '' ? null : Number(priceRaw),
+        originalPriceUSD: originalRaw === '' ? null : Number(originalRaw),
+        rating: $('p-rating').value === '' ? null : Number($('p-rating').value),
+        reviewsCount: $('p-reviews').value === '' ? 0 : Number($('p-reviews').value),
+        sizes: $('p-sizes').value.split(',').map(x => x.trim()).filter(Boolean),
+        colors: $('p-colors').value.split(',').map(x => x.trim()).filter(Boolean),
+        badge: $('p-badge').value.trim(),
+        couponCode: $('p-coupon').value.trim().toUpperCase(),
+        image: imageValue,
+        shortDesc: $('p-short').value.trim(),
+        description: $('p-description').value.trim(),
+        features: $('p-features').value.split('\n').map(x => x.trim()).filter(Boolean),
+        clicks: editId ? (dbProducts.find(x => x.id === editId)?.clicks || 0) : 0,
+        featured: $('p-featured').checked,
+        flashDeal: $('p-flash').checked,
+        isActive: $('p-active').checked,
+        extraOffers
+      };
+      $('save-product').disabled = true;
+      $('save-product').textContent = 'Saving…';
+      const { data, error } = await supabase.from('products').upsert(toDatabase(p), { onConflict: 'id' }).select().single();
+      $('save-product').disabled = false;
+      $('save-product').textContent = editId ? 'Update Product' : 'Save Product';
+      if (error) { notice('Save failed: ' + error.message, 'error'); return; }
+      const saved = fromDatabase(data);
+      const index = dbProducts.findIndex(x => x.id === saved.id);
+      if (index >= 0) dbProducts[index] = saved; else dbProducts.unshift(saved);
+      renderProducts(); resetForm();
+      notice(editId ? 'Product updated successfully in Supabase.' : 'New product saved successfully in Supabase.', 'success');
+    });
+
+    $('cancel-edit').addEventListener('click', resetForm);
+    $('reload-products').addEventListener('click', loadProducts);
+
+    function switchTab(tab) {
+      ['products','settings','messages','export'].forEach(name => $('panel-' + name).classList.toggle('hidden', name !== tab));
+      document.querySelectorAll('.studio-tab').forEach(b => b.classList.toggle('tab-active', b.dataset.tab === tab));
+      if (tab === 'export') updateExportPreview();
+      if (tab === 'messages') loadMessages();
+    }
+    document.querySelectorAll('.studio-tab').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+    async function loadMessages() {
+      $('messages-list').innerHTML = '<p class="text-sm text-slate-500">Loading messages…</p>';
+      const { data, error } = await supabase
+        .from('contact_messages')
+        .select('id,name,email,inquiry_type,message,status,created_at')
+        .order('created_at', { ascending: false })
+        .limit(100);
+      if (error) {
+        $('messages-list').innerHTML = '<p class="text-sm text-rose-600">Could not load messages: ' + NexaApp.escapeHtml(error.message) + '</p>';
+        return;
+      }
+      if (!data?.length) {
+        $('messages-list').innerHTML = '<p class="text-sm text-slate-500 py-6">No contact messages have been received yet.</p>';
+        return;
+      }
+      $('messages-list').innerHTML = data.map(message => {
+        const canUpdate = ['owner','admin'].includes(currentRole);
+        const statusClass = message.status === 'new' ? 'bg-amber-100 text-amber-800' : message.status === 'read' ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600';
+        return `<article class="border border-slate-200 rounded-2xl p-4 space-y-3">
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <div><h3 class="font-bold text-slate-900">${NexaApp.escapeHtml(message.name)}</h3><a class="text-sm text-blue-700 hover:underline" href="mailto:${encodeURIComponent(message.email)}">${NexaApp.escapeHtml(message.email)}</a></div>
+            <span class="text-xs font-bold px-2.5 py-1 rounded-full ${statusClass}">${NexaApp.escapeHtml(message.status)}</span>
+          </div>
+          <div class="text-xs text-slate-500">${NexaApp.escapeHtml(message.inquiry_type)} · ${NexaApp.escapeHtml(new Date(message.created_at).toLocaleString())}</div>
+          <p class="text-sm text-slate-700 whitespace-pre-wrap break-words">${NexaApp.escapeHtml(message.message)}</p>
+          ${canUpdate && message.status === 'new' ? `<button type="button" data-message-read="${NexaApp.escapeHtml(message.id)}" class="btn border border-slate-300 hover:bg-slate-50 text-xs">Mark as read</button>` : ''}
+        </article>`;
+      }).join('');
+    }
+
+    $('reload-messages').addEventListener('click', loadMessages);
+    $('messages-list').addEventListener('click', async (event) => {
+      const button = event.target.closest('[data-message-read]');
+      if (!button || !['owner','admin'].includes(currentRole)) return;
+      button.disabled = true;
+      const { error } = await supabase.from('contact_messages').update({ status: 'read' }).eq('id', button.dataset.messageRead);
+      if (error) {
+        notice('Could not update message status: ' + error.message, 'error');
+        button.disabled = false;
+        return;
+      }
+      await loadMessages();
+    });
+
+    async function loadSettings() {
+      const { data, error } = await supabase.from('site_settings').select('setting_key,setting_value');
+      if (error) {
+        notice('Could not load shared settings: ' + error.message, 'error');
+        return;
+      }
+      const cloud = Object.fromEntries((data || []).map((row) => [row.setting_key, row.setting_value]));
+      const settings = window.NexaApp?.getSettings ? NexaApp.getSettings() : {};
+      const ads = window.NexaApp?.getAdsConfig ? NexaApp.getAdsConfig() : {};
+      $('amazon-tag').value = cloud.amazonTag || settings.amazonTag || 'nexafindsglob-20';
+      $('adsense-id').value = cloud.adsenseClientId || ads.adsenseClientId || '';
+      $('save-settings').disabled = currentRole !== 'owner';
+      $('save-settings').title = currentRole === 'owner' ? '' : 'Only the Owner role can change global settings.';
+    }
+    $('save-settings').addEventListener('click', async () => {
+      if (currentRole !== 'owner') {
+        notice('Only the Owner account can change global settings.', 'error');
+        return;
+      }
+      const amazonTag = $('amazon-tag').value.trim();
+      const adsenseClientId = $('adsense-id').value.trim();
+      $('save-settings').disabled = true;
+      const { error } = await supabase.from('site_settings').upsert([
+        { setting_key: 'amazonTag', setting_value: amazonTag },
+        { setting_key: 'adsenseClientId', setting_value: adsenseClientId }
       ], { onConflict: 'setting_key' });
       $('save-settings').disabled = false;
       if (error) {

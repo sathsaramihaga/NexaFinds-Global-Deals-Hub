@@ -21,7 +21,7 @@
   const NexaApp = {
     // --- Settings & Affiliate Tag Helper ---
     getSettings() {
-      const defaults = window.NEXA_SETTINGS || { amazonTag: '', siteName: 'NexaFinds Global' };
+      const defaults = window.NEXA_SETTINGS || { amazonTag: 'nexafindsglob-20', siteName: 'NexaFinds Global' };
       let saved = {};
       try {
         saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.SETTINGS) || '{}') || {};
@@ -43,10 +43,11 @@
       if (!rawUrl) return '#';
       try {
         const parsed = new URL(rawUrl, window.location.origin);
+        if (!['http:', 'https:'].includes(parsed.protocol)) return '#';
         const host = parsed.hostname.toLowerCase();
         if (host.includes('amazon.') || host.includes('amzn.')) {
           const { amazonTag = '' } = this.getSettings();
-          const cleanTag = String(amazonTag).trim();
+          const cleanTag = String(amazonTag || 'nexafindsglob-20').trim();
           if (cleanTag) parsed.searchParams.set('tag', cleanTag);
           else if (parsed.searchParams.get('tag') === 'yourtag-20') parsed.searchParams.delete('tag');
         }
@@ -170,7 +171,7 @@
 
     formatPrice(usdAmount) {
       if (usdAmount === null || usdAmount === undefined || usdAmount === '' || !Number.isFinite(Number(usdAmount)) || Number(usdAmount) <= 0) {
-        return 'Check price on Amazon';
+        return 'Check price with retailer';
       }
       const code = this.getCurrency();
       const cur = window.NEXA_CURRENCIES[code] || window.NEXA_CURRENCIES.USD;
@@ -182,8 +183,10 @@
     },
 
     getDiscountPercent(price, originalPrice) {
-      if (!originalPrice || originalPrice <= price) return 0;
-      return Math.round(((originalPrice - price) / originalPrice) * 100);
+      const current = Number(price);
+      const original = Number(originalPrice);
+      if (!Number.isFinite(current) || !Number.isFinite(original) || current <= 0 || original <= current) return 0;
+      return Math.round(((original - current) / original) * 100);
     },
 
     // --- Wishlist ---
@@ -224,18 +227,31 @@
 
     // --- Affiliate Click & Ad Analytics ---
     trackAffiliateClick(productId, storeName) {
-      const products = this.getProducts();
-      const idx = products.findIndex((p) => p.id === productId);
-      if (idx !== -1) {
-        products[idx].clicks = (products[idx].clicks || 0) + 1;
-        this.saveProducts(products);
-      }
+      // Public visitors must never update the products table directly.
+      // The Edge Function validates the active product, applies rate limits,
+      // records the event, and atomically increments the shared database count.
+      const endpoint = 'https://olvxgccgrvimvxalgkpk.supabase.co/functions/v1/track-affiliate-click';
+      const publishableKey = 'sb_publishable_X8P6EoDqyPwKJVwhJ63RUQ_TUHDcUZU';
 
       try {
-        const clicks = JSON.parse(localStorage.getItem(STORAGE_KEYS.CLICKS) || '{}');
-        clicks[productId] = (clicks[productId] || 0) + 1;
-        localStorage.setItem(STORAGE_KEYS.CLICKS, JSON.stringify(clicks));
-      } catch {}
+        fetch(endpoint, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'apikey': publishableKey
+          },
+          body: JSON.stringify({ product_id: String(productId || ''), store: String(storeName || '') }),
+          keepalive: true
+        }).then((response) => {
+          if (!response.ok) {
+            console.warn('Affiliate click could not be recorded:', response.status);
+          }
+        }).catch((error) => {
+          console.warn('Affiliate click tracking request failed:', error);
+        });
+      } catch (error) {
+        console.warn('Affiliate click tracking could not start:', error);
+      }
 
       this.showToast(`Opening ${storeName || 'retailer'} website in a new tab.`);
     },
@@ -345,7 +361,7 @@
       const storeClasses = this.getStoreBadge(product.store);
       const imageMarkup = product.image
         ? '<img src="' + this.escapeHtml(product.image) + '" alt="' + this.escapeHtml(product.title) + '" loading="lazy" onerror="this.onerror=null;this.src=\'' + this.escapeHtml(fallback) + '\';" class="product-img w-full h-full object-cover" />'
-        : '<div class="w-full h-full flex flex-col items-center justify-center gap-3 bg-gradient-to-br from-rose-50 via-white to-orange-50 text-slate-500"><i class="fa-solid fa-shirt text-6xl text-rose-300"></i><span class="text-xs font-semibold">View photos on Amazon</span></div>';
+        : '<div class="w-full h-full flex flex-col items-center justify-center gap-3 bg-gradient-to-br from-rose-50 via-white to-orange-50 text-slate-500"><i class="fa-solid fa-shirt text-6xl text-rose-300"></i><span class="text-xs font-semibold">View product photos</span></div>';
       const ratingMarkup = Number(product.rating) > 0 && Number(product.reviewsCount) > 0
         ? '<div class="flex items-center gap-1"><i class="fa-solid fa-star text-amber-400"></i><span class="font-bold text-slate-800">' + Number(product.rating).toFixed(1) + '</span><span>(' + Number(product.reviewsCount).toLocaleString() + ')</span></div>'
         : '<span class="text-xs text-slate-500">Rating not verified</span>';
@@ -371,12 +387,12 @@
             </div>
             <a href="product-detail.html?id=${encodeURIComponent(product.id)}" class="font-display font-bold text-slate-900 text-base leading-snug line-clamp-2 hover:text-orange-600 transition mb-2">${this.escapeHtml(product.title)}</a>
             <p class="text-xs text-slate-500 line-clamp-2 mb-4">${this.escapeHtml(product.shortDesc || product.description || '')}</p>
-            <p class="text-[10px] text-amber-800 bg-amber-50 border border-amber-100 rounded-lg px-2 py-1.5 mb-2">Confirm current price, rating and availability with Amazon.</p>
+            <p class="text-[10px] text-amber-800 bg-amber-50 border border-amber-100 rounded-lg px-2 py-1.5 mb-2">Confirm current price, rating and availability with ${this.escapeHtml(product.store || 'the retailer')}.</p>
             <div class="mt-auto pt-3 border-t border-slate-100">
               <div class="flex items-baseline justify-between gap-2 mb-3">
                 <div class="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
                   <span class="text-xl font-extrabold text-slate-900 whitespace-nowrap">${product.priceUSD != null ? this.formatPrice(product.priceUSD) : 'See price on Amazon'}</span>
-                  ${product.originalPriceUSD > product.priceUSD ? `<span class="text-xs text-slate-400 line-through whitespace-nowrap">${this.formatPrice(product.originalPriceUSD)}</span>` : ''}
+                  ${product.priceUSD != null && product.originalPriceUSD != null && product.originalPriceUSD > product.priceUSD ? `<span class="text-xs text-slate-400 line-through whitespace-nowrap">${this.formatPrice(product.originalPriceUSD)}</span>` : ''}
                 </div>
                 ${product.couponCode ? `<button type="button" onclick="NexaApp.copyText('${this.escapeHtml(product.couponCode)}', 'Coupon copied!')" class="text-[11px] font-mono font-bold px-2 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200">${this.escapeHtml(product.couponCode)}</button>` : ''}
               </div>
@@ -533,7 +549,7 @@
               <div class="mt-auto pt-4 border-t border-slate-100">
                 <div class="flex items-baseline gap-3 mb-4">
                   <span class="text-2xl font-extrabold text-slate-900">${this.formatPrice(product.priceUSD)}</span>
-                  ${product.originalPriceUSD > product.priceUSD ? `<span class="text-sm text-slate-400 line-through">${this.formatPrice(product.originalPriceUSD)}</span>` : ''}
+                  ${product.priceUSD != null && product.originalPriceUSD != null && product.originalPriceUSD > product.priceUSD ? `<span class="text-sm text-slate-400 line-through">${this.formatPrice(product.originalPriceUSD)}</span>` : ''}
                 </div>
                 <div class="flex flex-col sm:flex-row gap-2.5">
                   <a href="${this.escapeHtml(this.buildAffiliateUrl(product.affiliateUrl))}" target="_blank" rel="noopener noreferrer sponsored" onclick="NexaApp.trackAffiliateClick('${this.escapeHtml(product.id)}', '${this.escapeHtml(product.store)}')" class="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-bold text-sm shadow transition">
@@ -649,6 +665,51 @@
           `;
         })
         .join('');
+    },
+
+    // --- AliExpress category affiliate links ---
+    renderAliExpressCategoryLinks() {
+      const links = window.NEXA_ALIEXPRESS_LINKS || [];
+      const pageFile = window.location.pathname.split('/').pop().toLowerCase();
+      const matches = links.filter((item) => Array.isArray(item.pageFiles) && item.pageFiles.includes(pageFile));
+      const main = document.querySelector('main');
+      if (!main || !matches.length || main.querySelector('[data-nexa-aliexpress-links]')) return;
+
+      const section = document.createElement('section');
+      section.setAttribute('data-nexa-aliexpress-links', '');
+      section.className = 'bg-white rounded-3xl border border-slate-200 p-6 sm:p-8';
+      section.innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-5">
+          <div>
+            <span class="text-xs uppercase tracking-widest font-bold text-emerald-700">AliExpress affiliate offers</span>
+            <h2 class="font-display text-2xl font-bold mt-1">Shop this category on AliExpress</h2>
+            <p class="text-sm text-slate-600 mt-2">Choose a relevant shopping category below. The retailer confirms products, shipping destinations, prices and availability.</p>
+          </div>
+          <span class="text-xs text-slate-500">Tracking ID: default</span>
+        </div>
+        <div class="grid sm:grid-cols-2 gap-3">
+          ${matches.map((item) => `
+            <a href="${this.escapeHtml(item.url)}" target="_blank" rel="nofollow sponsored noopener noreferrer" class="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 hover:bg-emerald-50 hover:border-emerald-300 px-4 py-3 transition">
+              <span class="min-w-0">
+                <strong class="block text-sm text-slate-900">${this.escapeHtml(item.label)}</strong>
+                <span class="block text-xs text-slate-500 mt-1">Ship to: ${this.escapeHtml(item.shipTo)}</span>
+              </span>
+              <span class="shrink-0 text-sm font-bold text-emerald-700">Shop ↗</span>
+            </a>
+          `).join('')}
+        </div>
+      `;
+
+      const disclosure = main.querySelector('section.text-xs');
+      if (disclosure) {
+        const note = document.createElement('p');
+        note.className = 'mt-2';
+        note.textContent = 'Some links on this page use AliExpress affiliate tracking URLs. Any commission depends on account eligibility and AliExpress programme terms; qualifying purchases may earn a commission at no additional cost to the buyer.';
+        disclosure.appendChild(note);
+        main.insertBefore(section, disclosure);
+      } else {
+        main.appendChild(section);
+      }
     },
 
     // --- Shared Header & Footer Injection ---
@@ -807,14 +868,9 @@
                     <span class="font-display font-extrabold text-xl text-white">Nexa<span class="text-amber-400">Finds</span></span>
                   </a>
                   <p class="text-sm text-slate-400 leading-relaxed mb-4">
-                    Your trusted global product discovery & affiliate deal hub. We curate verified top-rated gear from Amazon, AliExpress, eBay & Walmart for shoppers worldwide.
+                    Discover selected products and retailer offers from Amazon, AliExpress, eBay & Walmart for shoppers worldwide.
                   </p>
-                  <div class="flex gap-3">
-                    <a href="#" aria-label="YouTube" class="w-9 h-9 rounded-lg bg-slate-900 hover:bg-slate-800 flex items-center justify-center text-slate-300 hover:text-amber-400 transition"><i class="fa-brands fa-youtube"></i></a>
-                    <a href="#" aria-label="Instagram" class="w-9 h-9 rounded-lg bg-slate-900 hover:bg-slate-800 flex items-center justify-center text-slate-300 hover:text-amber-400 transition"><i class="fa-brands fa-instagram"></i></a>
-                    <a href="#" aria-label="TikTok" class="w-9 h-9 rounded-lg bg-slate-900 hover:bg-slate-800 flex items-center justify-center text-slate-300 hover:text-amber-400 transition"><i class="fa-brands fa-tiktok"></i></a>
-                    <a href="#" aria-label="Facebook" class="w-9 h-9 rounded-lg bg-slate-900 hover:bg-slate-800 flex items-center justify-center text-slate-300 hover:text-amber-400 transition"><i class="fa-brands fa-facebook"></i></a>
-                  </div>
+
                 </div>
 
                 <div>
@@ -866,6 +922,7 @@
         `;
       }
 
+      this.renderAliExpressCategoryLinks();
       this.updateWishlistBadges();
       this.renderAdSlots();
       this.syncExchangeRates();
@@ -876,7 +933,11 @@
       const desktopVal = document.getElementById('global-search-input')?.value?.trim();
       const mobileVal = document.getElementById('mobile-search-input')?.value?.trim();
       const q = desktopVal || mobileVal || '';
-      window.location.href = `products.html?q=${encodeURIComponent(q)}`;
+      if (!q) {
+        this.showToast('Enter a product name to search global marketplaces.');
+        return;
+      }
+      window.location.href = `marketplace-search.html?q=${encodeURIComponent(q)}`;
     }
   };
 
@@ -885,8 +946,10 @@
   // Public catalogue sync: Owner Studio writes to Supabase, so every visitor
   // must read the same active products instead of relying on browser storage.
   (function loadSharedCatalogue() {
+    window.NEXA_CLOUD_PRODUCTS_READY = false;
+    window.NEXA_CLOUD_ERROR = null;
     const script = document.createElement('script');
-    script.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
+    script.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0';
     script.onload = async () => {
       try {
         const client = window.supabase.createClient(
@@ -908,7 +971,13 @@
             affiliateUrl: row.affiliate_url || '', shortDesc: row.short_desc || '', description: row.description || '',
             features: storedFeatures.filter((v) => !String(v).startsWith('__NEXA_SIZE__:') && !String(v).startsWith('__NEXA_COLOR__:')),
             sizes, colors, clicks: Number(row.clicks || 0), featured: !!row.featured, flashDeal: !!row.flash_deal,
-            isActive: row.is_active !== false
+            isActive: row.is_active !== false,
+            extraOffers: Array.isArray(row.extra_offers) ? row.extra_offers.map((offer) => ({
+              store: String(offer.store || ''),
+              priceUSD: offer.priceUSD == null ? null : Number(offer.priceUSD),
+              url: String(offer.url || ''),
+              note: String(offer.note || '')
+            })) : []
           };
         });
         // Load shared site configuration from the same cloud database.
@@ -952,20 +1021,27 @@
           defaults.adsenseClientId = window.NEXA_CLOUD_SETTINGS?.adsenseClientId || '';
           window.NEXA_CLOUD_ADS = defaults;
         }
+        window.NEXA_CLOUD_PRODUCTS_READY = true;
+        window.NEXA_CLOUD_ERROR = null;
         window.dispatchEvent(new CustomEvent('nexa:configUpdated'));
         window.dispatchEvent(new CustomEvent('nexa:productsUpdated'));
       } catch (error) {
         console.warn('Shared product catalogue could not be loaded. Check Supabase public SELECT policy:', error);
         window.NEXA_CLOUD_PRODUCTS = [];
+        window.NEXA_CLOUD_PRODUCTS_READY = true;
+        window.NEXA_CLOUD_ERROR = error?.message || 'The shared product catalogue could not be loaded.';
         window.dispatchEvent(new CustomEvent('nexa:productsUpdated'));
       }
     };
     script.onerror = () => {
       console.warn('Supabase client library could not be loaded.');
       window.NEXA_CLOUD_PRODUCTS = [];
+      window.NEXA_CLOUD_PRODUCTS_READY = true;
+      window.NEXA_CLOUD_ERROR = 'The Supabase client library could not be loaded.';
       window.dispatchEvent(new CustomEvent('nexa:productsUpdated'));
     };
-    document.head.appendChild(script);
+    if (window.supabase?.createClient) script.onload();
+    else document.head.appendChild(script);
   })();
 
 })();

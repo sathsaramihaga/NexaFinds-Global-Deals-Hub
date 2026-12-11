@@ -332,8 +332,455 @@ window.NEXA_DEFAULT_CATEGORIES = [
   }
 ];
 
+// AliExpress affiliate links supplied by the site owner. Jewelry is configured for Canada + United States;
+// all other links in this collection are configured for United States only.
+window.NEXA_ALIEXPRESS_LINKS = [
+  {
+    "id": "electronics",
+    "label": "Electronics",
+    "url": "https://s.click.aliexpress.com/e/_c3ipbqUv",
+    "shipTo": "United States",
+    "categoryIds": [
+      "electronics"
+    ],
+    "pageFiles": [
+      "electronics.html"
+    ],
+    "trackingId": "default",
+    "network": "AliExpress"
+  },
+  {
+    "id": "womens-clothing",
+    "label": "Women's Clothing / Fashion",
+    "url": "https://s.click.aliexpress.com/e/_c4VFiTat",
+    "shipTo": "United States",
+    "categoryIds": [
+      "fashion-women"
+    ],
+    "pageFiles": [
+      "fashion-women.html"
+    ],
+    "trackingId": "default",
+    "network": "AliExpress"
+  },
+  {
+    "id": "home-garden",
+    "label": "Home & Garden",
+    "url": "https://s.click.aliexpress.com/e/_c45IB069",
+    "shipTo": "United States",
+    "categoryIds": [
+      "home-living",
+      "garden-outdoor"
+    ],
+    "pageFiles": [
+      "home-living.html",
+      "garden-outdoor.html"
+    ],
+    "trackingId": "default",
+    "network": "AliExpress"
+  },
+  {
+    "id": "computers-office",
+    "label": "Computers & Office",
+    "url": "https://s.click.aliexpress.com/e/_c4XLeCH7",
+    "shipTo": "United States",
+    "categoryIds": [
+      "electronics",
+      "office-stationery"
+    ],
+    "pageFiles": [
+      "electronics.html",
+      "office-stationery.html"
+    ],
+    "trackingId": "default",
+    "network": "AliExpress"
+  },
+  {
+    "id": "beauty-health",
+    "label": "Beauty & Health",
+    "url": "https://s.click.aliexpress.com/e/_c4nsqkLB",
+    "shipTo": "United States",
+    "categoryIds": [
+      "health-personal-care"
+    ],
+    "pageFiles": [
+      "health-personal-care.html"
+    ],
+    "trackingId": "default",
+    "network": "AliExpress"
+  },
+  {
+    "id": "sports-entertainment",
+    "label": "Sports & Entertainment",
+    "url": "https://s.click.aliexpress.com/e/_c350PxRx",
+    "shipTo": "United States",
+    "categoryIds": [
+      "sports-fitness"
+    ],
+    "pageFiles": [
+      "sports-fitness.html"
+    ],
+    "trackingId": "default",
+    "network": "AliExpress"
+  },
+  {
+    "id": "toys-hobbies",
+    "label": "Toys & Hobbies",
+    "url": "https://s.click.aliexpress.com/e/_c3wMhSFX",
+    "shipTo": "United States",
+    "categoryIds": [
+      "toys-games"
+    ],
+    "pageFiles": [
+      "toys-games.html"
+    ],
+    "trackingId": "default",
+    "network": "AliExpress"
+  },
+  {
+    "id": "shoes",
+    "label": "Shoes",
+    "url": "https://s.click.aliexpress.com/e/_c42k2cGv",
+    "shipTo": "United States",
+    "categoryIds": [
+      "fashion-women",
+      "fashion-men"
+    ],
+    "pageFiles": [
+      "fashion-women.html",
+      "fashion-men.html"
+    ],
+    "trackingId": "default",
+    "network": "AliExpress"
+  },
+  {
+    "id": "jewelry",
+    "label": "Jewelry",
+    "url": "https://s.click.aliexpress.com/e/_c3FdwqFf",
+    "shipTo": "Canada + United States",
+    "categoryIds": [
+      "fashion-women"
+    ],
+    "pageFiles": [
+      "fashion-women.html"
+    ],
+    "trackingId": "default",
+    "network": "AliExpress"
+  },
+  {
+    "id": "home-appliances",
+    "label": "Home Appliances",
+    "url": "https://s.click.aliexpress.com/e/_c4VhDbzJ",
+    "shipTo": "United States",
+    "categoryIds": [
+      "kitchen-dining",
+      "home-living"
+    ],
+    "pageFiles": [
+      "kitchen-dining.html",
+      "home-living.html"
+    ],
+    "trackingId": "default",
+    "network": "AliExpress"
+  },
+  {
+    "id": "home-improvement",
+    "label": "Home Improvement",
+    "url": "https://s.click.aliexpress.com/e/_c3dWlqI9",
+    "shipTo": "United States",
+    "categoryIds": [
+      "home-living",
+      "home-decor",
+      "garden-outdoor"
+    ],
+    "pageFiles": [
+      "home-living.html",
+      "home-decor.html",
+      "garden-outdoor.html"
+    ],
+    "trackingId": "default",
+    "network": "AliExpress"
+  },
+  {
+    "id": "furniture",
+    "label": "Furniture",
+    "url": "https://s.click.aliexpress.com/e/_c4CF2wdj",
+    "shipTo": "United States",
+    "categoryIds": [
+      "home-living"
+    ],
+    "pageFiles": [
+      "home-living.html"
+    ],
+    "trackingId": "default",
+    "network": "AliExpress"
+  },
+  {
+    "id": "luggage-bags",
+    "label": "Luggage & Bags",
+    "url": "https://s.click.aliexpress.com/e/_c39EnDlP",
+    "shipTo": "United States",
+    "categoryIds": [
+      "travel",
+      "fashion-women",
+      "fashion-men"
+    ],
+    "pageFiles": [
+      "travel.html",
+      "fashion-women.html",
+      "fashion-men.html"
+    ],
+    "trackingId": "default",
+    "network": "AliExpress"
+  },
+  {
+    "id": "lighting",
+    "label": "Lighting",
+    "url": "https://s.click.aliexpress.com/e/_c38YLcA5",
+    "shipTo": "United States",
+    "categoryIds": [
+      "home-decor"
+    ],
+    "pageFiles": [
+      "home-decor.html"
+    ],
+    "trackingId": "default",
+    "network": "AliExpress"
+  },
+  {
+    "id": "automotive-accessories",
+    "label": "Automotive & Accessories",
+    "url": "https://s.click.aliexpress.com/e/_c3yLETVf",
+    "shipTo": "United States",
+    "categoryIds": [
+      "automotive"
+    ],
+    "pageFiles": [
+      "automotive.html"
+    ],
+    "trackingId": "default",
+    "network": "AliExpress"
+  },
+  {
+    "id": "electronic-components",
+    "label": "Electronic Components & Supplies",
+    "url": "https://s.click.aliexpress.com/e/_c2u48zCl",
+    "shipTo": "United States",
+    "categoryIds": [
+      "electronics",
+      "electronics-repair"
+    ],
+    "pageFiles": [
+      "electronics.html",
+      "electronics-repair.html"
+    ],
+    "trackingId": "default",
+    "network": "AliExpress"
+  },
+  {
+    "id": "office-school",
+    "label": "Office & School Supplies",
+    "url": "https://s.click.aliexpress.com/e/_c2QrgYOz",
+    "shipTo": "United States",
+    "categoryIds": [
+      "office-stationery"
+    ],
+    "pageFiles": [
+      "office-stationery.html"
+    ],
+    "trackingId": "default",
+    "network": "AliExpress"
+  },
+  {
+    "id": "mother-kids",
+    "label": "Mother & Kids",
+    "url": "https://s.click.aliexpress.com/e/_c3wuS7wZ",
+    "shipTo": "United States",
+    "categoryIds": [
+      "baby",
+      "boys"
+    ],
+    "pageFiles": [
+      "baby.html",
+      "boys.html"
+    ],
+    "trackingId": "default",
+    "network": "AliExpress"
+  },
+  {
+    "id": "weddings-events",
+    "label": "Weddings & Events",
+    "url": "https://s.click.aliexpress.com/e/_c3wrZPCz",
+    "shipTo": "United States",
+    "categoryIds": [
+      "gifts"
+    ],
+    "pageFiles": [
+      "gifts.html"
+    ],
+    "trackingId": "default",
+    "network": "AliExpress"
+  },
+  {
+    "id": "food",
+    "label": "Food",
+    "url": "https://s.click.aliexpress.com/e/_c3XNQ4yt",
+    "shipTo": "United States",
+    "categoryIds": [
+      "food-grocery"
+    ],
+    "pageFiles": [
+      "food-grocery.html"
+    ],
+    "trackingId": "default",
+    "network": "AliExpress"
+  },
+  {
+    "id": "watches",
+    "label": "Watches",
+    "url": "https://s.click.aliexpress.com/e/_c3lYniyv",
+    "shipTo": "United States",
+    "categoryIds": [
+      "wearables"
+    ],
+    "pageFiles": [
+      "wearables.html"
+    ],
+    "trackingId": "default",
+    "network": "AliExpress"
+  },
+  {
+    "id": "mens-clothing",
+    "label": "Men's Clothing",
+    "url": "https://s.click.aliexpress.com/e/_c4SpPJPx",
+    "shipTo": "United States",
+    "categoryIds": [
+      "fashion-men"
+    ],
+    "pageFiles": [
+      "fashion-men.html"
+    ],
+    "trackingId": "default",
+    "network": "AliExpress"
+  },
+  {
+    "id": "fashion-accessories",
+    "label": "Fashion Accessories",
+    "url": "https://s.click.aliexpress.com/e/_c3He9xrx",
+    "shipTo": "United States",
+    "categoryIds": [
+      "fashion-women",
+      "fashion-men"
+    ],
+    "pageFiles": [
+      "fashion-women.html",
+      "fashion-men.html"
+    ],
+    "trackingId": "default",
+    "network": "AliExpress"
+  },
+  {
+    "id": "pet-supplies",
+    "label": "Pet Supplies",
+    "url": "https://s.click.aliexpress.com/e/_c388LJrx",
+    "shipTo": "United States",
+    "categoryIds": [
+      "pets"
+    ],
+    "pageFiles": [
+      "pets.html"
+    ],
+    "trackingId": "default",
+    "network": "AliExpress"
+  },
+  {
+    "id": "travel-accessories",
+    "label": "Travel Accessories",
+    "url": "https://s.click.aliexpress.com/e/_c3jpnLcH",
+    "shipTo": "United States",
+    "categoryIds": [
+      "travel"
+    ],
+    "pageFiles": [
+      "travel.html"
+    ],
+    "trackingId": "default",
+    "network": "AliExpress"
+  },
+  {
+    "id": "outdoor-camping",
+    "label": "Outdoor & Camping",
+    "url": "https://s.click.aliexpress.com/e/_c4LrIKxR",
+    "shipTo": "United States",
+    "categoryIds": [
+      "outdoor-camping"
+    ],
+    "pageFiles": [
+      "outdoor-camping.html"
+    ],
+    "trackingId": "default",
+    "network": "AliExpress"
+  },
+  {
+    "id": "mobile-phones",
+    "label": "Mobile Phones & Accessories",
+    "url": "https://s.click.aliexpress.com/e/_c4WdEGid",
+    "shipTo": "United States",
+    "categoryIds": [
+      "electronics"
+    ],
+    "pageFiles": [
+      "electronics.html"
+    ],
+    "trackingId": "default",
+    "network": "AliExpress"
+  },
+  {
+    "id": "gaming",
+    "label": "Gaming",
+    "url": "https://s.click.aliexpress.com/e/_c4kQ9oYD",
+    "shipTo": "United States",
+    "categoryIds": [
+      "gaming"
+    ],
+    "pageFiles": [
+      "gaming.html"
+    ],
+    "trackingId": "default",
+    "network": "AliExpress"
+  },
+  {
+    "id": "garden-supplies",
+    "label": "Garden Supplies",
+    "url": "https://s.click.aliexpress.com/e/_c2wUyCRf",
+    "shipTo": "United States",
+    "categoryIds": [
+      "garden-outdoor"
+    ],
+    "pageFiles": [
+      "garden-outdoor.html"
+    ],
+    "trackingId": "default",
+    "network": "AliExpress"
+  },
+  {
+    "id": "beauty-tools",
+    "label": "Beauty Tools",
+    "url": "https://s.click.aliexpress.com/e/_c3keepzJ",
+    "shipTo": "United States",
+    "categoryIds": [
+      "health-personal-care"
+    ],
+    "pageFiles": [
+      "health-personal-care.html"
+    ],
+    "trackingId": "default",
+    "network": "AliExpress"
+  }
+];
+
 window.NEXA_SETTINGS = {
-  amazonTag: '',
+  amazonTag: 'nexafindsglob-20',
   siteName: 'NexaFinds Global'
 };
 

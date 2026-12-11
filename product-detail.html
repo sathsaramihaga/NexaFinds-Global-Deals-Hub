@@ -10,6 +10,11 @@
   <meta property="og:description" content="Review product information and continue to third-party retailers to confirm current prices and availability." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://sathsaramihaga.github.io/NexaFinds-Global-Deals-Hub/product-detail.html" />
+  <meta property="og:image" content="https://sathsaramihaga.github.io/NexaFinds-Global-Deals-Hub/assets/images/hero-banner.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Product Details | NexaFinds Global Deals Hub" />
+  <meta name="twitter:description" content="Review product information and confirm current prices and availability with the retailer." />
+  <meta name="twitter:image" content="https://sathsaramihaga.github.io/NexaFinds-Global-Deals-Hub/assets/images/hero-banner.jpg" />
   <title>Product Details | NexaFindsGlobal Deals Hub</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
@@ -43,17 +48,59 @@
       const params = new URLSearchParams(window.location.search);
       const id = params.get('id');
       let allProducts = NexaApp.getProducts();
-      let product = allProducts.find((p) => p.id === id) || allProducts[0];
+      let product = id ? allProducts.find((p) => p.id === id) : null;
 
       function renderDetail() {
-        if (!product) return;
-        document.title = `${product.title} — NexaFinds Global`;
+        const root = document.getElementById('product-detail-root');
+        if (!product && !window.NEXA_CLOUD_PRODUCTS_READY) {
+          document.title = 'Loading Product | NexaFinds Global';
+          root.innerHTML = `<section class="bg-white rounded-2xl border border-slate-200 p-8 text-center"><div class="animate-pulse text-sm font-semibold text-slate-600">Loading product details…</div></section>`;
+          document.getElementById('related-products-grid').innerHTML = '';
+          return;
+        }
+        if (!product && window.NEXA_CLOUD_ERROR) {
+          document.title = 'Catalogue Unavailable | NexaFinds Global';
+          root.innerHTML = `<section class="bg-white rounded-2xl border border-rose-200 p-8 text-center"><h1 class="text-2xl font-extrabold text-slate-900 mb-3">Product catalogue temporarily unavailable</h1><p class="text-sm text-slate-600 mb-5">We could not load product information just now. Please try again shortly.</p><a href="products.html" class="inline-flex px-5 py-3 rounded-xl bg-slate-900 text-white font-bold">Browse all products</a></section>`;
+          document.getElementById('related-products-grid').innerHTML = '';
+          return;
+        }
+        if (!product) {
+          document.title = 'Product Not Found | NexaFinds Global';
+          root.innerHTML = `<section class="bg-white rounded-2xl border border-slate-200 p-8 text-center"><h1 class="text-2xl font-extrabold text-slate-900 mb-3">Product not found</h1><p class="text-sm text-slate-600 mb-5">This product link may be incorrect or the product may no longer be available.</p><a href="products.html" class="inline-flex px-5 py-3 rounded-xl bg-slate-900 text-white font-bold">Browse all products</a></section>`;
+          document.getElementById('related-products-grid').innerHTML = '';
+          return;
+        }
+        document.title = `${product.title} | NexaFinds Global`;
+        const canonicalUrl = new URL(window.location.href);
+        canonicalUrl.search = '';
+        canonicalUrl.searchParams.set('id', product.id);
+        const canonical = document.querySelector('link[rel="canonical"]');
+        const ogUrl = document.querySelector('meta[property="og:url"]');
+        const ogTitle = document.querySelector('meta[property="og:title"]');
+        const ogImage = document.querySelector('meta[property="og:image"]');
+        const description = document.querySelector('meta[name="description"]');
+        const ogDescription = document.querySelector('meta[property="og:description"]');
+        const twitterTitle = document.querySelector('meta[name="twitter:title"]');
+        const twitterDescription = document.querySelector('meta[name="twitter:description"]');
+        const twitterImage = document.querySelector('meta[name="twitter:image"]');
+        if (canonical) canonical.href = canonicalUrl.toString();
+        if (ogUrl) ogUrl.content = canonicalUrl.toString();
+        if (ogTitle) ogTitle.content = product.title + ' | NexaFinds Global';
+        const pageDescription = String(product.shortDesc || product.description || 'Compare product details and check current price and availability with the retailer.').slice(0, 155);
+        if (description) description.content = pageDescription;
+        if (ogDescription) ogDescription.content = pageDescription;
+        if (twitterTitle) twitterTitle.content = product.title + ' | NexaFinds Global';
+        if (twitterDescription) twitterDescription.content = pageDescription;
+        if (product.image) {
+          if (ogImage) ogImage.content = product.image;
+          if (twitterImage) twitterImage.content = product.image;
+        }
         const discount = NexaApp.getDiscountPercent(product.priceUSD, product.originalPriceUSD);
         const saved = NexaApp.isWishlisted(product.id);
         const fallback = product.fallbackImage || 'assets/images/hero-banner.jpg';
         const offers = (product.extraOffers && product.extraOffers.length)
           ? product.extraOffers
-          : [{ store: product.store, priceUSD: product.priceUSD, url: product.affiliateUrl, note: 'Verified Direct Store Link' }];
+          : [{ store: product.store, priceUSD: product.priceUSD, url: product.affiliateUrl, note: 'Retailer Link' }];
 
         document.getElementById('product-detail-root').innerHTML = `
           <nav class="text-xs text-slate-500 mb-6 flex items-center gap-2">
@@ -68,12 +115,12 @@
             <!-- Left Gallery -->
             <div class="lg:col-span-5 bg-white rounded-3xl border border-slate-200 p-4 sm:p-6 shadow-xs">
               <div class="relative aspect-square rounded-2xl bg-slate-100 overflow-hidden">
-                ${product.image ? `<img src="${NexaApp.escapeHtml(product.image)}" onerror="this.onerror=null;this.src='${NexaApp.escapeHtml(fallback)}';" alt="${NexaApp.escapeHtml(product.title)}" class="w-full h-full object-cover" />` : `<div class="w-full h-full flex flex-col items-center justify-center gap-4 bg-gradient-to-br from-rose-50 via-white to-orange-50 text-slate-500"><i class="fa-solid fa-shirt text-8xl text-rose-300"></i><span class="text-sm font-semibold">View product photos on Amazon</span></div>`}
+                ${product.image ? `<img src="${NexaApp.escapeHtml(product.image)}" onerror="this.onerror=null;this.src='${NexaApp.escapeHtml(fallback)}';" alt="${NexaApp.escapeHtml(product.title)}" class="w-full h-full object-cover" />` : `<div class="w-full h-full flex flex-col items-center justify-center gap-4 bg-gradient-to-br from-rose-50 via-white to-orange-50 text-slate-500"><i class="fa-solid fa-shirt text-8xl text-rose-300"></i><span class="text-sm font-semibold">View product photos</span></div>`}
                 ${discount > 0 ? `<span class="absolute top-4 left-4 px-3 py-1.5 rounded-full bg-rose-600 text-white text-xs font-extrabold shadow">SAVE ${discount}%</span>` : ''}
               </div>
               <div class="mt-4 flex items-center justify-between text-xs text-slate-500 px-1">
-                <span><i class="fa-solid fa-shield-check text-emerald-600 mr-1"></i>Verified Store Redirect</span>
-                <span><i class="fa-solid fa-arrow-pointer text-amber-500 mr-1"></i>${Number(product.clicks || 0).toLocaleString()} Shoppers Viewed</span>
+                <span><i class="fa-solid fa-shield-check text-emerald-600 mr-1"></i>Retailer Link</span>
+                <span><i class="fa-solid fa-arrow-pointer text-amber-500 mr-1"></i>${Number(product.clicks || 0).toLocaleString()} Affiliate Clicks</span>
               </div>
             </div>
 
@@ -86,14 +133,14 @@
 
               <h1 class="font-display font-extrabold text-2xl sm:text-3xl text-slate-900 leading-tight">${NexaApp.escapeHtml(product.title)}</h1>
 
-              ${Number(product.rating) > 0 && Number(product.reviewsCount) > 0 ? `<div class="flex items-center gap-3 text-sm"><div class="flex items-center gap-1 text-amber-400"><i class="fa-solid fa-star"></i></div><span class="font-bold text-slate-900">${Number(product.rating).toFixed(1)}</span><span class="text-slate-500">(${Number(product.reviewsCount).toLocaleString()} retailer reviews · manually entered)</span></div>` : `<p class="text-sm text-slate-500">Customer rating not verified on NexaFinds. Check Amazon for current reviews.</p>`}
+              ${Number(product.rating) > 0 && Number(product.reviewsCount) > 0 ? `<div class="flex items-center gap-3 text-sm"><div class="flex items-center gap-1 text-amber-400"><i class="fa-solid fa-star"></i></div><span class="font-bold text-slate-900">${Number(product.rating).toFixed(1)}</span><span class="text-slate-500">(${Number(product.reviewsCount).toLocaleString()} retailer reviews · manually entered)</span></div>` : `<p class="text-sm text-slate-500">Customer rating not verified on NexaFinds. Check ${NexaApp.escapeHtml(product.store || 'the retailer')} for current reviews.</p>`}
 
               ${(product.sizes?.length || product.colors?.length) ? `<div class="rounded-2xl border border-slate-200 bg-white p-4 space-y-3">${product.sizes?.length ? `<div><p class="text-xs font-bold text-slate-700 mb-2">Available Sizes</p><div class="flex flex-wrap gap-2">${product.sizes.map(size => `<span class="px-3 py-1.5 rounded-lg border border-slate-300 text-sm font-semibold">${NexaApp.escapeHtml(size)}</span>`).join('')}</div></div>` : ''}${product.colors?.length ? `<div><p class="text-xs font-bold text-slate-700 mb-2">Available Colors</p><div class="flex flex-wrap gap-2">${product.colors.map(color => `<span class="px-3 py-1.5 rounded-lg border border-slate-300 text-sm">${NexaApp.escapeHtml(color)}</span>`).join('')}</div></div>` : ''}</div>` : ''}
 
               <div class="bg-white rounded-2xl border border-slate-200 p-5">
                 <div class="flex items-baseline gap-3">
                   <span class="text-3xl font-extrabold text-slate-900">${NexaApp.formatPrice(product.priceUSD)}</span>
-                  ${product.originalPriceUSD > product.priceUSD ? `<span class="text-base text-slate-400 line-through">${NexaApp.formatPrice(product.originalPriceUSD)}</span>` : ''}
+                  ${product.priceUSD != null && product.originalPriceUSD != null && product.originalPriceUSD > product.priceUSD ? `<span class="text-base text-slate-400 line-through">${NexaApp.formatPrice(product.originalPriceUSD)}</span>` : ''}
                 </div>
                 ${product.couponCode ? `
                   <div class="mt-3 flex items-center justify-between gap-2 p-2.5 rounded-xl bg-amber-50 border border-amber-200">
@@ -126,8 +173,8 @@
             <!-- Right Column: Multi-Store Comparison + Sidebar Ad -->
             <div class="lg:col-span-3 space-y-6">
               <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
-                <h3 class="font-display font-bold text-base text-slate-900 mb-1">Compare Global Stores</h3>
-                <p class="text-xs text-slate-500 mb-4">Choose the best shipping option for your country.</p>
+                <h3 class="font-display font-bold text-base text-slate-900 mb-1">Retailer Options</h3>
+                <p class="text-xs text-slate-500 mb-4">Review the listed retailer option and confirm delivery availability, shipping cost and final price at checkout.</p>
                 <div class="space-y-3">
                   ${offers.map((o) => `
                     <a href="${NexaApp.escapeHtml(NexaApp.buildAffiliateUrl(o.url))}" target="_blank" rel="noopener sponsored" onclick="NexaApp.trackAffiliateClick('${NexaApp.escapeHtml(product.id)}', '${NexaApp.escapeHtml(o.store)}')" class="block p-3 rounded-xl border border-slate-200 hover:border-orange-400 hover:bg-orange-50/40 transition">
@@ -136,7 +183,7 @@
                         <span class="font-extrabold text-sm text-orange-600">${NexaApp.formatPrice(o.priceUSD)}</span>
                       </div>
                       <div class="flex items-center justify-between text-[11px] text-slate-500">
-                        <span>${NexaApp.escapeHtml(o.note || 'Global Shipping')}</span>
+                        <span>${NexaApp.escapeHtml(o.note || 'Check delivery details')}</span>
                         <span class="font-bold text-slate-800">Go ↗</span>
                       </div>
                     </a>
@@ -157,7 +204,7 @@
       }
 
       renderDetail();
-      window.addEventListener('nexa:productsUpdated', () => { allProducts = NexaApp.getProducts(); product = allProducts.find((p) => p.id === id) || allProducts[0]; renderDetail(); });
+      window.addEventListener('nexa:productsUpdated', () => { allProducts = NexaApp.getProducts(); product = id ? allProducts.find((p) => p.id === id) : null; renderDetail(); });
       window.addEventListener('nexa:currencyChanged', renderDetail);
       window.addEventListener('nexa:wishlistUpdated', renderDetail);
     });
