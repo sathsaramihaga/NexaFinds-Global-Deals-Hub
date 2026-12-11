@@ -735,12 +735,12 @@
             <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-2">
                 <span class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-soft-pulse"></span>
-                <span>Curated Global Deals from <strong>Amazon, AliExpress, eBay & Walmart</strong> • Worldwide Shipping</span>
+                <span>Worldwide shopping made easier • Discover products from leading global retailers</span>
               </div>
               <div class="flex items-center gap-4">
                 <a href="affiliate-disclosure.html" class="hover:text-amber-400 transition hidden sm:inline">Affiliate Disclosure</a>
                 <a href="manage.html" class="text-amber-400 hover:text-amber-300 font-semibold transition">
-                  <i class="fa-solid fa-plus-circle mr-1"></i>Add Product / Ad Code
+                  <i class="fa-solid fa-user-gear mr-1"></i>Owner Studio
                 </a>
               </div>
             </div>
@@ -762,12 +762,12 @@
                 </a>
 
                 <!-- Global Search -->
-                <form onsubmit="NexaApp.handleGlobalSearch(event)" class="hidden md:flex flex-1 max-w-md mx-4">
+                <form onsubmit="NexaApp.handleGlobalSearch(event)" class="hidden md:flex flex-1 max-w-2xl mx-5">
                   <div class="relative w-full">
                     <input
                       type="search"
                       id="global-search-input"
-                      placeholder="Search Amazon, eBay, AliExpress products..."
+                      placeholder="Search products, brands and categories..."
                       class="w-full pl-4 pr-11 py-2 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 outline-none text-sm transition"
                     />
                     <button type="submit" aria-label="Search" class="absolute right-1.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg bg-slate-900 hover:bg-orange-500 text-white flex items-center justify-center transition">
