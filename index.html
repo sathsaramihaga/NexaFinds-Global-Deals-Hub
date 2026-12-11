@@ -32,11 +32,11 @@
     .market-hero aside { border:1px solid #e8e0fb !important; box-shadow:0 12px 32px rgba(70,43,140,.09) !important; }
     .market-side-link { display:flex; align-items:center; gap:.7rem; padding:.68rem .8rem; border-radius:.75rem; color:#34305a; font-size:.84rem; font-weight:650; transition:.18s; }
     .market-side-link:hover { background:linear-gradient(100deg,#f2eaff,#edf3ff); color:#7028e8; transform:translateX(2px); }
-    .market-hero section.lg\\:col-span-6 { background:linear-gradient(125deg,#371078,#7028e8 52%,#246bfe) !important; box-shadow:0 18px 40px rgba(77,38,166,.22) !important; }
-    .market-hero section.lg\\:col-span-6 > img { opacity:.28 !important; mix-blend-mode:screen; }
-    .market-hero section.lg\\:col-span-6 > div:nth-child(2) { background:linear-gradient(105deg,rgba(48,10,111,.93),rgba(91,36,196,.78) 55%,rgba(28,91,220,.5)) !important; }
-    .market-hero section.lg\\:col-span-6 a[href="products.html"] { background:linear-gradient(100deg,#ff8a26,#ff5b45) !important; color:#fff !important; box-shadow:0 10px 24px rgba(255,111,45,.28) !important; }
-    .market-hero section.lg\\:col-span-6 a[href="categories.html"] { border-color:rgba(255,255,255,.5) !important; }
+    .market-hero .grid > section { background:linear-gradient(125deg,#371078,#7028e8 52%,#246bfe) !important; box-shadow:0 18px 40px rgba(77,38,166,.22) !important; }
+    .market-hero .grid > section > img { opacity:.28 !important; mix-blend-mode:screen; }
+    .market-hero .grid > section > div:nth-child(2) { background:linear-gradient(105deg,rgba(48,10,111,.93),rgba(91,36,196,.78) 55%,rgba(28,91,220,.5)) !important; }
+    .market-hero .grid > section a[href="products.html"] { background:linear-gradient(100deg,#ff8a26,#ff5b45) !important; color:#fff !important; box-shadow:0 10px 24px rgba(255,111,45,.28) !important; }
+    .market-hero .grid > section a[href="categories.html"] { border-color:rgba(255,255,255,.5) !important; }
     .market-tile { box-shadow:0 10px 25px rgba(44,35,100,.13) !important; border:1px solid rgba(255,255,255,.8); }
     .market-tile img { transition:transform .35s ease; }
     .market-tile:hover img { transform:scale(1.07); }
@@ -55,7 +55,7 @@
     main section a[href="categories.html"], main section a[href="products.html"] { transition:all .2s ease; }
     @media(max-width:767px) {
       .market-hero { background:linear-gradient(150deg,#f0eaff,#eef4ff 60%,#fff2e8); }
-      .market-hero section.lg\\:col-span-6 { min-height:340px !important; }
+      .market-hero .grid > section { min-height:340px !important; }
       #nexa-header header .h-16 { height:auto; min-height:4.25rem; }
     }
   </style>
