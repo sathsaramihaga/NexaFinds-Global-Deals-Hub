@@ -106,3 +106,18 @@ h1, h2, h3, h4, .font-display {
 .animate-soft-pulse {
   animation: softPulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
 }
+
+
+/* Product card images: keep the full product visible at a consistent size */
+.product-card > .relative.aspect-square {
+  background: #ffffff !important;
+}
+.product-card .product-img {
+  object-fit: contain !important;
+  padding: 14px;
+  background: #ffffff;
+  transform: none !important;
+}
+.product-card:hover .product-img {
+  transform: none !important;
+}
