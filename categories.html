@@ -83,6 +83,7 @@
         .map((c) => {
           const count = products.filter((p) => p.category === c.id).length;
           const fallback = c.fallbackImage || 'assets/images/hero-banner.jpg';
+          const aliExpressLink = (window.NEXA_ALIEXPRESS_LINKS || []).find((link) => (link.categoryIds || []).includes(c.id));
           return `
             <div class="group bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-xs hover:shadow-xl transition flex flex-col">
               <a href="${NexaApp.escapeHtml(c.pageUrl || ('categories/' + c.id + '.html'))}" class="block">
@@ -103,6 +104,7 @@
                 <div class="flex items-center gap-3">
                   <a href="${NexaApp.escapeHtml(c.pageUrl || ('categories/' + c.id + '.html'))}" class="text-sm font-bold text-orange-600 hover:underline">View Guide</a>
                   ${c.amazonSearchUrl ? `<a href="${NexaApp.escapeHtml(NexaApp.buildAffiliateUrl(c.amazonSearchUrl))}" target="_blank" rel="noopener noreferrer sponsored" class="text-sm font-bold text-slate-800 hover:text-orange-600">Shop Amazon ↗</a>` : ''}
+                  ${aliExpressLink ? `<a href="${NexaApp.escapeHtml(aliExpressLink.url)}" target="_blank" rel="nofollow sponsored noopener noreferrer" class="text-sm font-bold text-emerald-700 hover:text-emerald-800">Shop AliExpress ↗</a>` : ''}
                 </div>
               </div>
             </div>
