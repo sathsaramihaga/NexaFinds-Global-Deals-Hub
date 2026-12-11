@@ -4,274 +4,263 @@
   <meta name="google-site-verification" content="pajnjIDCHxUBLserf-fLjdTPQiigk2F26AAi8mdtnPs" />
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Explore curated products, practical buying guides and shopping links from Amazon, AliExpress, eBay and Walmart. Compare product details and retailer terms before you buy." />
+  <meta name="description" content="Discover selected products from Amazon, AliExpress, eBay and Walmart. Browse categories, compare product details and shop with global retailers." />
   <meta name="robots" content="index,follow" />
   <link rel="canonical" href="https://sathsaramihaga.github.io/NexaFinds-Global-Deals-Hub/" />
-  <meta property="og:title" content="NexaFinds Global Deals Hub | Curated Global Finds" />
-  <meta property="og:description" content="Explore curated products, practical buying guides and shopping links from leading global retailers." />
+  <meta property="og:title" content="NexaFinds Global Deals Hub | Global Shopping Marketplace" />
+  <meta property="og:description" content="Explore global product finds across electronics, fashion, gaming, home and more." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://sathsaramihaga.github.io/NexaFinds-Global-Deals-Hub/" />
-  <title>NexaFinds Global Deals Hub | Curated Global Finds</title>
+  <title>NexaFinds Global Deals Hub | Global Shopping Marketplace</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
   <link rel="stylesheet" href="assets/css/style.css" />
+  <style>
+    .market-hero { background: #f4f6f8; }
+    .market-side-link { display:flex; align-items:center; gap:.7rem; padding:.62rem .8rem; border-radius:.65rem; color:#334155; font-size:.84rem; font-weight:600; transition:.18s; }
+    .market-side-link:hover { background:#fff7ed; color:#c2410c; }
+    .market-tile img { transition:transform .35s ease; }
+    .market-tile:hover img { transform:scale(1.06); }
+    .market-product-mini img { transition:transform .25s ease; }
+    .market-product-mini:hover img { transform:scale(1.04); }
+    @media(max-width:767px){ .market-hero-grid{grid-template-columns:1fr;} }
+  </style>
 </head>
 <body class="bg-slate-50 text-slate-900 antialiased">
-
   <div id="nexa-header"></div>
 
   <main>
-    <!-- Hero Showcase Section -->
-    <section class="relative bg-slate-950 text-white overflow-hidden">
-      <div class="absolute inset-0">
-        <img src="assets/images/hero-banner.jpg" alt="Curated Global Tech & Lifestyle Products" class="w-full h-full object-cover opacity-45 md:opacity-60 object-center" />
-        <div class="absolute inset-0 bg-gradient-to-r from-slate-950 via-slate-950/85 to-slate-950/35"></div>
-      </div>
-
-      <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 lg:py-24">
-        <div class="grid lg:grid-cols-12 gap-10 items-center">
-          <div class="lg:col-span-7 space-y-6">
-            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-300 text-xs font-bold tracking-wide uppercase">
-              <i class="fa-solid fa-globe"></i>
-              <span>Useful Finds. Global Retailers. Smarter Shopping.</span>
+    <!-- Marketplace-style discovery hero -->
+    <section class="market-hero border-b border-slate-200">
+      <div class="max-w-7xl mx-auto px-3 sm:px-5 lg:px-8 py-5">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <aside class="hidden lg:block lg:col-span-3 bg-white rounded-xl border border-slate-200 p-3 shadow-sm">
+            <div class="flex items-center gap-2 px-3 py-2 mb-1 text-slate-900 font-extrabold">
+              <i class="fa-solid fa-bars-staggered text-orange-600"></i>
+              <span>Shop by Category</span>
             </div>
+            <nav id="home-category-menu" class="space-y-0.5" aria-label="Shop categories">
+              <div class="px-3 py-4 text-sm text-slate-400">Loading categories…</div>
+            </nav>
+            <a href="categories.html" class="mt-2 mx-2 flex items-center justify-between rounded-lg bg-slate-50 px-3 py-2.5 text-sm font-bold text-orange-700 hover:bg-orange-50">
+              View all categories <i class="fa-solid fa-arrow-right text-xs"></i>
+            </a>
+          </aside>
 
-            <h1 class="font-display font-extrabold text-3xl sm:text-5xl lg:text-[3.4rem] leading-[1.1] tracking-tight">
-              Discover <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-amber-400 to-orange-500">Great Finds</span> from Global Retailers.
-            </h1>
-
-            <p class="text-slate-300 text-base sm:text-lg max-w-xl leading-relaxed">
-              Find useful tech, lifestyle and everyday products in one place. Explore curated retailer links, compare key product details and check delivery, seller and return terms before ordering.
-            </p>
-
-            <div class="flex flex-wrap gap-3 pt-1">
-              <a href="products.html" class="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-extrabold text-sm sm:text-base shadow-lg shadow-orange-500/25 transition">
-                <span>Browse All Deals</span>
-                <i class="fa-solid fa-arrow-right"></i>
-              </a>
-              <a href="categories.html" class="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-white/10 hover:bg-white/15 backdrop-blur border border-white/20 text-white font-bold text-sm sm:text-base transition">
-                <i class="fa-solid fa-layer-group text-amber-400"></i>
-                <span>Explore Categories</span>
-              </a>
-            </div>
-
-            <!-- Partner Logos Strip -->
-            <div class="pt-4 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-slate-400 font-semibold">
-              <span class="uppercase tracking-wider text-slate-500">Explore Retailers:</span>
-              <span class="flex items-center gap-1.5 text-slate-200"><i class="fa-brands fa-amazon text-amber-400"></i> Amazon</span>
-              <span class="flex items-center gap-1.5 text-slate-200"><i class="fa-solid fa-bag-shopping text-rose-400"></i> AliExpress</span>
-              <span class="flex items-center gap-1.5 text-slate-200"><i class="fa-brands fa-ebay text-sky-400"></i> eBay</span>
-              <span class="flex items-center gap-1.5 text-slate-200"><i class="fa-solid fa-star text-yellow-400"></i> Walmart</span>
-            </div>
-          </div>
-
-          <!-- Clear value proposition panel; featured products appear only once below -->
-          <div class="lg:col-span-5 hidden sm:block">
-            <div class="max-w-md ml-auto rounded-3xl border border-white/15 bg-white/10 backdrop-blur-xl p-7 shadow-2xl">
-              <div class="flex items-center gap-3 mb-6">
-                <span class="flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-400/15 text-amber-300"><i class="fa-solid fa-compass text-xl"></i></span>
-                <div><p class="text-white font-extrabold">Your global shopping guide</p><p class="text-xs text-slate-300">Discover • Compare • Choose</p></div>
+          <section class="lg:col-span-6 relative min-h-[330px] sm:min-h-[390px] overflow-hidden rounded-xl bg-slate-900 shadow-sm">
+            <img src="assets/images/hero-banner.jpg" alt="Explore global shopping finds" class="absolute inset-0 w-full h-full object-cover opacity-75" />
+            <div class="absolute inset-0 bg-gradient-to-r from-slate-950/90 via-slate-950/55 to-slate-950/10"></div>
+            <div class="relative z-10 flex min-h-[330px] sm:min-h-[390px] flex-col justify-center p-7 sm:p-10 text-white">
+              <span class="inline-flex w-fit items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-amber-200">
+                <i class="fa-solid fa-globe"></i> Global shopping destination
+              </span>
+              <h1 class="mt-5 max-w-xl font-display text-3xl sm:text-4xl lg:text-[2.7rem] font-extrabold leading-tight">
+                Discover products.<br /><span class="text-amber-300">Shop the world.</span>
+              </h1>
+              <p class="mt-3 max-w-md text-sm sm:text-base leading-relaxed text-slate-200">
+                Explore useful finds across technology, fashion, gaming and home from leading global retailers.
+              </p>
+              <div class="mt-6 flex flex-wrap gap-3">
+                <a href="products.html" class="inline-flex items-center gap-2 rounded-lg bg-orange-500 px-5 py-3 text-sm font-extrabold text-white shadow-lg transition hover:bg-orange-400">
+                  Explore Products <i class="fa-solid fa-arrow-right"></i>
+                </a>
+                <a href="categories.html" class="inline-flex items-center gap-2 rounded-lg border border-white/50 bg-white/10 px-5 py-3 text-sm font-bold text-white transition hover:bg-white/20">
+                  Browse Categories
+                </a>
               </div>
-              <div class="space-y-4">
-                <div class="flex gap-3"><i class="fa-solid fa-check-circle text-emerald-300 mt-1"></i><p class="text-sm text-slate-200"><strong class="text-white">Curated discovery</strong><br />Browse useful finds across tech, fashion, home and everyday essentials.</p></div>
-                <div class="flex gap-3"><i class="fa-solid fa-scale-balanced text-amber-300 mt-1"></i><p class="text-sm text-slate-200"><strong class="text-white">Compare before buying</strong><br />Review specifications, seller details, delivery and return terms.</p></div>
-                <div class="flex gap-3"><i class="fa-solid fa-arrow-up-right-from-square text-sky-300 mt-1"></i><p class="text-sm text-slate-200"><strong class="text-white">Shop with retailers</strong><br />Complete purchases securely on the retailer's own website.</p></div>
+              <div class="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-bold text-white/90">
+                <span><i class="fa-brands fa-amazon mr-1 text-amber-300"></i>Amazon</span>
+                <span><i class="fa-solid fa-bag-shopping mr-1 text-rose-300"></i>AliExpress</span>
+                <span><i class="fa-brands fa-ebay mr-1 text-sky-300"></i>eBay</span>
+                <span><i class="fa-solid fa-store mr-1 text-yellow-300"></i>Walmart</span>
               </div>
-              <a href="affiliate-disclosure.html" class="inline-flex items-center gap-2 mt-7 text-xs font-bold text-amber-300 hover:text-amber-200">How affiliate links work <i class="fa-solid fa-arrow-right"></i></a>
             </div>
-          </div>
+          </section>
+
+          <aside class="lg:col-span-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+            <div class="mb-3 flex items-center justify-between">
+              <div>
+                <p class="text-[10px] font-extrabold uppercase tracking-[.16em] text-orange-600">Popular right now</p>
+                <h2 class="font-display text-lg font-extrabold text-slate-900">Trending Products</h2>
+              </div>
+              <a href="products.html" class="text-xs font-bold text-orange-700 hover:underline">See all</a>
+            </div>
+            <div id="home-trending-list" class="divide-y divide-slate-100">
+              <div class="py-8 text-center text-xs text-slate-400">Loading products…</div>
+            </div>
+          </aside>
         </div>
       </div>
     </section>
 
-    <!-- AD SLOT 1: Top Leaderboard AdSense / Sponsored Banner -->
-    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8">
-      <div data-ad-slot="leaderboard_top"></div>
-    </section>
-
-    <!-- Categories Showcase -->
-    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-12">
-      <div class="flex items-end justify-between gap-4 mb-6">
+    <!-- Visual category tiles -->
+    <section class="max-w-7xl mx-auto px-3 sm:px-5 lg:px-8 py-9 sm:py-11">
+      <div class="mb-5 flex items-end justify-between gap-3">
         <div>
-          <span class="text-xs font-bold uppercase tracking-widest text-orange-600">Find what you need</span>
-          <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-slate-900 mt-1">Shop by Category</h2>
+          <p class="text-[10px] font-extrabold uppercase tracking-[.18em] text-orange-600">Explore the marketplace</p>
+          <h2 class="mt-1 font-display text-2xl sm:text-3xl font-extrabold text-slate-900">Shop by Category</h2>
         </div>
-        <a href="categories.html" class="text-sm font-bold text-slate-700 hover:text-orange-600 inline-flex items-center gap-1.5 transition">
-          View All <i class="fa-solid fa-chevron-right text-xs"></i>
-        </a>
+        <a href="categories.html" class="mb-1 text-sm font-bold text-orange-700 hover:underline">All categories <i class="fa-solid fa-arrow-right ml-1 text-xs"></i></a>
       </div>
-
-      <div id="home-categories-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
-        <!-- Populated by JS -->
+      <div id="home-categories-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+        <div class="col-span-full rounded-xl bg-white p-8 text-center text-sm text-slate-400">Loading categories…</div>
       </div>
     </section>
 
-    <!-- Curated product catalogue -->
-    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-14">
-      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
-        <div>
-          <span class="text-xs font-bold uppercase tracking-widest text-orange-600">Handpicked discoveries</span>
-          <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-slate-900 mt-1">Explore Curated Products</h2>
-        </div>
-
-        <!-- Quick Store Tabs -->
-        <div class="flex flex-wrap gap-2" id="home-store-tabs">
-          <button data-store="ALL" class="store-tab px-3.5 py-1.5 rounded-full text-xs font-bold bg-slate-900 text-white transition">All Stores</button>
-          <button data-store="Amazon" class="store-tab px-3.5 py-1.5 rounded-full text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:border-slate-400 transition">Amazon</button>
-          <button data-store="AliExpress" class="store-tab px-3.5 py-1.5 rounded-full text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:border-slate-400 transition">AliExpress</button>
-          <button data-store="eBay" class="store-tab px-3.5 py-1.5 rounded-full text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:border-slate-400 transition">eBay</button>
-          <button data-store="Walmart" class="store-tab px-3.5 py-1.5 rounded-full text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:border-slate-400 transition">Walmart</button>
-        </div>
-      </div>
-
-      <div id="home-products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-        <!-- Populated by JS -->
-      </div>
-
-      <div class="text-center mt-10">
-        <a href="products.html" class="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm shadow-md transition">
-          <span>Explore Full Catalog</span>
-          <i class="fa-solid fa-arrow-right"></i>
-        </a>
-      </div>
-    </section>
-
-    <!-- Helpful content hub: original editorial content supports organic discovery -->
-    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-14">
-      <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-9">
-        <span class="text-xs font-bold uppercase tracking-widest text-emerald-700">Make informed choices</span>
-        <h2 class="font-display font-extrabold text-2xl sm:text-3xl text-slate-900 mt-1">Practical Buying Guides</h2>
-        <p class="text-sm text-slate-600 mt-2 max-w-2xl">Straightforward checklists to help you compare important features, compatibility, product details and seller terms before visiting a retailer.</p>
-        <div class="grid md:grid-cols-3 gap-4 mt-6">
-          <a class="rounded-2xl border border-slate-200 p-5 hover:border-orange-400 hover:shadow-md transition" href="guides/headphones-buying-guide.html"><span class="text-xs font-bold text-orange-700">TECHNOLOGY</span><h3 class="font-bold text-slate-900 mt-2">How to Choose Headphones</h3><p class="text-sm text-slate-600 mt-2">Understand fit, noise control, battery life and connection options.</p><span class="inline-block text-sm font-bold text-orange-700 mt-4">Read guide →</span></a>
-          <a class="rounded-2xl border border-slate-200 p-5 hover:border-orange-400 hover:shadow-md transition" href="guides/kitchen-appliance-buying-guide.html"><span class="text-xs font-bold text-emerald-700">HOME & KITCHEN</span><h3 class="font-bold text-slate-900 mt-2">Kitchen Appliance Checklist</h3><p class="text-sm text-slate-600 mt-2">Check capacity, power, cleaning, dimensions and warranty.</p><span class="inline-block text-sm font-bold text-orange-700 mt-4">Read guide →</span></a>
-          <a class="rounded-2xl border border-slate-200 p-5 hover:border-orange-400 hover:shadow-md transition" href="guides/travel-accessories-guide.html"><span class="text-xs font-bold text-indigo-700">TRAVEL</span><h3 class="font-bold text-slate-900 mt-2">Choosing Travel Accessories</h3><p class="text-sm text-slate-600 mt-2">Compare luggage sizes, organizers, weight and travel rules.</p><span class="inline-block text-sm font-bold text-orange-700 mt-4">Read guide →</span></a>
-        </div>
-      </div>
-    </section>
-
-    <!-- AD SLOT 2: Mid-Page Native In-Feed Sponsored Banner -->
-    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-14">
-      <div data-ad-slot="in_feed_native"></div>
-    </section>
-
-    <!-- Why Shoppers Trust NexaFinds + Owner Monetization CTA -->
-    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-14">
-      <div class="grid md:grid-cols-3 gap-6">
-        <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs">
-          <div class="w-12 h-12 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center text-xl mb-4">
-            <i class="fa-solid fa-shield-halved"></i>
+    <!-- Featured catalogue -->
+    <section class="border-y border-slate-200 bg-white py-9 sm:py-11">
+      <div class="max-w-7xl mx-auto px-3 sm:px-5 lg:px-8">
+        <div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p class="text-[10px] font-extrabold uppercase tracking-[.18em] text-orange-600">Selected global finds</p>
+            <h2 class="mt-1 font-display text-2xl sm:text-3xl font-extrabold text-slate-900">Featured Products</h2>
           </div>
-          <h3 class="font-display font-bold text-lg text-slate-900 mb-2">Direct Retailer Links</h3>
-          <p class="text-sm text-slate-600 leading-relaxed">
-            We link to retailer listings so you can review the latest product information. Always check the seller, final price, delivery options, buyer protection and return policy on the retailer website.
-          </p>
-        </div>
-
-        <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs">
-          <div class="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-xl mb-4">
-            <i class="fa-solid fa-money-bill-trend-up"></i>
+          <div class="flex flex-wrap gap-2" id="home-store-tabs">
+            <button data-store="ALL" class="store-tab rounded-full bg-slate-900 px-4 py-2 text-xs font-bold text-white">All Stores</button>
+            <button data-store="Amazon" class="store-tab rounded-full border border-slate-200 px-4 py-2 text-xs font-bold text-slate-700 hover:border-orange-400">Amazon</button>
+            <button data-store="AliExpress" class="store-tab rounded-full border border-slate-200 px-4 py-2 text-xs font-bold text-slate-700 hover:border-orange-400">AliExpress</button>
+            <button data-store="eBay" class="store-tab rounded-full border border-slate-200 px-4 py-2 text-xs font-bold text-slate-700 hover:border-orange-400">eBay</button>
+            <button data-store="Walmart" class="store-tab rounded-full border border-slate-200 px-4 py-2 text-xs font-bold text-slate-700 hover:border-orange-400">Walmart</button>
           </div>
-          <h3 class="font-display font-bold text-lg text-slate-900 mb-2">Dual Revenue Engine</h3>
-          <p class="text-sm text-slate-600 leading-relaxed">
-            Some links may earn NexaFinds a commission at no extra cost to you. We may also display clearly labelled advertising or sponsored placements.
-          </p>
         </div>
-
-        <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-xs">
-          <div class="w-12 h-12 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center text-xl mb-4">
-            <i class="fa-solid fa-sliders"></i>
-          </div>
-          <h3 class="font-display font-bold text-lg text-slate-900 mb-2">No-Code Owner Studio</h3>
-          <p class="text-sm text-slate-600 leading-relaxed mb-3">
-            Manage product listings, update retailer links, and configure approved advertising placements from the private Owner Studio.
-          </p>
-          <a href="manage.html" class="text-sm font-bold text-orange-600 hover:text-orange-700 inline-flex items-center gap-1">
-            Open Owner Studio <i class="fa-solid fa-arrow-right text-xs"></i>
+        <div id="home-products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+          <div class="col-span-full rounded-xl bg-slate-50 p-10 text-center text-sm text-slate-400">Loading product catalogue…</div>
+        </div>
+        <div class="mt-8 text-center">
+          <a href="products.html" class="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-6 py-3 text-sm font-bold text-white transition hover:bg-orange-600">
+            View all products <i class="fa-solid fa-arrow-right"></i>
           </a>
         </div>
       </div>
     </section>
 
-    <!-- AD SLOT 3: Footer Banner -->
-    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-14">
-      <div data-ad-slot="footer_banner"></div>
+    <!-- Buying guides and store destinations -->
+    <section class="max-w-7xl mx-auto px-3 sm:px-5 lg:px-8 py-9 sm:py-11">
+      <div class="grid gap-5 lg:grid-cols-3">
+        <div class="lg:col-span-2 rounded-xl border border-slate-200 bg-white p-6 sm:p-7">
+          <p class="text-[10px] font-extrabold uppercase tracking-[.18em] text-orange-600">Shop smarter</p>
+          <h2 class="mt-1 font-display text-2xl font-extrabold text-slate-900">Helpful Buying Guides</h2>
+          <div class="mt-5 grid gap-3 sm:grid-cols-3">
+            <a href="guides/headphones-buying-guide.html" class="rounded-lg bg-slate-50 p-4 transition hover:bg-orange-50"><i class="fa-solid fa-headphones text-xl text-orange-600"></i><h3 class="mt-3 text-sm font-extrabold">Headphones</h3><p class="mt-1 text-xs leading-relaxed text-slate-500">Fit, sound, battery and connectivity.</p></a>
+            <a href="guides/kitchen-appliance-buying-guide.html" class="rounded-lg bg-slate-50 p-4 transition hover:bg-orange-50"><i class="fa-solid fa-blender text-xl text-orange-600"></i><h3 class="mt-3 text-sm font-extrabold">Kitchen Appliances</h3><p class="mt-1 text-xs leading-relaxed text-slate-500">Capacity, power, cleaning and warranty.</p></a>
+            <a href="guides/travel-accessories-guide.html" class="rounded-lg bg-slate-50 p-4 transition hover:bg-orange-50"><i class="fa-solid fa-suitcase text-xl text-orange-600"></i><h3 class="mt-3 text-sm font-extrabold">Travel Accessories</h3><p class="mt-1 text-xs leading-relaxed text-slate-500">Size, weight, organizers and travel rules.</p></a>
+          </div>
+        </div>
+        <div class="rounded-xl bg-slate-950 p-6 text-white">
+          <p class="text-[10px] font-extrabold uppercase tracking-[.18em] text-amber-300">Our retail partners</p>
+          <h2 class="mt-1 font-display text-2xl font-extrabold">Shop Global Stores</h2>
+          <div class="mt-5 space-y-2">
+            <a href="marketplace-search.html?store=Amazon" class="flex items-center justify-between rounded-lg bg-white/10 px-4 py-3 text-sm font-bold hover:bg-white/15"><span><i class="fa-brands fa-amazon mr-2 text-amber-300"></i>Amazon</span><i class="fa-solid fa-arrow-up-right-from-square text-xs"></i></a>
+            <a href="marketplace-search.html?store=AliExpress" class="flex items-center justify-between rounded-lg bg-white/10 px-4 py-3 text-sm font-bold hover:bg-white/15"><span><i class="fa-solid fa-bag-shopping mr-2 text-rose-300"></i>AliExpress</span><i class="fa-solid fa-arrow-up-right-from-square text-xs"></i></a>
+            <a href="marketplace-search.html?store=eBay" class="flex items-center justify-between rounded-lg bg-white/10 px-4 py-3 text-sm font-bold hover:bg-white/15"><span><i class="fa-brands fa-ebay mr-2 text-sky-300"></i>eBay</span><i class="fa-solid fa-arrow-up-right-from-square text-xs"></i></a>
+            <a href="marketplace-search.html?store=Walmart" class="flex items-center justify-between rounded-lg bg-white/10 px-4 py-3 text-sm font-bold hover:bg-white/15"><span><i class="fa-solid fa-store mr-2 text-yellow-300"></i>Walmart</span><i class="fa-solid fa-arrow-up-right-from-square text-xs"></i></a>
+          </div>
+          <p class="mt-4 text-[11px] leading-relaxed text-slate-400">Some retailer links may earn a commission at no extra cost to you. Purchases and checkout take place on retailer websites.</p>
+        </div>
+      </div>
     </section>
   </main>
 
   <div id="nexa-footer"></div>
-
   <script src="assets/js/data.js"></script>
   <script src="assets/js/app.js"></script>
   <script>
     document.addEventListener('DOMContentLoaded', () => {
       NexaApp.renderShell('home');
-
       let activeStoreFilter = 'ALL';
+      const categoryOrder = ['electronics','gaming','fashion-women','home-living','kitchen-dining','travel','wearables','office-stationery'];
+      const iconMap = {
+        electronics:'fa-microchip', gaming:'fa-gamepad', 'fashion-women':'fa-bag-shopping',
+        'home-living':'fa-house', 'kitchen-dining':'fa-utensils', travel:'fa-suitcase-rolling',
+        wearables:'fa-clock', 'office-stationery':'fa-laptop'
+      };
 
       function renderCategories() {
-        const cats = NexaApp.getCategories().slice(0, 8);
-        const host = document.getElementById('home-categories-grid');
-        if (!host) return;
+        const categories = NexaApp.getCategories() || [];
+        const menu = document.getElementById('home-category-menu');
+        const grid = document.getElementById('home-categories-grid');
+        const chosen = categoryOrder.map(id => categories.find(c => c.id === id)).filter(Boolean);
+        if (menu) {
+          menu.innerHTML = chosen.map(cat => `
+            <a class="market-side-link" href="${NexaApp.escapeHtml(cat.pageUrl || ('categories/' + cat.id + '.html'))}">
+              <i class="fa-solid ${iconMap[cat.id] || cat.icon || 'fa-tag'} w-4 text-center text-slate-400"></i>
+              <span class="flex-1">${NexaApp.escapeHtml(cat.name)}</span>
+              <i class="fa-solid fa-chevron-right text-[10px] text-slate-300"></i>
+            </a>`).join('');
+        }
+        if (grid) {
+          grid.innerHTML = chosen.map(cat => `
+            <a href="${NexaApp.escapeHtml(cat.pageUrl || ('categories/' + cat.id + '.html'))}" class="market-tile group relative min-h-[155px] sm:min-h-[190px] overflow-hidden rounded-xl bg-slate-900 shadow-sm">
+              <img src="${NexaApp.escapeHtml(cat.image || 'assets/images/hero-banner.jpg')}" onerror="this.onerror=null;this.src='assets/images/hero-banner.jpg';" alt="${NexaApp.escapeHtml(cat.name)}" loading="lazy" class="absolute inset-0 h-full w-full object-cover opacity-85" />
+              <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/10 to-transparent"></div>
+              <div class="absolute inset-x-0 bottom-0 p-3 sm:p-4 text-white">
+                <h3 class="font-display text-sm sm:text-base font-extrabold leading-snug">${NexaApp.escapeHtml(cat.name)}</h3>
+                <span class="mt-1 inline-flex items-center gap-1 text-[11px] font-semibold text-white/80">Explore <i class="fa-solid fa-arrow-right text-[9px]"></i></span>
+              </div>
+            </a>`).join('');
+        }
+      }
 
-        host.innerHTML = cats
-          .map((cat) => {
-            const fallback = cat.fallbackImage || 'assets/images/hero-banner.jpg';
-            return `
-              <a href="${NexaApp.escapeHtml(cat.pageUrl || ('categories/' + cat.id + '.html'))}" class="group bg-white rounded-2xl border border-slate-200/80 p-3.5 hover:border-orange-400 hover:shadow-lg transition flex flex-col items-center text-center">
-                <div class="w-full aspect-square rounded-xl bg-slate-100 overflow-hidden mb-3">
-                  <img src="${NexaApp.escapeHtml(cat.image)}" onerror="this.onerror=null;this.src='${NexaApp.escapeHtml(fallback)}';" alt="${NexaApp.escapeHtml(cat.name)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
-                </div>
-                <h3 class="font-display font-bold text-sm text-slate-900 group-hover:text-orange-600 transition">${NexaApp.escapeHtml(cat.name)}</h3>
-                <p class="text-[11px] text-slate-500 mt-0.5 line-clamp-1">${NexaApp.escapeHtml(cat.countLabel)}</p>
-              </a>
-            `;
-          })
-          .join('');
+      function renderTrending(products) {
+        const host = document.getElementById('home-trending-list');
+        if (!host) return;
+        if (!window.NEXA_CLOUD_PRODUCTS_READY) {
+          host.innerHTML = '<div class="py-8 text-center text-xs text-slate-400">Loading products…</div>';
+          return;
+        }
+        if (window.NEXA_CLOUD_ERROR || !products.length) {
+          host.innerHTML = '<div class="py-7 text-center text-xs text-slate-500">New product picks are coming soon.</div>';
+          return;
+        }
+        host.innerHTML = products.slice(0,3).map((p,i) => `
+          <a href="product-detail.html?id=${encodeURIComponent(p.id)}" class="market-product-mini flex items-center gap-3 py-3">
+            <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-orange-50 text-xs font-extrabold text-orange-700">${i+1}</span>
+            <div class="h-[68px] w-[68px] shrink-0 overflow-hidden rounded-lg bg-slate-100">
+              <img src="${NexaApp.escapeHtml(p.image || 'assets/images/hero-banner.jpg')}" onerror="this.onerror=null;this.src='assets/images/hero-banner.jpg';" alt="" loading="lazy" class="h-full w-full object-cover" />
+            </div>
+            <div class="min-w-0 flex-1">
+              <p class="line-clamp-2 text-xs font-bold leading-snug text-slate-800">${NexaApp.escapeHtml(p.title)}</p>
+              <p class="mt-1 text-xs font-extrabold text-slate-900">${p.priceUSD != null ? NexaApp.formatPrice(p.priceUSD) : 'Check retailer'}</p>
+              <p class="mt-0.5 text-[10px] text-slate-500">${NexaApp.escapeHtml(p.store || '')}</p>
+            </div>
+          </a>`).join('');
       }
 
       function renderProducts() {
         const all = NexaApp.getProducts();
-        const filtered = activeStoreFilter === 'ALL'
-          ? all.slice(0, 8)
-          : all.filter((p) => p.store.toLowerCase() === activeStoreFilter.toLowerCase()).slice(0, 8);
-
         const grid = document.getElementById('home-products-grid');
+        const filtered = activeStoreFilter === 'ALL' ? all.slice(0,8) : all.filter(p => String(p.store || '').toLowerCase() === activeStoreFilter.toLowerCase()).slice(0,8);
+        renderTrending(all);
         if (!grid) return;
-
         if (!window.NEXA_CLOUD_PRODUCTS_READY) {
-          grid.innerHTML = '<div class="col-span-full text-center py-12 bg-white rounded-2xl border border-slate-200 text-slate-500">Loading the product catalogue…</div>';
+          grid.innerHTML = '<div class="col-span-full rounded-xl bg-slate-50 p-10 text-center text-sm text-slate-400">Loading product catalogue…</div>';
           return;
         }
         if (window.NEXA_CLOUD_ERROR) {
-          grid.innerHTML = '<div class="col-span-full text-center py-12 bg-white rounded-2xl border border-rose-200 text-slate-600">The product catalogue is temporarily unavailable. Please try again shortly.</div>';
+          grid.innerHTML = '<div class="col-span-full rounded-xl border border-rose-200 bg-rose-50 p-10 text-center text-sm text-slate-600">The product catalogue is temporarily unavailable. Please try again shortly.</div>';
           return;
         }
-        if (filtered.length === 0) {
-          grid.innerHTML = `<div class="col-span-full text-center py-12 bg-white rounded-2xl border border-slate-200 text-slate-500">No products found for this store yet.</div>`;
+        if (!filtered.length) {
+          grid.innerHTML = '<div class="col-span-full rounded-xl bg-slate-50 p-10 text-center text-sm text-slate-500">No products are listed for this store yet.</div>';
           return;
         }
-
-        grid.innerHTML = filtered.map((p) => NexaApp.renderProductCard(p)).join('');
+        grid.innerHTML = filtered.map(p => NexaApp.renderProductCard(p)).join('');
       }
 
-      document.querySelectorAll('#home-store-tabs .store-tab').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          activeStoreFilter = btn.getAttribute('data-store');
-          document.querySelectorAll('#home-store-tabs .store-tab').forEach((b) => {
-            b.className = 'store-tab px-3.5 py-1.5 rounded-full text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:border-slate-400 transition';
+      document.querySelectorAll('#home-store-tabs .store-tab').forEach(button => {
+        button.addEventListener('click', () => {
+          activeStoreFilter = button.getAttribute('data-store') || 'ALL';
+          document.querySelectorAll('#home-store-tabs .store-tab').forEach(b => {
+            b.className = 'store-tab rounded-full border border-slate-200 px-4 py-2 text-xs font-bold text-slate-700 hover:border-orange-400';
           });
-          btn.className = 'store-tab px-3.5 py-1.5 rounded-full text-xs font-bold bg-slate-900 text-white transition';
+          button.className = 'store-tab rounded-full bg-slate-900 px-4 py-2 text-xs font-bold text-white';
           renderProducts();
         });
       });
 
       renderCategories();
       renderProducts();
-
-      window.addEventListener('nexa:currencyChanged', () => {
-        renderProducts();
-      });
+      window.addEventListener('nexa:currencyChanged', renderProducts);
       window.addEventListener('nexa:wishlistUpdated', renderProducts);
       window.addEventListener('nexa:productsUpdated', () => { renderCategories(); renderProducts(); });
       window.addEventListener('nexa:configUpdated', renderCategories);
