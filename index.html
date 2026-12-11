@@ -123,6 +123,62 @@
       .market-hero aside:last-child { margin-top:.1rem; }
       main > section:nth-of-type(3) { background:linear-gradient(145deg,#fff0df,#f1eaff 70%,#eaf1ff) !important; }
     }
+
+    /* User-requested palette: no white surfaces and no sky-blue accents */
+    :root { --nexa-purple:#7028e8; --nexa-plum:#281047; --nexa-orange:#ff7a1a; --nexa-pink:#e84c91; --nexa-ink:#2a1644; }
+    body, body.bg-violet-50 { background:linear-gradient(135deg,#321052 0%,#512078 34%,#382064 68%,#241044 100%) !important; color:#f8edff !important; }
+    #nexa-header > div:first-child { background:linear-gradient(100deg,#25103e 0%,#59218b 52%,#9b285f 100%) !important; color:#fff0dc !important; }
+    #nexa-header header { background:linear-gradient(110deg,#321451 0%,#4a1e70 55%,#5a245f 100%) !important; border:1px solid rgba(255,190,125,.25) !important; box-shadow:0 12px 34px rgba(15,5,32,.35) !important; color:#fff1e5 !important; }
+    #nexa-header header, #nexa-header header * { --tw-text-opacity:1; }
+    #nexa-header header .text-slate-900, #nexa-header header .text-slate-700, #nexa-header header .text-slate-600 { color:#fff0df !important; }
+    #nexa-header header input { background:#25103e !important; border:1px solid #a66acb !important; color:#fff !important; }
+    #nexa-header header input::placeholder { color:#d5b8e7 !important; }
+    #nexa-header header form button, #nexa-header header nav a[class*="bg-slate-900"] { background:linear-gradient(100deg,#ff8a24,#e84c91) !important; color:#fff !important; }
+    .market-hero { background:linear-gradient(115deg,#4b1b75 0%,#722b8c 48%,#9a3c63 100%) !important; }
+    .market-hero aside:first-child { background:linear-gradient(155deg,#281047 0%,#542078 58%,#78305f 100%) !important; border-color:rgba(255,191,128,.28) !important; }
+    .market-hero aside:last-child { background:linear-gradient(155deg,#24103e 0%,#4b1c70 58%,#762b62 100%) !important; border-color:rgba(255,191,128,.28) !important; }
+    .market-hero aside:last-child .market-product-mini > div:nth-child(2) { background:#5a3670 !important; }
+    .market-hero aside:last-child .market-product-mini > span { background:#ffbd78 !important; color:#4b1b38 !important; }
+    .market-hero .grid > section { background:linear-gradient(125deg,#321052,#7028a8 52%,#bd3f77) !important; }
+    .market-hero .grid > section > div:nth-child(2) { background:linear-gradient(105deg,rgba(37,12,59,.94),rgba(91,25,119,.8) 55%,rgba(158,43,95,.58)) !important; }
+    .market-hero .grid > section span i, .market-hero .grid > section .text-sky-300 { color:#ffc16f !important; }
+    main > section:nth-of-type(2) { background:linear-gradient(130deg,#4b1c72 0%,#70316f 48%,#9a4a59 100%) !important; }
+    main > section:nth-of-type(3) { background:linear-gradient(135deg,#54205f 0%,#77366c 48%,#9b4a54 100%) !important; border-color:rgba(255,190,140,.25) !important; }
+    #home-products-grid .product-card,
+    #home-products-grid .product-card:nth-child(4n+2),
+    #home-products-grid .product-card:nth-child(4n+3),
+    #home-products-grid .product-card:nth-child(4n+4) {
+      background:linear-gradient(155deg,#603276 0%,#75406f 52%,#8d4b62 100%) !important;
+      border:1px solid rgba(255,195,143,.3) !important;
+      color:#fff2e5 !important;
+    }
+    #home-products-grid .product-card > div:first-child { background:linear-gradient(135deg,#4b2868,#77436e) !important; }
+    #home-products-grid .product-card .text-slate-900,
+    #home-products-grid .product-card .text-slate-800 { color:#fff4e8 !important; }
+    #home-products-grid .product-card .text-slate-500,
+    #home-products-grid .product-card .text-slate-600 { color:#ead0e9 !important; }
+    #home-products-grid .product-card .text-xl.font-extrabold { color:#ffd18b !important; }
+    #home-products-grid .product-card .border-t { border-color:rgba(255,210,175,.22) !important; }
+    #home-products-grid .product-card a.col-span-4 { background:linear-gradient(100deg,#ff922e,#e94d8b) !important; color:#fff !important; }
+    #home-store-tabs .store-tab { border-color:#a66acb !important; color:#ffe8d8 !important; background:#51266c !important; }
+    #home-store-tabs .store-tab[class*="bg-slate-900"], #home-store-tabs .store-tab[class*="bg-violet-700"] { background:linear-gradient(100deg,#ff922e,#e94d8b) !important; color:#fff !important; border-color:transparent !important; }
+    main > section:nth-of-type(4) > div > div:first-child { background:linear-gradient(135deg,#4c1b70,#78336f 65%,#9b4a59) !important; border-color:rgba(255,194,145,.25) !important; color:#fff1e5 !important; }
+    main > section:nth-of-type(4) > div > div:first-child h2,
+    main > section:nth-of-type(4) > div > div:first-child h3,
+    main > section:nth-of-type(4) > div > div:first-child p { color:#fff1e5 !important; }
+    main > section:nth-of-type(4) > div > div:first-child a { background:rgba(255,205,160,.13) !important; color:#fff1e5 !important; }
+    main > section:nth-of-type(4) > div > div:last-child { background:linear-gradient(145deg,#281047 0%,#64217f 52%,#a12f69 100%) !important; }
+    main h2, main h3 { color:#fff1e5 !important; }
+    main section p[class*="uppercase"] { color:#ffc16f !important; }
+    main a.text-orange-700, main a.text-orange-600 { color:#ffc16f !important; }
+    main .bg-white, main .bg-slate-50, main .bg-slate-100 { background-color:#59316f !important; }
+    main .text-slate-900, main .text-slate-800, main .text-slate-700 { color:#fff0e4 !important; }
+    main .text-slate-500, main .text-slate-400, main .text-slate-600 { color:#e7cde5 !important; }
+    main .border-slate-200, main .border-slate-100 { border-color:rgba(255,195,145,.25) !important; }
+    #nexa-footer { background:linear-gradient(120deg,#1b0b30 0%,#321052 50%,#681e55 100%) !important; color:#ffefdf !important; }
+    #nexa-footer a { color:#ffd09a !important; }
+    #nexa-footer a:hover { color:#fff !important; }
+
   </style>
 </head>
 <body class="bg-violet-50 text-slate-900 antialiased">
