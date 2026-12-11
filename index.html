@@ -11,306 +11,311 @@
   <meta property="og:description" content="Explore global product finds across electronics, fashion, gaming, home and more." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://sathsaramihaga.github.io/NexaFinds-Global-Deals-Hub/" />
-  <title>NexaFinds Global Deals Hub | Global Shopping Marketplace</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <title>NexaFinds Global Deals Hub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   <link rel="stylesheet" href="assets/css/style.css" />
   <style>
-    :root { --nexa-green:#13a879; --nexa-green-dark:#087b5d; --nexa-navy:#071923; --nexa-ink:#101b2a; --nexa-muted:#687587; --nexa-line:#e5eceb; }
-    body { background:#f4f7f8 !important; color:var(--nexa-ink) !important; }
-    #nexa-header > div:first-child { background:linear-gradient(90deg,#087b5d,#13a879) !important; color:#fff !important; }
-    #nexa-header > div:first-child a { color:#fff !important; }
-    #nexa-header header { background:#fff !important; color:var(--nexa-ink) !important; border-color:var(--nexa-line) !important; box-shadow:0 3px 16px rgba(7,25,35,.06) !important; }
-    #nexa-header header .text-slate-900, #nexa-header header .text-slate-700, #nexa-header header .text-slate-600 { color:var(--nexa-ink) !important; }
-    #nexa-header header input { background:#fff !important; border:1px solid #d6e2df !important; border-radius:8px !important; }
-    #nexa-header header input:focus { border-color:var(--nexa-green) !important; }
-    #nexa-header header form button { background:var(--nexa-green-dark) !important; border-radius:8px !important; }
-    #nexa-header header nav a { border-radius:7px !important; }
-    .market-hero { background:#eef4f2 !important; }
-    .market-hero .max-w-7xl { padding-top:16px !important; padding-bottom:16px !important; }
-    .market-hero .grid { gap:12px !important; }
-    .market-hero aside:first-child, .market-hero aside:last-child {
-      background:#fff !important; color:var(--nexa-ink) !important; border:1px solid var(--nexa-line) !important;
-      border-radius:13px !important; box-shadow:0 5px 18px rgba(7,25,35,.045) !important;
+    :root {
+      --primary-green:#18b86a;--primary-green-dark:#139b58;--top-bar-bg:#262626;
+      --banner-blue:#1890d5;--banner-blue-hover:#127bb8;--text-dark:#1e242b;
+      --text-muted:#64748b;--card-bg:#f5f7f9;--border-color:#e2e8f0;--container-max:1320px;
     }
-    .market-hero aside:first-child > div, .market-hero aside:last-child h2 { color:var(--nexa-ink) !important; }
-    .market-side-link { display:flex; align-items:center; gap:.65rem; padding:.58rem .65rem; border-radius:7px; color:#465568 !important; font-size:.78rem; font-weight:600; transition:.16s; }
-    .market-side-link:hover { background:#eaf7f2 !important; color:var(--nexa-green-dark) !important; transform:translateX(2px); }
-    .market-hero aside:first-child > a { background:#eaf7f2 !important; color:var(--nexa-green-dark) !important; }
-    .market-hero .grid > section {
-      background:linear-gradient(118deg,#071923 0%,#0b3d38 56%,#087b5d 100%) !important;
-      border-radius:14px !important; box-shadow:0 10px 28px rgba(7,50,43,.16) !important;
-    }
-    .market-hero .grid > section > img { opacity:.22 !important; mix-blend-mode:screen; }
-    .market-hero .grid > section > div:nth-child(2) {
-      background:linear-gradient(100deg,rgba(4,24,31,.94),rgba(6,62,52,.72) 62%,rgba(19,168,121,.25)) !important;
-    }
-    .market-hero .grid > section h1 { text-shadow:0 2px 14px rgba(0,0,0,.22); }
-    .market-hero .grid > section h1 span { color:#8ef0c5 !important; }
-    .market-hero .grid > section a[href="products.html"] { background:#13a879 !important; color:#fff !important; border-radius:8px !important; }
-    .market-hero .grid > section a[href="products.html"]:hover { background:#0d9168 !important; }
-    .market-hero .grid > section a[href="categories.html"] { background:rgba(255,255,255,.10) !important; border:1px solid rgba(255,255,255,.45) !important; border-radius:8px !important; }
-    .market-hero aside:last-child .market-product-mini { border-color:#edf2f0 !important; }
-    .market-hero aside:last-child .market-product-mini p { color:#263649 !important; }
-    .market-hero aside:last-child .market-product-mini > span { background:#eaf7f2 !important; color:#087b5d !important; }
-    .market-hero aside:last-child .market-product-mini > div:nth-child(2) { background:#f1f5f4 !important; }
-    .market-hero aside:last-child a.text-orange-700 { color:var(--nexa-green-dark) !important; }
-    main > section:nth-of-type(2) { background:#f4f7f8 !important; }
-    main > section:nth-of-type(2) h2, main > section:nth-of-type(3) h2, main > section:nth-of-type(4) h2 { color:var(--nexa-ink) !important; }
-    main p.text-orange-600, main p.text-orange-600.uppercase { color:var(--nexa-green-dark) !important; }
-    main a.text-orange-700 { color:var(--nexa-green-dark) !important; }
-    .market-tile { border-radius:13px !important; box-shadow:0 5px 16px rgba(7,25,35,.10) !important; }
-    .market-tile img { transition:transform .3s ease; }
-    .market-tile:hover img { transform:scale(1.06); }
-    main > section:nth-of-type(3) { background:#fff !important; border-color:var(--nexa-line) !important; }
-    #home-products-grid .product-card { background:#fff !important; border:1px solid var(--nexa-line) !important; border-radius:13px !important; box-shadow:0 4px 15px rgba(7,25,35,.055) !important; transition:transform .2s,box-shadow .2s; }
-    #home-products-grid .product-card:hover { transform:translateY(-4px); box-shadow:0 12px 26px rgba(7,25,35,.11) !important; }
-    #home-products-grid .product-card .text-xl.font-extrabold { color:var(--nexa-green-dark) !important; }
-    #home-products-grid .product-card a.col-span-4 { background:var(--nexa-green-dark) !important; color:#fff !important; border-radius:8px !important; }
-    #home-products-grid .product-card a.col-span-4:hover { background:var(--nexa-green) !important; }
-    #home-store-tabs .store-tab[class*="bg-slate-900"], #home-store-tabs .store-tab[class*="bg-violet-700"] { background:var(--nexa-green-dark) !important; color:#fff !important; }
-    #home-store-tabs .store-tab { border-radius:999px !important; }
-    main > section:nth-of-type(4) > div > div:first-child { background:#fff !important; border:1px solid var(--nexa-line) !important; border-radius:13px !important; }
-    main > section:nth-of-type(4) > div > div:first-child a { background:#f1f6f4 !important; border-radius:9px !important; }
-    main > section:nth-of-type(4) > div > div:last-child { background:linear-gradient(145deg,#071923,#0b5144 68%,#087b5d) !important; border-radius:13px !important; }
-    #nexa-footer { background:#071923 !important; color:#e6f0ed !important; }
-    #nexa-footer a { color:#9fe5c9 !important; }
-    @media(max-width:767px) {
-      .market-hero { background:#eef4f2 !important; }
-      .market-hero .grid > section { min-height:340px !important; }
-      .market-hero aside:first-child { display:none; }
-      #nexa-header header .h-16 { height:auto; min-height:4.25rem; }
-    }
+    *{box-sizing:border-box}
+    body{margin:0;background:#fff;color:var(--text-dark);font-family:Inter,sans-serif;line-height:1.4}
+    a{text-decoration:none;color:inherit}
+    button{cursor:pointer;border:0;font-family:inherit}
+    .container{max-width:var(--container-max);margin:0 auto;padding:0 20px}
+    .top-bar{background:var(--top-bar-bg);color:#e5e7eb;font-size:12.5px;padding:8px 0}
+    .top-bar .container{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+    .top-left,.top-right{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+    .top-item{display:flex;align-items:center;gap:6px;color:#f3f4f6}
+    .top-item i{font-size:13px;color:#d1d5db}
+    .currency-box{background:#fff;color:#111827;padding:3px 10px;border-radius:999px;display:flex;align-items:center;gap:7px;font-weight:600;font-size:12px}
+    .currency-box select{border:0;background:transparent;color:#111827;font:600 12px Inter;outline:none;max-width:95px}
+    .currency-flag{width:16px;height:16px;border-radius:50%;object-fit:cover}
+    .lang-box{display:flex;align-items:center;gap:6px;font-weight:600;color:#fff}
+    .main-header{padding:16px 0 10px;background:#fff}
+    .header-row{display:flex;align-items:center;justify-content:space-between;gap:18px}
+    .brand-logo{display:flex;align-items:center;gap:10px;flex-shrink:0}
+    .logo-icon{width:38px;height:42px;background:var(--primary-green);border-radius:6px 6px 18px 18px;display:flex;align-items:center;justify-content:center;position:relative;color:#fff}
+    .logo-icon:before{content:"";width:14px;height:6px;border:2.5px solid var(--primary-green);border-bottom:0;border-radius:10px 10px 0 0;position:absolute;top:-7px}
+    .logo-smile{width:18px;height:9px;border-bottom:3px solid #fff;border-radius:0 0 12px 12px;margin-top:4px}
+    .logo-text{display:flex;flex-direction:column;line-height:1.05}
+    .logo-text span:first-child{font-size:13px;font-weight:700;color:#6b7280;letter-spacing:.5px}
+    .logo-text span:last-child{font-size:18px;font-weight:800;color:#2b3440;letter-spacing:.3px}
+    .catalog-btn{background:var(--primary-green);color:#fff;font-weight:600;font-size:14px;padding:11px 22px;border-radius:8px;display:flex;align-items:center;gap:9px;flex-shrink:0;transition:background .2s}
+    .catalog-btn:hover,.mic-btn:hover{background:var(--primary-green-dark)}
+    .search-wrapper{flex:1;display:flex;align-items:center;border:1.5px solid #cbd5e1;border-radius:999px;padding:4px 5px 4px 16px;background:#fff;min-width:180px}
+    .search-wrapper:focus-within{border-color:var(--primary-green);box-shadow:0 0 0 3px rgba(24,184,106,.12)}
+    .search-icon{color:#64748b;font-size:15px;margin-right:10px}
+    .search-wrapper input{border:0;outline:0;width:100%;font-size:13.5px;color:var(--text-dark);font-family:Inter}
+    .search-wrapper input::placeholder{color:#94a3b8;font-style:italic}
+    .mic-btn{width:34px;height:34px;border-radius:50%;background:var(--primary-green);color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+    .header-actions{display:flex;align-items:center;gap:18px;flex-shrink:0}
+    .action-link{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;color:#334155;font-weight:500;position:relative;background:none}
+    .action-link:hover,.sub-nav-item a:hover{color:var(--primary-green)}
+    .action-link i{font-size:18px;color:#334155}
+    .badge-count{position:absolute;top:-6px;right:12px;background:var(--primary-green);color:#fff;font-size:10px;font-weight:700;min-width:17px;height:17px;padding:0 4px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+    .login-btn{border:1.5px solid #cbd5e1;border-radius:8px;padding:9px 18px;font-size:13.5px;font-weight:600;color:#334155;background:#fff}
+    .login-btn:hover{border-color:var(--primary-green);color:var(--primary-green)}
+    .sub-nav{padding:10px 0 16px;overflow-x:auto}
+    .sub-nav-list{display:flex;align-items:center;gap:24px;list-style:none;white-space:nowrap;margin:0;padding:0}
+    .sub-nav-item a{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:500;color:#334155}
+    .nav-emoji{font-size:15px}
+    .catalog-dropdown{display:none;background:#fff;border:1px solid var(--border-color);border-radius:12px;box-shadow:0 20px 35px rgba(0,0,0,.12);padding:20px;margin-top:8px;position:absolute;left:20px;right:20px;z-index:50}
+    .catalog-dropdown.active{display:block}
+    .catalog-menu-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+    .catalog-menu-item{padding:10px 14px;border-radius:8px;font-size:14px;font-weight:600;color:#334155;display:flex;align-items:center;gap:10px}
+    .catalog-menu-item:hover{background:#f1f5f9;color:var(--primary-green)}
+    .hero-section{margin-bottom:24px}
+    .hero-banner{position:relative;border-radius:16px;overflow:hidden;min-height:360px;background:radial-gradient(circle at 75% 50%,#0d3b66 0%,#06182c 55%,#040b14 100%);display:flex;align-items:center;justify-content:space-between;padding:45px 75px;color:#fff}
+    .hero-content{max-width:520px;z-index:2}
+    .ads-badge{display:inline-flex;align-items:center;gap:10px;margin-bottom:18px}
+    .ads-icon{width:34px;height:36px;background:#fff;border-radius:5px 5px 16px 16px;display:flex;align-items:center;justify-content:center;position:relative}
+    .ads-icon:before{content:"";width:12px;height:5px;border:2px solid #fff;border-bottom:0;border-radius:8px 8px 0 0;position:absolute;top:-6px}
+    .ads-icon .smile{width:16px;height:8px;border-bottom:3px solid #06182c;border-radius:0 0 10px 10px}
+    .ads-text{display:flex;flex-direction:column;line-height:1.05}
+    .ads-text span:first-child{font-size:11px;font-weight:700;letter-spacing:.8px;color:#cbd5e1}
+    .ads-text span:last-child{font-size:16px;font-weight:800;color:#fff}
+    .hero-title{font-size:40px;font-weight:700;line-height:1.18;margin:0 0 28px;letter-spacing:-.5px}
+    .hero-cta{background:var(--banner-blue);color:#fff;font-size:16px;font-weight:600;padding:13px 46px;border-radius:10px;display:inline-block}
+    .hero-cta:hover{background:var(--banner-blue-hover);transform:translateY(-1px)}
+    .hero-visual{position:relative;z-index:2;display:flex;align-items:center;justify-content:center}
+    .hero-visual img{max-height:280px;max-width:100%;width:auto;object-fit:contain;filter:drop-shadow(0 18px 28px rgba(0,150,255,.35));border-radius:12px}
+    .slider-arrow{position:absolute;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:50%;background:#fff;color:#1e293b;display:flex;align-items:center;justify-content:center;font-size:13px;box-shadow:0 4px 12px rgba(0,0,0,.25);z-index:3}
+    .slider-arrow:hover{transform:translateY(-50%) scale(1.08)}
+    .arrow-left{left:16px}.arrow-right{right:16px}
+    .categories-section{padding-bottom:48px}
+    .categories-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:14px}
+    .category-card{background:var(--card-bg);border-radius:12px;padding:14px 12px 0;height:155px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;position:relative;transition:transform .2s,box-shadow .2s;border:1px solid transparent}
+    .category-card:hover{transform:translateY(-3px);box-shadow:0 10px 20px rgba(0,0,0,.06);border-color:#dbeafe;background:#f0f4f8}
+    .category-title{font-size:11px;font-weight:800;color:#1e293b;text-transform:uppercase;line-height:1.25;z-index:2;margin:0}
+    .category-img-wrap{width:100%;height:95px;display:flex;align-items:flex-end;justify-content:center}
+    .category-img-wrap img{max-width:100%;max-height:92px;object-fit:contain}
+    .below-section{padding:22px 0 48px}
+    .section-heading{display:flex;align-items:end;justify-content:space-between;gap:12px;margin-bottom:18px}
+    .section-heading h2{font-size:25px;margin:0;font-weight:800;color:#1e242b}
+    .section-heading a{font-size:13px;color:var(--primary-green-dark);font-weight:700}
+    #home-products-grid .product-card{border-radius:12px!important}
+    #home-products-grid .product-card a.col-span-4{background:var(--primary-green)!important;color:#fff!important}
+    #home-products-grid .product-card .text-xl.font-extrabold{color:var(--primary-green-dark)!important}
+    #nexa-footer{margin-top:0}
+    @media(max-width:1200px){.categories-grid{grid-template-columns:repeat(4,1fr)}.hero-title{font-size:32px}}
+    @media(max-width:900px){.header-row{flex-wrap:wrap}.search-wrapper{order:3;min-width:100%}.hero-banner{flex-direction:column;text-align:center;padding:36px 28px;gap:24px}.hero-visual img{max-height:200px}.hero-content{max-width:100%}.ads-badge{justify-content:center}}
+    @media(max-width:560px){.categories-grid{grid-template-columns:repeat(2,1fr)}.top-left,.top-right{gap:12px}.hero-title{font-size:26px}.catalog-menu-grid{grid-template-columns:repeat(2,1fr)}.header-actions{gap:12px}.login-btn{padding:8px 11px}.catalog-btn{padding:10px 13px}.container{padding-left:14px;padding-right:14px}.hero-banner{padding:32px 20px}.sub-nav-list{gap:18px}}
   </style>
 </head>
-<body class="bg-violet-50 text-slate-900 antialiased">
+<body>
   <div id="nexa-header"></div>
 
-  <main>
-    <!-- Marketplace-style discovery hero -->
-    <section class="market-hero border-b border-slate-200">
-      <div class="max-w-7xl mx-auto px-3 sm:px-5 lg:px-8 py-5">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-          <aside class="hidden lg:block lg:col-span-3 bg-white rounded-xl border border-slate-200 p-3 shadow-sm">
-            <div class="flex items-center gap-2 px-3 py-2 mb-1 text-slate-900 font-extrabold">
-              <i class="fa-solid fa-bars-staggered text-orange-600"></i>
-              <span>Shop by Category</span>
-            </div>
-            <nav id="home-category-menu" class="space-y-0.5" aria-label="Shop categories">
-              <div class="px-3 py-4 text-sm text-slate-400">Loading categories…</div>
-            </nav>
-            <a href="categories.html" class="mt-2 mx-2 flex items-center justify-between rounded-lg bg-slate-50 px-3 py-2.5 text-sm font-bold text-orange-700 hover:bg-orange-50">
-              View all categories <i class="fa-solid fa-arrow-right text-xs"></i>
-            </a>
-          </aside>
+  <nav class="sub-nav">
+    <div class="container">
+      <ul class="sub-nav-list">
+        <li class="sub-nav-item"><a href="about.html"><span class="nav-emoji">📣</span> About NexaFinds</a></li>
+        <li class="sub-nav-item"><a href="products.html"><span class="nav-emoji">🔝</span> TOP Products</a></li>
+        <li class="sub-nav-item"><a href="deals.html"><span class="nav-emoji">🏷️</span> Hot Deals</a></li>
+        <li class="sub-nav-item"><a href="products.html?sort=newest"><span class="nav-emoji">🆕</span> New Products</a></li>
+        <li class="sub-nav-item"><a href="products.html"><span class="nav-emoji">💰</span> Best Finds</a></li>
+        <li class="sub-nav-item"><a href="marketplace-search.html"><span class="nav-emoji">💳</span> Global Stores</a></li>
+        <li class="sub-nav-item"><a href="contact.html"><span class="nav-emoji">👌</span> Contact</a></li>
+      </ul>
+    </div>
+  </nav>
 
-          <section class="lg:col-span-6 relative min-h-[330px] sm:min-h-[390px] overflow-hidden rounded-xl bg-slate-900 shadow-sm">
-            <img src="assets/images/hero-banner.jpg" alt="Explore global shopping finds" class="absolute inset-0 w-full h-full object-cover opacity-75" />
-            <div class="absolute inset-0 bg-gradient-to-r from-violet-950/90 via-purple-900/55 to-blue-900/20"></div>
-            <div class="relative z-10 flex min-h-[330px] sm:min-h-[390px] flex-col justify-center p-7 sm:p-10 text-white">
-              <span class="inline-flex w-fit items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-yellow-200">
-                <i class="fa-solid fa-globe"></i> Curated global deals
-              </span>
-              <h1 class="mt-5 max-w-xl font-display text-3xl sm:text-4xl lg:text-[2.7rem] font-extrabold leading-tight">
-                Find more.<br /><span class="text-yellow-200">Pay less. Shop smart.</span>
-              </h1>
-              <p class="mt-3 max-w-md text-sm sm:text-base leading-relaxed text-slate-200">
-                Discover useful finds from Amazon, AliExpress and other global retailers. Compare products and shop smarter.
-              </p>
-              <div class="mt-6 flex flex-wrap gap-3">
-                <a href="products.html" class="inline-flex items-center gap-2 rounded-lg bg-orange-500 px-5 py-3 text-sm font-extrabold text-white shadow-lg transition hover:bg-orange-400">
-                  Explore Products <i class="fa-solid fa-arrow-right"></i>
-                </a>
-                <a href="categories.html" class="inline-flex items-center gap-2 rounded-lg border border-white/50 bg-white/10 px-5 py-3 text-sm font-bold text-white transition hover:bg-white/20">
-                  Browse Categories
-                </a>
-              </div>
-              <div class="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-bold text-white/90">
-                <span><i class="fa-brands fa-amazon mr-1 text-amber-300"></i>Amazon</span>
-                <span><i class="fa-solid fa-bag-shopping mr-1 text-rose-300"></i>AliExpress</span>
-                <span><i class="fa-brands fa-ebay mr-1 text-sky-300"></i>eBay</span>
-                <span><i class="fa-solid fa-store mr-1 text-yellow-300"></i>Walmart</span>
-              </div>
-            </div>
-          </section>
-
-          <aside class="lg:col-span-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-            <div class="mb-3 flex items-center justify-between">
-              <div>
-                <p class="text-[10px] font-extrabold uppercase tracking-[.16em] text-orange-600">Popular right now</p>
-                <h2 class="font-display text-lg font-extrabold text-slate-900">Trending Products</h2>
-              </div>
-              <a href="products.html" class="text-xs font-bold text-orange-700 hover:underline">See all</a>
-            </div>
-            <div id="home-trending-list" class="divide-y divide-slate-100">
-              <div class="py-8 text-center text-xs text-slate-400">Loading products…</div>
-            </div>
-          </aside>
-        </div>
-      </div>
-    </section>
-
-    <!-- Visual category tiles -->
-    <section class="max-w-7xl mx-auto px-3 sm:px-5 lg:px-8 py-9 sm:py-11">
-      <div class="mb-5 flex items-end justify-between gap-3">
-        <div>
-          <p class="text-[10px] font-extrabold uppercase tracking-[.18em] text-orange-600">Explore the marketplace</p>
-          <h2 class="mt-1 font-display text-2xl sm:text-3xl font-extrabold text-slate-900">Shop by Category</h2>
-        </div>
-        <a href="categories.html" class="mb-1 text-sm font-bold text-orange-700 hover:underline">All categories <i class="fa-solid fa-arrow-right ml-1 text-xs"></i></a>
-      </div>
-      <div id="home-categories-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
-        <div class="col-span-full rounded-xl bg-white p-8 text-center text-sm text-slate-400">Loading categories…</div>
-      </div>
-    </section>
-
-    <!-- Featured catalogue -->
-    <section class="border-y border-slate-200 bg-white py-9 sm:py-11">
-      <div class="max-w-7xl mx-auto px-3 sm:px-5 lg:px-8">
-        <div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <p class="text-[10px] font-extrabold uppercase tracking-[.18em] text-orange-600">Selected global finds</p>
-            <h2 class="mt-1 font-display text-2xl sm:text-3xl font-extrabold text-slate-900">Featured Products</h2>
+  <section class="hero-section">
+    <div class="container">
+      <div class="hero-banner" id="heroBanner">
+        <button class="slider-arrow arrow-left" id="prevSlide" aria-label="Previous slide"><i class="fa-solid fa-chevron-left"></i></button>
+        <div class="hero-content">
+          <div class="ads-badge">
+            <div class="ads-icon"><div class="smile"></div></div>
+            <div class="ads-text"><span>NEXAFINDS</span><span>GLOBAL DEALS</span></div>
           </div>
-          <div class="flex flex-wrap gap-2" id="home-store-tabs">
-            <button data-store="ALL" class="store-tab rounded-full bg-violet-700 px-4 py-2 text-xs font-bold text-white">All Stores</button>
-            <button data-store="Amazon" class="store-tab rounded-full border border-slate-200 px-4 py-2 text-xs font-bold text-slate-700 hover:border-orange-400">Amazon</button>
-            <button data-store="AliExpress" class="store-tab rounded-full border border-slate-200 px-4 py-2 text-xs font-bold text-slate-700 hover:border-orange-400">AliExpress</button>
-            <button data-store="eBay" class="store-tab rounded-full border border-slate-200 px-4 py-2 text-xs font-bold text-slate-700 hover:border-orange-400">eBay</button>
-            <button data-store="Walmart" class="store-tab rounded-full border border-slate-200 px-4 py-2 text-xs font-bold text-slate-700 hover:border-orange-400">Walmart</button>
-          </div>
+          <h1 class="hero-title" id="heroTitle">Discover the best global deals<br>and shop smarter</h1>
+          <a href="products.html" class="hero-cta">Explore Products</a>
         </div>
-        <div id="home-products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
-          <div class="col-span-full rounded-xl bg-slate-50 p-10 text-center text-sm text-slate-400">Loading product catalogue…</div>
+        <div class="hero-visual">
+          <img id="heroImage" src="https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?auto=format&fit=crop&w=650&q=80" alt="Global shopping deals">
         </div>
-        <div class="mt-8 text-center">
-          <a href="products.html" class="inline-flex items-center gap-2 rounded-lg bg-gradient-to-r from-violet-700 to-blue-600 px-6 py-3 text-sm font-bold text-white transition hover:from-violet-800 hover:to-blue-700">
-            View all products <i class="fa-solid fa-arrow-right"></i>
-          </a>
-        </div>
+        <button class="slider-arrow arrow-right" id="nextSlide" aria-label="Next slide"><i class="fa-solid fa-chevron-right"></i></button>
       </div>
-    </section>
+    </div>
+  </section>
 
-    <!-- Buying guides and store destinations -->
-    <section class="max-w-7xl mx-auto px-3 sm:px-5 lg:px-8 py-9 sm:py-11">
-      <div class="grid gap-5 lg:grid-cols-3">
-        <div class="lg:col-span-2 rounded-xl border border-slate-200 bg-white p-6 sm:p-7">
-          <p class="text-[10px] font-extrabold uppercase tracking-[.18em] text-orange-600">Shop smarter</p>
-          <h2 class="mt-1 font-display text-2xl font-extrabold text-slate-900">Helpful Buying Guides</h2>
-          <div class="mt-5 grid gap-3 sm:grid-cols-3">
-            <a href="guides/headphones-buying-guide.html" class="rounded-lg bg-slate-50 p-4 transition hover:bg-orange-50"><i class="fa-solid fa-headphones text-xl text-orange-600"></i><h3 class="mt-3 text-sm font-extrabold">Headphones</h3><p class="mt-1 text-xs leading-relaxed text-slate-500">Fit, sound, battery and connectivity.</p></a>
-            <a href="guides/kitchen-appliance-buying-guide.html" class="rounded-lg bg-slate-50 p-4 transition hover:bg-orange-50"><i class="fa-solid fa-blender text-xl text-orange-600"></i><h3 class="mt-3 text-sm font-extrabold">Kitchen Appliances</h3><p class="mt-1 text-xs leading-relaxed text-slate-500">Capacity, power, cleaning and warranty.</p></a>
-            <a href="guides/travel-accessories-guide.html" class="rounded-lg bg-slate-50 p-4 transition hover:bg-orange-50"><i class="fa-solid fa-suitcase text-xl text-orange-600"></i><h3 class="mt-3 text-sm font-extrabold">Travel Accessories</h3><p class="mt-1 text-xs leading-relaxed text-slate-500">Size, weight, organizers and travel rules.</p></a>
-          </div>
-        </div>
-        <div class="rounded-xl bg-slate-950 p-6 text-white">
-          <p class="text-[10px] font-extrabold uppercase tracking-[.18em] text-amber-300">Our retail partners</p>
-          <h2 class="mt-1 font-display text-2xl font-extrabold">Shop Global Stores</h2>
-          <div class="mt-5 space-y-2">
-            <a href="marketplace-search.html?store=Amazon" class="flex items-center justify-between rounded-lg bg-white/10 px-4 py-3 text-sm font-bold hover:bg-white/15"><span><i class="fa-brands fa-amazon mr-2 text-amber-300"></i>Amazon</span><i class="fa-solid fa-arrow-up-right-from-square text-xs"></i></a>
-            <a href="marketplace-search.html?store=AliExpress" class="flex items-center justify-between rounded-lg bg-white/10 px-4 py-3 text-sm font-bold hover:bg-white/15"><span><i class="fa-solid fa-bag-shopping mr-2 text-rose-300"></i>AliExpress</span><i class="fa-solid fa-arrow-up-right-from-square text-xs"></i></a>
-            <a href="marketplace-search.html?store=eBay" class="flex items-center justify-between rounded-lg bg-white/10 px-4 py-3 text-sm font-bold hover:bg-white/15"><span><i class="fa-brands fa-ebay mr-2 text-sky-300"></i>eBay</span><i class="fa-solid fa-arrow-up-right-from-square text-xs"></i></a>
-            <a href="marketplace-search.html?store=Walmart" class="flex items-center justify-between rounded-lg bg-white/10 px-4 py-3 text-sm font-bold hover:bg-white/15"><span><i class="fa-solid fa-store mr-2 text-yellow-300"></i>Walmart</span><i class="fa-solid fa-arrow-up-right-from-square text-xs"></i></a>
-          </div>
-          <p class="mt-4 text-[11px] leading-relaxed text-slate-400">Some retailer links may earn a commission at no extra cost to you. Purchases and checkout take place on retailer websites.</p>
-        </div>
+  <section class="categories-section">
+    <div class="container">
+      <div class="categories-grid" id="home-categories-grid">
+        <div style="grid-column:1/-1;text-align:center;padding:30px;color:#94a3b8">Loading categories…</div>
       </div>
-    </section>
-  </main>
+    </div>
+  </section>
+
+  <section class="below-section">
+    <div class="container">
+      <div class="section-heading">
+        <h2>Featured Products</h2>
+        <a href="products.html">View all products <i class="fa-solid fa-arrow-right"></i></a>
+      </div>
+      <div id="home-store-tabs" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px">
+        <button data-store="ALL" style="background:#18b86a;color:#fff;padding:8px 16px;border-radius:999px;font-size:12px;font-weight:700">All Stores</button>
+        <button data-store="Amazon" style="background:#f1f5f9;padding:8px 16px;border-radius:999px;font-size:12px;font-weight:700">Amazon</button>
+        <button data-store="AliExpress" style="background:#f1f5f9;padding:8px 16px;border-radius:999px;font-size:12px;font-weight:700">AliExpress</button>
+        <button data-store="eBay" style="background:#f1f5f9;padding:8px 16px;border-radius:999px;font-size:12px;font-weight:700">eBay</button>
+        <button data-store="Walmart" style="background:#f1f5f9;padding:8px 16px;border-radius:999px;font-size:12px;font-weight:700">Walmart</button>
+      </div>
+      <div id="home-products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div style="grid-column:1/-1;text-align:center;padding:35px;color:#94a3b8">Loading product catalogue…</div>
+      </div>
+    </div>
+  </section>
 
   <div id="nexa-footer"></div>
+
   <script src="assets/js/data.js"></script>
   <script src="assets/js/app.js"></script>
   <script>
-    document.addEventListener('DOMContentLoaded', () => {
+    document.addEventListener('DOMContentLoaded', function () {
       NexaApp.renderShell('home');
-      let activeStoreFilter = 'ALL';
-      const categoryOrder = ['electronics','gaming','fashion-women','home-living','kitchen-dining','travel','wearables','office-stationery'];
-      const iconMap = {
-        electronics:'fa-microchip', gaming:'fa-gamepad', 'fashion-women':'fa-bag-shopping',
-        'home-living':'fa-house', 'kitchen-dining':'fa-utensils', travel:'fa-suitcase-rolling',
-        wearables:'fa-clock', 'office-stationery':'fa-laptop'
+
+      var headerHost = document.getElementById('nexa-header');
+      headerHost.innerHTML =
+        '<div class="top-bar"><div class="container">' +
+          '<div class="top-left">' +
+            '<a href="about.html" class="top-item"><i class="fa-solid fa-globe"></i><span>Global Shopping • Worldwide Deals</span></a>' +
+            '<a href="contact.html" class="top-item"><i class="fa-regular fa-compass"></i><span>Customer Support</span></a>' +
+            '<a href="affiliate-disclosure.html" class="top-item"><i class="fa-solid fa-circle-info"></i><span>Affiliate Disclosure</span></a>' +
+          '</div>' +
+          '<div class="top-right"><div class="currency-box"><img src="https://flagcdn.com/w40/us.png" alt="USD" class="currency-flag"><select id="homeCurrency" aria-label="Select currency"></select></div></div>' +
+        '</div></div>' +
+        '<header class="main-header"><div class="container" style="position:relative">' +
+          '<div class="header-row">' +
+            '<a href="index.html" class="brand-logo"><div class="logo-icon"><div class="logo-smile"></div></div><div class="logo-text"><span>NEXA</span><span>FINDS</span></div></a>' +
+            '<button class="catalog-btn" id="catalogBtn" type="button"><i class="fa-solid fa-border-all"></i><span>Catalog</span></button>' +
+            '<form class="search-wrapper" id="homeSearchForm"><i class="fa-solid fa-magnifying-glass search-icon"></i><input type="search" id="searchInput" placeholder="Search Amazon, AliExpress, eBay products..." /><button class="mic-btn" id="micBtn" type="button" title="Voice search"><i class="fa-solid fa-microphone"></i></button></form>' +
+            '<div class="header-actions">' +
+              '<button class="action-link" type="button" id="wishlistBtn"><span class="badge-count" id="wishlistCount" data-wishlist-count>0</span><i class="fa-regular fa-heart"></i><span>Saved</span></button>' +
+              '<a href="products.html" class="action-link"><i class="fa-solid fa-bag-shopping"></i><span>Products</span></a>' +
+              '<a href="manage.html" class="login-btn">Owner Login</a>' +
+            '</div>' +
+          '</div>' +
+          '<div class="catalog-dropdown" id="catalogDropdown"><div class="catalog-menu-grid" id="catalogMenuGrid"><div>Loading categories…</div></div></div>' +
+        '</div></header>';
+
+      var currencySelect = document.getElementById('homeCurrency');
+      Object.keys(window.NEXA_CURRENCIES || {}).forEach(function (code) {
+        var option = document.createElement('option');
+        option.value = code;
+        option.textContent = window.NEXA_CURRENCIES[code].label;
+        if (code === NexaApp.getCurrency()) option.selected = true;
+        currencySelect.appendChild(option);
+      });
+      currencySelect.addEventListener('change', function () { NexaApp.setCurrency(this.value); });
+
+      document.getElementById('wishlistBtn').addEventListener('click', function () { NexaApp.openWishlistDrawer(); });
+      document.getElementById('homeSearchForm').addEventListener('submit', function (event) {
+        event.preventDefault();
+        var query = document.getElementById('searchInput').value.trim();
+        if (!query) { NexaApp.showToast('Enter a product name to search.'); return; }
+        window.location.href = 'marketplace-search.html?q=' + encodeURIComponent(query);
+      });
+
+      document.getElementById('catalogBtn').addEventListener('click', function () {
+        document.getElementById('catalogDropdown').classList.toggle('active');
+      });
+      document.addEventListener('click', function (event) {
+        var btn = document.getElementById('catalogBtn');
+        var dropdown = document.getElementById('catalogDropdown');
+        if (btn && dropdown && !btn.contains(event.target) && !dropdown.contains(event.target)) dropdown.classList.remove('active');
+      });
+
+      var micButton = document.getElementById('micBtn');
+      micButton.addEventListener('click', function () {
+        var SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SpeechRecognition) { NexaApp.showToast('Voice search is not supported by this browser.'); return; }
+        var recognition = new SpeechRecognition();
+        recognition.lang = 'en-US';
+        recognition.onresult = function (event) {
+          document.getElementById('searchInput').value = event.results[0][0].transcript;
+          document.getElementById('homeSearchForm').requestSubmit();
+        };
+        recognition.onerror = function () { NexaApp.showToast('Voice search could not start.'); };
+        recognition.start();
+      });
+
+      var slides = [
+        { title: 'Discover the best global deals<br>and shop smarter', img: 'https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?auto=format&fit=crop&w=650&q=80' },
+        { title: 'Great products and<br>better global offers', img: 'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?auto=format&fit=crop&w=650&q=80' }
+      ];
+      var currentSlide = 0;
+      function updateSlide(index) {
+        document.getElementById('heroTitle').innerHTML = slides[index].title;
+        document.getElementById('heroImage').src = slides[index].img;
+      }
+      document.getElementById('nextSlide').addEventListener('click', function () {
+        currentSlide = (currentSlide + 1) % slides.length; updateSlide(currentSlide);
+      });
+      document.getElementById('prevSlide').addEventListener('click', function () {
+        currentSlide = (currentSlide - 1 + slides.length) % slides.length; updateSlide(currentSlide);
+      });
+
+      var categoryOrder = ['electronics','gaming','wearables','fashion-women','home-living','kitchen-dining','travel','office-stationery'];
+      var iconMap = {
+        electronics:'fa-laptop',gaming:'fa-gamepad',wearables:'fa-clock','fashion-women':'fa-bag-shopping',
+        'home-living':'fa-couch','kitchen-dining':'fa-blender',travel:'fa-suitcase-rolling','office-stationery':'fa-briefcase'
       };
 
       function renderCategories() {
-        const categories = NexaApp.getCategories() || [];
-        const menu = document.getElementById('home-category-menu');
-        const grid = document.getElementById('home-categories-grid');
-        const chosen = categoryOrder.map(id => categories.find(c => c.id === id)).filter(Boolean);
-        if (menu) {
-          menu.innerHTML = chosen.map(cat => `
-            <a class="market-side-link" href="${NexaApp.escapeHtml(cat.pageUrl || ('categories/' + cat.id + '.html'))}">
-              <i class="fa-solid ${iconMap[cat.id] || cat.icon || 'fa-tag'} w-4 text-center text-slate-400"></i>
-              <span class="flex-1">${NexaApp.escapeHtml(cat.name)}</span>
-              <i class="fa-solid fa-chevron-right text-[10px] text-slate-300"></i>
-            </a>`).join('');
-        }
+        var categories = NexaApp.getCategories() || [];
+        var chosen = categoryOrder.map(function (id) { return categories.find(function (cat) { return cat.id === id; }); }).filter(Boolean);
+        var grid = document.getElementById('home-categories-grid');
+        var menu = document.getElementById('catalogMenuGrid');
         if (grid) {
-          grid.innerHTML = chosen.map(cat => `
-            <a href="${NexaApp.escapeHtml(cat.pageUrl || ('categories/' + cat.id + '.html'))}" class="market-tile group relative min-h-[155px] sm:min-h-[190px] overflow-hidden rounded-xl bg-slate-900 shadow-sm">
-              <img src="${NexaApp.escapeHtml(cat.image || 'assets/images/hero-banner.jpg')}" onerror="this.onerror=null;this.src='assets/images/hero-banner.jpg';" alt="${NexaApp.escapeHtml(cat.name)}" loading="lazy" class="absolute inset-0 h-full w-full object-cover opacity-85" />
-              <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/10 to-transparent"></div>
-              <div class="absolute inset-x-0 bottom-0 p-3 sm:p-4 text-white">
-                <h3 class="font-display text-sm sm:text-base font-extrabold leading-snug">${NexaApp.escapeHtml(cat.name)}</h3>
-                <span class="mt-1 inline-flex items-center gap-1 text-[11px] font-semibold text-white/80">Explore <i class="fa-solid fa-arrow-right text-[9px]"></i></span>
-              </div>
-            </a>`).join('');
+          grid.innerHTML = chosen.map(function (cat) {
+            return '<a href="' + NexaApp.escapeHtml(cat.pageUrl || 'categories/' + cat.id + '.html') + '" class="category-card">' +
+              '<h3 class="category-title">' + NexaApp.escapeHtml(cat.name) + '</h3>' +
+              '<div class="category-img-wrap"><img src="' + NexaApp.escapeHtml(cat.image || 'assets/images/hero-banner.jpg') + '" alt="' + NexaApp.escapeHtml(cat.name) + '" loading="lazy" onerror="this.onerror=null;this.src=\'assets/images/hero-banner.jpg\';"></div>' +
+            '</a>';
+          }).join('');
+        }
+        if (menu) {
+          menu.innerHTML = chosen.map(function (cat) {
+            return '<a href="' + NexaApp.escapeHtml(cat.pageUrl || 'categories/' + cat.id + '.html') + '" class="catalog-menu-item"><i class="fa-solid ' + (iconMap[cat.id] || 'fa-tag') + '"></i>' + NexaApp.escapeHtml(cat.name) + '</a>';
+          }).join('');
         }
       }
 
-      function renderTrending(products) {
-        const host = document.getElementById('home-trending-list');
-        if (!host) return;
-        if (!window.NEXA_CLOUD_PRODUCTS_READY) {
-          host.innerHTML = '<div class="py-8 text-center text-xs text-slate-400">Loading products…</div>';
-          return;
-        }
-        if (window.NEXA_CLOUD_ERROR || !products.length) {
-          host.innerHTML = '<div class="py-7 text-center text-xs text-slate-500">New product picks are coming soon.</div>';
-          return;
-        }
-        host.innerHTML = products.slice(0,3).map((p,i) => `
-          <a href="product-detail.html?id=${encodeURIComponent(p.id)}" class="market-product-mini flex items-center gap-3 py-3">
-            <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-orange-50 text-xs font-extrabold text-orange-700">${i+1}</span>
-            <div class="h-[68px] w-[68px] shrink-0 overflow-hidden rounded-lg bg-slate-100">
-              <img src="${NexaApp.escapeHtml(p.image || 'assets/images/hero-banner.jpg')}" onerror="this.onerror=null;this.src='assets/images/hero-banner.jpg';" alt="" loading="lazy" class="h-full w-full object-cover" />
-            </div>
-            <div class="min-w-0 flex-1">
-              <p class="line-clamp-2 text-xs font-bold leading-snug text-slate-800">${NexaApp.escapeHtml(p.title)}</p>
-              <p class="mt-1 text-xs font-extrabold text-slate-900">${p.priceUSD != null ? NexaApp.formatPrice(p.priceUSD) : 'Check retailer'}</p>
-              <p class="mt-0.5 text-[10px] text-slate-500">${NexaApp.escapeHtml(p.store || '')}</p>
-            </div>
-          </a>`).join('');
-      }
-
+      var activeStoreFilter = 'ALL';
       function renderProducts() {
-        const all = NexaApp.getProducts();
-        const grid = document.getElementById('home-products-grid');
-        const filtered = activeStoreFilter === 'ALL' ? all.slice(0,8) : all.filter(p => String(p.store || '').toLowerCase() === activeStoreFilter.toLowerCase()).slice(0,8);
-        renderTrending(all);
-        if (!grid) return;
+        var all = NexaApp.getProducts();
+        var filtered = activeStoreFilter === 'ALL' ? all.slice(0,8) : all.filter(function (product) {
+          return String(product.store || '').toLowerCase() === activeStoreFilter.toLowerCase();
+        }).slice(0,8);
+        var grid = document.getElementById('home-products-grid');
         if (!window.NEXA_CLOUD_PRODUCTS_READY) {
-          grid.innerHTML = '<div class="col-span-full rounded-xl bg-slate-50 p-10 text-center text-sm text-slate-400">Loading product catalogue…</div>';
+          grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:35px;color:#94a3b8">Loading product catalogue…</div>';
           return;
         }
         if (window.NEXA_CLOUD_ERROR) {
-          grid.innerHTML = '<div class="col-span-full rounded-xl border border-rose-200 bg-rose-50 p-10 text-center text-sm text-slate-600">The product catalogue is temporarily unavailable. Please try again shortly.</div>';
+          grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:35px;color:#64748b">The product catalogue is temporarily unavailable. Please try again shortly.</div>';
           return;
         }
         if (!filtered.length) {
-          grid.innerHTML = '<div class="col-span-full rounded-xl bg-slate-50 p-10 text-center text-sm text-slate-500">No products are listed for this store yet.</div>';
+          grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:35px;color:#64748b">No active products are listed for this store yet.</div>';
           return;
         }
-        grid.innerHTML = filtered.map(p => NexaApp.renderProductCard(p)).join('');
+        grid.innerHTML = filtered.map(function (product) { return NexaApp.renderProductCard(product); }).join('');
       }
 
-      document.querySelectorAll('#home-store-tabs .store-tab').forEach(button => {
-        button.addEventListener('click', () => {
+      document.querySelectorAll('#home-store-tabs button').forEach(function (button) {
+        button.addEventListener('click', function () {
           activeStoreFilter = button.getAttribute('data-store') || 'ALL';
-          document.querySelectorAll('#home-store-tabs .store-tab').forEach(b => {
-            b.className = 'store-tab rounded-full border border-slate-200 px-4 py-2 text-xs font-bold text-slate-700 hover:border-orange-400';
+          document.querySelectorAll('#home-store-tabs button').forEach(function (item) {
+            item.style.background = '#f1f5f9'; item.style.color = '#1e293b';
           });
-          button.className = 'store-tab rounded-full bg-slate-900 px-4 py-2 text-xs font-bold text-white';
+          button.style.background = '#18b86a'; button.style.color = '#fff';
           renderProducts();
         });
       });
@@ -319,10 +324,9 @@
       renderProducts();
       window.addEventListener('nexa:currencyChanged', renderProducts);
       window.addEventListener('nexa:wishlistUpdated', renderProducts);
-      window.addEventListener('nexa:productsUpdated', () => { renderCategories(); renderProducts(); });
+      window.addEventListener('nexa:productsUpdated', function () { renderCategories(); renderProducts(); });
       window.addEventListener('nexa:configUpdated', renderCategories);
     });
   </script>
 </body>
 </html>
-<!-- GitHub Pages redeploy: 2026-12-11 -->
