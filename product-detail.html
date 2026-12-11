@@ -115,7 +115,7 @@
             <!-- Left Gallery -->
             <div class="lg:col-span-5 bg-white rounded-3xl border border-slate-200 p-4 sm:p-6 shadow-xs">
               <div class="relative aspect-square rounded-2xl bg-slate-100 overflow-hidden">
-                ${product.image ? `<img src="${NexaApp.escapeHtml(product.image)}" onerror="this.onerror=null;this.src='${NexaApp.escapeHtml(fallback)}';" alt="${NexaApp.escapeHtml(product.title)}" class="w-[55%] h-[55%] object-contain" />` : `<div class="w-full h-full flex flex-col items-center justify-center gap-4 bg-gradient-to-br from-rose-50 via-white to-orange-50 text-slate-500"><i class="fa-solid fa-shirt text-8xl text-rose-300"></i><span class="text-sm font-semibold">View product photos</span></div>`}
+                ${product.image ? `<img src="${NexaApp.escapeHtml(product.image)}" onerror="this.onerror=null;this.src='${NexaApp.escapeHtml(fallback)}';" alt="${NexaApp.escapeHtml(product.title)}" class="absolute top-1/2 left-1/2 w-[38%] h-[38%] -translate-x-1/2 -translate-y-1/2 object-contain" />` : `<div class="w-full h-full flex flex-col items-center justify-center gap-4 bg-gradient-to-br from-rose-50 via-white to-orange-50 text-slate-500"><i class="fa-solid fa-shirt text-8xl text-rose-300"></i><span class="text-sm font-semibold">View product photos</span></div>`}
                 ${discount > 0 ? `<span class="absolute top-4 left-4 px-3 py-1.5 rounded-full bg-rose-600 text-white text-xs font-extrabold shadow">SAVE ${discount}%</span>` : ''}
               </div>
               <div class="mt-4 flex items-center justify-between text-xs text-slate-500 px-1">
