@@ -704,7 +704,7 @@
       if (disclosure) {
         const note = document.createElement('p');
         note.className = 'mt-2';
-        note.textContent = 'This page also contains AliExpress affiliate links. The site owner may earn a commission from qualifying purchases at no additional cost to you.';
+        note.textContent = 'Some links on this page use AliExpress affiliate tracking URLs. Any commission depends on account eligibility and AliExpress programme terms; qualifying purchases may earn a commission at no additional cost to the buyer.';
         disclosure.appendChild(note);
         main.insertBefore(section, disclosure);
       } else {
