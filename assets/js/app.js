@@ -667,6 +667,51 @@
         .join('');
     },
 
+    // --- AliExpress category affiliate links ---
+    renderAliExpressCategoryLinks() {
+      const links = window.NEXA_ALIEXPRESS_LINKS || [];
+      const pageFile = window.location.pathname.split('/').pop().toLowerCase();
+      const matches = links.filter((item) => Array.isArray(item.pageFiles) && item.pageFiles.includes(pageFile));
+      const main = document.querySelector('main');
+      if (!main || !matches.length || main.querySelector('[data-nexa-aliexpress-links]')) return;
+
+      const section = document.createElement('section');
+      section.setAttribute('data-nexa-aliexpress-links', '');
+      section.className = 'bg-white rounded-3xl border border-slate-200 p-6 sm:p-8';
+      section.innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-5">
+          <div>
+            <span class="text-xs uppercase tracking-widest font-bold text-emerald-700">AliExpress affiliate offers</span>
+            <h2 class="font-display text-2xl font-bold mt-1">Shop this category on AliExpress</h2>
+            <p class="text-sm text-slate-600 mt-2">Choose a relevant shopping category below. The retailer confirms products, shipping destinations, prices and availability.</p>
+          </div>
+          <span class="text-xs text-slate-500">Tracking ID: default</span>
+        </div>
+        <div class="grid sm:grid-cols-2 gap-3">
+          ${matches.map((item) => `
+            <a href="${this.escapeHtml(item.url)}" target="_blank" rel="nofollow sponsored noopener noreferrer" class="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 hover:bg-emerald-50 hover:border-emerald-300 px-4 py-3 transition">
+              <span class="min-w-0">
+                <strong class="block text-sm text-slate-900">${this.escapeHtml(item.label)}</strong>
+                <span class="block text-xs text-slate-500 mt-1">Ship to: ${this.escapeHtml(item.shipTo)}</span>
+              </span>
+              <span class="shrink-0 text-sm font-bold text-emerald-700">Shop ↗</span>
+            </a>
+          `).join('')}
+        </div>
+      `;
+
+      const disclosure = main.querySelector('section.text-xs');
+      if (disclosure) {
+        const note = document.createElement('p');
+        note.className = 'mt-2';
+        note.textContent = 'This page also contains AliExpress affiliate links. The site owner may earn a commission from qualifying purchases at no additional cost to you.';
+        disclosure.appendChild(note);
+        main.insertBefore(section, disclosure);
+      } else {
+        main.appendChild(section);
+      }
+    },
+
     // --- Shared Header & Footer Injection ---
     renderShell(activePage) {
       const headerHost = document.getElementById('nexa-header');
@@ -877,6 +922,7 @@
         `;
       }
 
+      this.renderAliExpressCategoryLinks();
       this.updateWishlistBadges();
       this.renderAdSlots();
       this.syncExchangeRates();
