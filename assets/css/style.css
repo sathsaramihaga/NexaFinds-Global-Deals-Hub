@@ -151,8 +151,10 @@ h1, h2, h3, h4, .font-display {
 #home-products-grid .product-card > .relative.aspect-square {
   position: relative;
   width: 100%;
-  aspect-ratio: 1 / 1;
-  max-height: 320px;
+  height: clamp(180px, 22vw, 250px);
+  min-height: 180px;
+  max-height: 250px;
+  aspect-ratio: auto;
   overflow: hidden;
   background: #fff;
 }
@@ -165,10 +167,10 @@ h1, h2, h3, h4, .font-display {
 }
 #home-products-grid .product-card .product-img {
   display: block;
-  width: 62% !important;
-  height: 62% !important;
-  max-width: 100%;
-  max-height: 100%;
+  width: 44% !important;
+  height: 44% !important;
+  max-width: 180px;
+  max-height: 180px;
   padding: 0 !important;
   margin: auto;
   object-fit: contain !important;
