@@ -77,7 +77,13 @@
         if (amazonTag) amazonUrl.searchParams.set('tag', amazonTag);
         const ebayUrl = new URL('https://www.ebay.com/sch/i.html');
         ebayUrl.searchParams.set('_nkw', q);
-        const aliUrl = new URL('https://www.aliexpress.com/w/wholesale.html');
+        // AliExpress requires the search keyword in the wholesale URL path.
+        const aliSlug = q.normalize('NFKD')
+          .replace(/[\\u0300-\\u036f]/g, '')
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-+|-+$/g, '');
+        const aliUrl = new URL('https://www.aliexpress.com/w/wholesale-' + (aliSlug || 'products') + '.html');
         aliUrl.searchParams.set('SearchText', q);
         const walmartUrl = new URL('https://www.walmart.com/search');
         walmartUrl.searchParams.set('q', q);
