@@ -308,6 +308,32 @@
           return;
         }
         grid.innerHTML = filtered.map(function (product) { return NexaApp.renderProductCard(product); }).join('');
+        // Keep homepage Featured Products thumbnails small regardless of utility-CSS load order.
+        grid.querySelectorAll('.product-card > .relative.aspect-square').forEach(function (frame) {
+          frame.style.setProperty('height', '240px', 'important');
+          frame.style.setProperty('min-height', '240px', 'important');
+          frame.style.setProperty('max-height', '240px', 'important');
+          frame.style.setProperty('aspect-ratio', 'auto', 'important');
+          frame.style.setProperty('overflow', 'hidden', 'important');
+        });
+        grid.querySelectorAll('.product-card > .relative.aspect-square > a').forEach(function (link) {
+          link.style.setProperty('display', 'flex', 'important');
+          link.style.setProperty('width', '100%', 'important');
+          link.style.setProperty('height', '100%', 'important');
+          link.style.setProperty('align-items', 'center', 'important');
+          link.style.setProperty('justify-content', 'center', 'important');
+        });
+        grid.querySelectorAll('.product-card .product-img').forEach(function (img) {
+          img.style.setProperty('display', 'block', 'important');
+          img.style.setProperty('width', '120px', 'important');
+          img.style.setProperty('height', '120px', 'important');
+          img.style.setProperty('max-width', '120px', 'important');
+          img.style.setProperty('max-height', '120px', 'important');
+          img.style.setProperty('padding', '0', 'important');
+          img.style.setProperty('margin', 'auto', 'important');
+          img.style.setProperty('object-fit', 'contain', 'important');
+          img.style.setProperty('transform', 'none', 'important');
+        });
       }
 
       document.querySelectorAll('#home-store-tabs button').forEach(function (button) {
