@@ -875,7 +875,7 @@
 
                 <div>
                   <h4 class="font-display font-bold text-white mb-4">Explore Marketplace</h4>
-                  <ul class="space-y-2.5 text-sm">
+                  <ul class="list-none m-0 p-0 space-y-2.5 text-sm">
                     <li><a href="products.html" class="hover:text-amber-400 transition">All Curated Products</a></li>
                     <li><a href="deals.html" class="hover:text-amber-400 transition">Today's Flash Deals</a></li>
                     <li><a href="categories.html" class="hover:text-amber-400 transition">Shop by Category</a></li>
@@ -886,7 +886,7 @@
 
                 <div>
                   <h4 class="font-display font-bold text-white mb-4">Monetization & Owner Tools</h4>
-                  <ul class="space-y-2.5 text-sm">
+                  <ul class="list-none m-0 p-0 space-y-2.5 text-sm">
                     <li><a href="manage.html" class="text-amber-400 hover:text-amber-300 font-semibold transition">Owner Studio (Add Links & Photos)</a></li>
                     <li><a href="manage.html#ads" class="hover:text-amber-400 transition">Google AdSense & Banner Setup</a></li>
                     <li><a href="contact.html#advertise" class="hover:text-amber-400 transition">Advertise With Us (Media Kit)</a></li>
@@ -898,7 +898,7 @@
                 <div>
                   <h4 class="font-display font-bold text-white mb-4">Global Deal Alerts</h4>
                   <p class="text-xs text-slate-400 mb-3">Get notified when flagship tech & lifestyle prices drop by 30%+.</p>
-                  <form onsubmit="event.preventDefault(); NexaApp.showToast('Newsletter sign-up is not connected yet.');" class="flex gap-2">
+                  <form onsubmit="event.preventDefault(); NexaApp.showToast('Newsletter sign-up is not connected yet.');" class="flex items-center gap-2 w-full">
                     <input type="email" required placeholder="you@email.com" class="flex-1 min-w-0 px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white placeholder-slate-500 focus:border-amber-400 outline-none" />
                     <button type="submit" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm transition shrink-0">Join</button>
                   </form>
