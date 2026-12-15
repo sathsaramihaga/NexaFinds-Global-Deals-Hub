@@ -54,6 +54,15 @@
       </div>
       <p class="text-xs text-slate-500 mt-5 bg-slate-100 rounded-xl p-4">NexaFinds does not display live retailer inventory on this page. Search results, final prices, shipping costs and availability are provided by each retailer and may vary by destination.</p>
     </section>
+
+    <section id="aliexpress-category-links" class="mt-8 bg-white rounded-3xl border border-slate-200 shadow-sm p-5 sm:p-8">
+      <div class="mb-5">
+        <p class="text-xs font-bold uppercase tracking-widest text-rose-600">AliExpress affiliate categories</p>
+        <h2 class="font-display font-extrabold text-xl sm:text-2xl mt-2">Shop AliExpress by Category</h2>
+        <p class="text-sm text-slate-600 mt-2">Choose one of the AliExpress category links. Product prices, shipping and availability are confirmed on AliExpress.</p>
+      </div>
+      <div id="aliexpress-category-grid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+    </section>
   </main>
   <div id="nexa-footer"></div>
   <script src="assets/js/data.js"></script>
@@ -101,6 +110,37 @@
         window.location.href = next.toString();
       });
       updateSearch(params.get('q') || '');
+
+      // Show the owner's existing AliExpress category affiliate links on this page.
+      const aliCategoryGrid = document.getElementById('aliexpress-category-grid');
+      const aliCategoryLinks = Array.isArray(window.NEXA_ALIEXPRESS_LINKS) ? window.NEXA_ALIEXPRESS_LINKS : [];
+      aliCategoryGrid.replaceChildren();
+      aliCategoryLinks.forEach((item) => {
+        if (!item || !item.url || !item.label) return;
+        const link = document.createElement('a');
+        link.href = item.url;
+        link.target = '_blank';
+        link.rel = 'nofollow sponsored noopener noreferrer';
+        link.className = 'flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 hover:bg-rose-50 hover:border-rose-300 px-4 py-3 transition';
+        const details = document.createElement('span');
+        details.className = 'min-w-0';
+        const title = document.createElement('strong');
+        title.className = 'block text-sm text-slate-900';
+        title.textContent = item.label;
+        const shipTo = document.createElement('span');
+        shipTo.className = 'block text-xs text-slate-500 mt-1';
+        shipTo.textContent = 'Ship to: ' + (item.shipTo || 'See AliExpress');
+        details.append(title, shipTo);
+        const action = document.createElement('span');
+        action.className = 'shrink-0 text-sm font-bold text-rose-700';
+        action.textContent = 'Shop ↗';
+        link.append(details, action);
+        aliCategoryGrid.appendChild(link);
+      });
+      if (!aliCategoryGrid.children.length) {
+        document.getElementById('aliexpress-category-links').hidden = true;
+      }
+
       window.addEventListener('nexa:configUpdated', () => updateSearch(queryInput.value));
     });
   </script>
